@@ -357,6 +357,18 @@ scripted-authoring guidance requires callers to consume the returned
 explicit ID must equal the exact next canonical value. Its deletion guidance
 explains counterpoint-removal preconditions.
 
+`guidance` also states the authoring discipline that keeps a workspace readable
+as an argument. Each statement is one self-standing claim about the subject of
+the inquiry, with no workspace IDs, no account of how it came to be known, and
+dates on anything time-bound; a lemma or conclusion states only what follows.
+Each inference's sources are individually necessary and jointly sufficient,
+corroboration is not a source, and large source sets are grouped into
+intermediate lemmas. `--kind value` is reserved for the workspace owner's
+positions and derived statements of what should happen; another party's
+requirement or decision is a fact stated with whose it is and when. A statement
+that new evidence makes false is superseded rather than left standing beside
+its correction, and history alone is not a reason to keep a statement.
+
 `delete` supports `--dry-run`, removes all incident relations rather than
 silently changing an inference's sources, reports component changes and newly
 isolated statements, delegates counterpoint deletion to `remove-counterpoint`,

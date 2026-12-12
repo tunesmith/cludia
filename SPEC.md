@@ -447,6 +447,18 @@ premise false or materially out of scope, make the exact inference
 insufficient, or defeat an earlier counterpoint. Bare possibility, unsupported
 rival explanation, absence of direct proof, or residual uncertainty MUST NOT
 be presented as automatically defeating a claim.
+Guidance MUST also state the authoring discipline for composition, inference,
+facts and values, and workspace maintenance: a statement is one claim about the
+subject of the inquiry rather than the workspace, carries no workspace
+identifiers or discovery history, and dates time-bound claims; a lemma or
+conclusion states only what follows; an inference's sources are each necessary
+and together sufficient, corroboration is not a source, and large source sets
+are grouped into intermediate lemmas; kind `value` is reserved for the
+workspace owner's positions and derived statements of what should happen,
+while another party's position is a fact stated with its holder and date; an
+authored `T` records acceptance rather than verification; and a statement that
+new evidence makes false is superseded rather than left standing beside its
+correction. This discipline MUST remain use-case neutral.
 
 Batch input version 2 is the atomic authoring transaction over statements,
 focused `AND` derivations, and typed defeats. Its shape is:
@@ -753,6 +765,10 @@ V1 is complete when automated tests demonstrate at least:
     truth or treating an unproven proposition as a proven negation. Top and
     Ledger center those values beneath `∴` without a `TRUTH` or `STATUS`
     header, and Statement Detail preserves the same fixed-width alignment.
+29. Human and versioned machine guidance state statement composition,
+    inference sufficiency and size, fact-and-value, and workspace maintenance
+    discipline without assuming a particular workspace organization or use
+    case.
 
 ## 14. Open decisions
 

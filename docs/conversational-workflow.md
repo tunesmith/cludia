@@ -181,9 +181,16 @@ Before mutation, the human and LLM ask:
 - Are all proposed source statements true as written?
 - If all sources hold, can the target still be false?
 - What hidden premise would that counterexample reveal?
-- Is every selected source necessary?
-- Is the target merely a restatement?
+- Is every selected source necessary, or does one merely corroborate?
+- Is the target merely a restatement, or does its text repeat its reasons?
+- Does the target generalize beyond what its cases show, or rest on a share
+  ("most") where the existence of a case would suffice?
+- Is each new statement one self-standing claim about the subject, free of
+  workspace IDs, and dated if it is time-bound?
 - Is there a material undermine or undercut worth preserving?
+
+`cludia guidance` states the full composition, inference, fact-and-value, and
+maintenance discipline behind these questions.
 
 ### 5. Persist
 

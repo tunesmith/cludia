@@ -1,5 +1,25 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- `cludia guidance` adds statement composition, inference authoring, fact and
+  value, and workspace maintenance contracts, and states that an authored `T`
+  records acceptance rather than verification. The rules are use-case neutral:
+  one self-standing claim per statement with no workspace IDs or discovery
+  history, dated time-bound claims, necessary and sufficient sources with
+  intermediate lemmas for large source sets, values reserved for the owner's
+  positions and derived "should" statements, and supersession rather than
+  contradiction.
+
+### Compatibility
+
+- `guidance --json` gains `statement_composition`, `inference_authoring`,
+  `facts_and_values`, and `workspace_maintenance` objects plus two
+  `statement_authoring` fields. Existing fields are unchanged; CLI JSON schema
+  2, batch schema 2, evaluation schema 1, and `.arg` are unchanged.
+
 ## 1.1.0 (2026-10-01)
 
 ### Changed
