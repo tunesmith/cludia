@@ -27,7 +27,7 @@ after conversational dogfooding identifies the right visual operations.
 
 ## Status
 
-This repository is the project home for Cludia v1.1.0. The Go CLI implements the v1
+This repository is the project home for Cludia v1.2.0. The Go CLI implements the v1
 file workflow: capture and editing, inspection and search, multi-premise
 derivation and repair, defeat authoring, lifecycle operations, validation, and
 rooted Concludia export. A terminal navigator adds deterministic Top, Statement
@@ -145,7 +145,7 @@ cludia version
 Or install the tagged source with Go 1.26.4 or newer:
 
 ```bash
-go install github.com/tunesmith/cludia/cmd/cludia@v1.1.0
+go install github.com/tunesmith/cludia/cmd/cludia@v1.2.0
 cludia version
 ```
 
@@ -159,7 +159,7 @@ bin/cludia version
 
 `go install` writes to `GOBIN`, or to `$(go env GOPATH)/bin` when `GOBIN` is
 unset. That directory must be on `PATH`. Checked-in source, tagged Go installs,
-and the Homebrew formula all identify this release as `cludia v1.1.0`.
+and the Homebrew formula all identify this release as `cludia v1.2.0`.
 
 ## Development
 
