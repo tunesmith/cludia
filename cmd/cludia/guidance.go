@@ -14,6 +14,7 @@ type guidanceOutput struct {
 	SchemaVersion       int                         `json:"schema_version"`
 	UseCaseNeutral      bool                        `json:"use_case_neutral"`
 	StatementAuthoring  statementAuthoringGuidance  `json:"statement_authoring"`
+	AuthoringReview     []authoringReviewItem       `json:"authoring_review"`
 	TruthEvaluation     truthEvaluationGuidance     `json:"truth_evaluation"`
 	DefeatAuthoring     defeatAuthoringGuidance     `json:"defeat_authoring"`
 	StatementIdentity   statementIdentityGuidance   `json:"statement_identity"`
@@ -23,6 +24,12 @@ type guidanceOutput struct {
 	Deletion            deletionGuidance            `json:"deletion"`
 	MaterialReplacement materialReplacementGuidance `json:"material_replacement"`
 	Renumbering         renumberingGuidance         `json:"renumbering"`
+}
+
+// The topic is a stable key. Both output modes use the same advice.
+type authoringReviewItem struct {
+	Topic  string `json:"topic"`
+	Advice string `json:"advice"`
 }
 
 type truthEvaluationGuidance struct {
@@ -145,7 +152,7 @@ func runGuidance(args []string, stdout, stderr io.Writer) error {
 		fs.Usage()
 		return fmt.Errorf("guidance does not accept positional arguments")
 	}
-	output := identityGuidance()
+	output := guidance()
 	if *jsonOutput {
 		return writeIndentedJSON(stdout, output)
 	}
@@ -161,6 +168,11 @@ func runGuidance(args []string, stdout, stderr io.Writer) error {
 	fmt.Fprintln(stdout, "- Human reads show premise/counterpoint truth as T/F/U and lemma/conclusion provability as ⊢/◇/⊬ (proven/possibly proven/not proven).")
 	fmt.Fprintln(stdout, "- A derived ⊬ means the current argument does not prove the proposition; it does not prove the proposition false.")
 	fmt.Fprintln(stdout, "- Use evaluate to inspect the complete overlay and normalize-truth to repair legacy sourced T/F tokens.")
+	fmt.Fprintln(stdout)
+	fmt.Fprintln(stdout, "Authoring review (advisory)")
+	for _, item := range output.AuthoringReview {
+		fmt.Fprintln(stdout, "-", item.Advice)
+	}
 	fmt.Fprintln(stdout)
 	fmt.Fprintln(stdout, "Defeat authoring contract:")
 	fmt.Fprintln(stdout, "- A defeat is a semantic relation with grounded truth consequences, not a caution label or annotation.")
@@ -193,7 +205,7 @@ func runGuidance(args []string, stdout, stderr io.Writer) error {
 	return nil
 }
 
-func identityGuidance() guidanceOutput {
+func guidance() guidanceOutput {
 	return guidanceOutput{
 		SchemaVersion:  outputSchemaVersion,
 		UseCaseNeutral: true,
@@ -202,6 +214,20 @@ func identityGuidance() guidanceOutput {
 			QuestionAlternative:             "conversation or adjacent notes",
 			HypothesesAsUnknownPropositions: false, UnknownTruthFlag: "--truth U",
 			DefaultTruth: "T", ConfidenceSupported: false,
+		},
+		AuthoringReview: []authoringReviewItem{
+			{"atomicity", "Write one self-contained claim per statement, including premises. Split claims that could be challenged or cited separately."},
+			{"references", "Avoid relying on workspace IDs or slugs in prose. Use relations to connect statements so the text still makes sense after renumbering."},
+			{"derived_text", "State only what follows in a lemma or conclusion. Let the ledger show the reasons."},
+			{"time_scope", "Give time-bound claims an explicit date or interval. If changing the date changes the proposition, use a new ID and review each affected relation."},
+			{"acceptance", "An authored T records acceptance. It does not establish independent verification."},
+			{"attribution", "Distinguish a report from the event it describes. If only the report is established, preserve the attribution."},
+			{"facts_and_values", "Use fact for a decision such as “The board adopted this policy.” Use value to state a judgment directly, such as “We should adopt this policy.” When deriving a recommendation, make the underlying value explicit alongside the relevant facts."},
+			{"sufficiency", "For each AND inference, could all sources be true while the target is false? If so, narrow the target or justify the missing premise before relying on it."},
+			{"source_necessity", "Every source in a new AND inference must be needed. For each source, ask whether the others alone still establish the target. If so, leave that source out. Keep mere corroboration separate."},
+			{"single_source", "If only one source is needed, rethink the inference or leave it unlinked. Never add filler to reach the two-source minimum."},
+			{"scope", "Keep the target within the scope of the evidence. A few examples alone cannot establish a general rule."},
+			{"source_count", "Prefer two or three sources per AND inference. More than three is valid. Treat concludia_junctor_sources_many as a prompt to look for a useful intermediate lemma."},
 		},
 		TruthEvaluation: truthEvaluationGuidance{
 			AuthoredTruthLeafOnly: true, ManualRoles: []string{"premise", "counterpoint"},
@@ -259,5 +285,5 @@ func identityGuidance() guidanceOutput {
 
 func writeGuidanceUsage(w io.Writer) {
 	fmt.Fprintln(w, "Usage: cludia guidance [--json]")
-	fmt.Fprintln(w, "Explain evidence capture, leaf truth, derived provability, grounded defeats, and the use-case-neutral identity, allocation, edit, replacement, and renumbering contract.")
+	fmt.Fprintln(w, "Review statement wording and inference sufficiency. Explain evidence capture, leaf truth, derived provability, grounded defeats, and the use-case-neutral identity, allocation, edit, replacement, and renumbering contract.")
 }

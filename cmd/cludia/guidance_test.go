@@ -6,6 +6,7 @@ package main
 import (
 	"bytes"
 	"encoding/json"
+	"strings"
 	"testing"
 )
 
@@ -18,7 +19,7 @@ func TestGuidanceJSONContractIsUseCaseNeutral(t *testing.T) {
 	if err := json.Unmarshal(stdout.Bytes(), &raw); err != nil {
 		t.Fatal(err)
 	}
-	assertExactKeys(t, raw, "schema_version", "use_case_neutral", "statement_authoring", "truth_evaluation", "defeat_authoring", "statement_identity", "text_edits", "slugs", "scripted_authoring", "deletion", "material_replacement", "renumbering")
+	assertExactKeys(t, raw, "schema_version", "use_case_neutral", "statement_authoring", "authoring_review", "truth_evaluation", "defeat_authoring", "statement_identity", "text_edits", "slugs", "scripted_authoring", "deletion", "material_replacement", "renumbering")
 	var output guidanceOutput
 	if err := json.Unmarshal(stdout.Bytes(), &output); err != nil {
 		t.Fatal(err)
@@ -52,6 +53,54 @@ func TestGuidanceJSONContractIsUseCaseNeutral(t *testing.T) {
 	}
 	if output.Renumbering.Command != "renumber" || !output.Renumbering.OrdinaryAllocationMonotonic || output.Renumbering.DeletedIDsReusedOrdinarily || !output.Renumbering.SoleNumberingReset || !output.Renumbering.TwoPhase || !output.Renumbering.ApplyTokenRequired || !output.Renumbering.CompleteMapping || !output.Renumbering.ExternalScopeWarning || output.Renumbering.TUIHotkey {
 		t.Fatalf("renumbering guidance = %#v", output.Renumbering)
+	}
+}
+
+func TestAuthoringReviewMatchesHumanGuidance(t *testing.T) {
+	var human, machine, stderr bytes.Buffer
+	if err := run([]string{"guidance"}, &human, &stderr); err != nil {
+		t.Fatal(err)
+	}
+	if err := run([]string{"guidance", "--json"}, &machine, &stderr); err != nil {
+		t.Fatal(err)
+	}
+	var result struct {
+		SchemaVersion int                 `json:"schema_version"`
+		Review        []map[string]string `json:"authoring_review"`
+	}
+	if err := json.Unmarshal(machine.Bytes(), &result); err != nil {
+		t.Fatal(err)
+	}
+	if result.SchemaVersion != 2 || !bytes.Contains(human.Bytes(), []byte("Authoring review (advisory)")) {
+		t.Fatalf("expected schema 2 and an advisory review, got %d\n%s", result.SchemaVersion, human.String())
+	}
+	want := map[string]string{
+		"atomicity":        "one self-contained claim",
+		"references":       "workspace IDs or slugs",
+		"derived_text":     "ledger show the reasons",
+		"time_scope":       "use a new ID and review each affected relation",
+		"acceptance":       "does not establish independent verification",
+		"attribution":      "preserve the attribution",
+		"facts_and_values": "We should adopt this policy.",
+		"sufficiency":      "all sources be true while the target is false",
+		"source_necessity": "Every source in a new AND inference must be needed",
+		"single_source":    "rethink the inference or leave it unlinked",
+		"scope":            "examples alone cannot establish a general rule",
+		"source_count":     "concludia_junctor_sources_many",
+	}
+	for _, item := range result.Review {
+		topic, advice := item["topic"], item["advice"]
+		fragment, ok := want[topic]
+		if !ok || len(item) != 2 || !strings.Contains(advice, fragment) {
+			t.Fatalf("unexpected or duplicate review item %v", item)
+		}
+		if !bytes.Contains(human.Bytes(), []byte("- "+advice+"\n")) {
+			t.Errorf("human guidance missing JSON advice for %s", topic)
+		}
+		delete(want, topic)
+	}
+	if len(want) != 0 {
+		t.Errorf("missing review topics %v", want)
 	}
 }
 

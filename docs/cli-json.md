@@ -66,6 +66,11 @@ Each command's tests assert its exact top-level key set. Nested public mappings
 whose fields are part of a mutation protocol, such as derive role changes and
 renumber mappings, are likewise contract-tested.
 
+`guidance --json` includes an `authoring_review` array. Each entry has a
+stable `topic` string and an `advice` string shared with human output. Select
+entries by topic. Wording and display order may change. These prompts guide
+semantic review and have no effect on validation, saving, or export.
+
 Selected ledger reads add `selected_inference`, containing the selected
 junctor, its `effective_truth`, `disabled_by_undercut`, whether other root
 justifications were omitted, and whether those omitted routes change the

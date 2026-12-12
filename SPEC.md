@@ -448,6 +448,24 @@ insufficient, or defeat an earlier counterpoint. Bare possibility, unsupported
 rival explanation, absence of direct proof, or residual uncertainty MUST NOT
 be presented as automatically defeating a claim.
 
+Human and JSON guidance MUST offer the same advisory authoring review.
+Recommend one self-contained claim per statement, explicit temporal scope
+where relevant, and derived text that leaves the reasons in the ledger.
+Distinguish accepting a claim from verifying it, and accepting a report from
+accepting its content. Distinguish a fact about a decision from a value
+judgment. Recommend stating values directly and making the value premise
+of a recommendation explicit. A change in temporal scope that changes the
+proposition requires a new ID and relation review under section 3.2.
+
+For focused `AND` inferences, guidance MUST ask whether all sources could
+hold while the target fails. It MUST suggest narrowing an overbroad target
+or justifying a missing premise and explain the advisory source count in
+section 3.3. Guidance MUST instruct authors to include only sources needed
+for that particular inference. If the remaining sources still establish the
+target when one is omitted, leave that source out. If only one is needed,
+reconsider the inference or leave it unlinked. This authoring standard
+MUST NOT add validity conditions or change existing relations.
+
 Batch input version 2 is the atomic authoring transaction over statements,
 focused `AND` derivations, and typed defeats. Its shape is:
 
@@ -753,6 +771,9 @@ V1 is complete when automated tests demonstrate at least:
     truth or treating an unproven proposition as a proven negation. Top and
     Ledger center those values beneath `∴` without a `TRUTH` or `STATUS`
     header, and Statement Detail preserves the same fixed-width alignment.
+29. Human and schema 2 JSON guidance share advisory prompts for statement
+    composition, attribution, time scope, acceptance, facts and values,
+    and inference review.
 
 ## 14. Open decisions
 
