@@ -359,11 +359,16 @@ explains counterpoint-removal preconditions.
 
 Use `cludia guidance` before writing a statement or linking premises.
 Its authoring review asks whether each claim stands on its own and whether
-the sources could all hold while the target fails. For example, accepting
-that a porter reported a delivery leaves open whether the delivery happened.
-An authored `T` records exactly which claim you accept. Cludia does not
-independently verify it. Scripts can read the same advice by topic in
-`guidance --json` under `authoring_review`.
+the sources could all hold while the target fails. For a new `AND` inference,
+include only sources needed for that particular argument. Keep corroboration
+separate so an objection to it cannot disable an otherwise sufficient proof.
+
+An authored `T` records acceptance. Cludia does not independently verify
+the claim. For example, accepting that a porter reported a delivery leaves
+open whether the delivery happened. Choose the kind by what you assert.
+“The board adopted this policy” is a fact about a decision. “We should
+adopt this policy” states a value judgment directly. Scripts can read the
+same advice by topic in `guidance --json` under `authoring_review`.
 
 `delete` supports `--dry-run`, removes all incident relations rather than
 silently changing an inference's sources, reports component changes and newly

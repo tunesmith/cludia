@@ -5,9 +5,11 @@
 ### Added
 
 - `cludia guidance` offers an advisory review of claim wording, temporal
-  scope, attribution, acceptance and inference sufficiency. The same advice
-  appears in the new `authoring_review` array in `guidance --json` (CLI
-  schema 2). Existing fields, validation, and `.arg` behavior are unchanged.
+  scope, attribution, acceptance, facts and values. It asks authors to check
+  that each source is needed and that the sources together suffice for a
+  new `AND` inference. The same advice appears in the new `authoring_review`
+  array in `guidance --json` (CLI schema 2). Existing fields, validation,
+  and `.arg` behavior are unchanged.
 
 ## 1.1.0 (2026-10-01)
 

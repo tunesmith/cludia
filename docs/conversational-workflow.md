@@ -75,6 +75,15 @@ If the only established fact is that the porter reported seeing footprints,
 capture “The porter reported seeing footprints at the garden wall.” The
 footprints could have been absent even if the porter made that report.
 
+Choose the kind according to the claim you are making. “The board adopted
+this policy” records a decision (`--kind fact`). “We should adopt this
+policy” states a judgment directly (`--kind value`). When deriving a
+recommendation, state the principle that connects the facts to what
+should happen. For example, “We should provide step-free access at every
+public entrance” and “The library's north entrance is public” together
+support “We should provide step-free access at the library's north
+entrance.” Check that you accept the principle as broadly as written.
+
 Truth `U` is for a proposition that belongs in the record but is genuinely
 uncertain—for example, a previously accepted observation whose reliability is
 now in doubt:
@@ -190,10 +199,24 @@ before writing it. The human and LLM ask:
 - Are all proposed source statements true as written?
 - If all sources hold, can the target still be false?
 - What hidden premise would that counterexample reveal?
-- Is every selected source necessary?
+- If we omit one source at a time, do the others still establish the target?
+- Is the target merely a restatement?
 - Does the target state just what follows, leaving the reasons in the ledger?
 - Does it generalize beyond the cases the sources cover?
 - Is there a material undermine or undercut worth preserving?
+
+For example, “All blue tickets admit one guest” and “Ticket 17 is blue”
+together establish “Ticket 17 admits one guest.” Suppose the ticket was
+inspected directly. Adding “The usher described ticket 17 as blue” to that
+same `AND` makes the proof depend on the usher's report. If the usher was
+actually describing ticket 71, an accepted undermine of the report disables
+that proof even though the first two premises still hold. Keep the report
+as a separate observation.
+
+Every source must be needed within the proposed inference. A separate
+justification may independently prove the same target. If only one source
+is needed, reconsider the inference or leave it unlinked. Never add a
+redundant source to reach the two-source minimum.
 
 ### 5. Persist
 

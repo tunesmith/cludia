@@ -75,15 +75,18 @@ func TestAuthoringReviewMatchesHumanGuidance(t *testing.T) {
 		t.Fatalf("expected schema 2 and an advisory review, got %d\n%s", result.SchemaVersion, human.String())
 	}
 	want := map[string]string{
-		"atomicity":    "one self-contained claim",
-		"references":   "workspace IDs or slugs",
-		"derived_text": "ledger show the reasons",
-		"time_scope":   "use a new ID and review each affected relation",
-		"acceptance":   "does not establish independent verification",
-		"attribution":  "preserve the attribution",
-		"sufficiency":  "all sources be true while the target is false",
-		"scope":        "examples alone cannot establish a general rule",
-		"source_count": "concludia_junctor_sources_many",
+		"atomicity":        "one self-contained claim",
+		"references":       "workspace IDs or slugs",
+		"derived_text":     "ledger show the reasons",
+		"time_scope":       "use a new ID and review each affected relation",
+		"acceptance":       "does not establish independent verification",
+		"attribution":      "preserve the attribution",
+		"facts_and_values": "We should adopt this policy.",
+		"sufficiency":      "all sources be true while the target is false",
+		"source_necessity": "Every source in a new AND inference must be needed",
+		"single_source":    "rethink the inference or leave it unlinked",
+		"scope":            "examples alone cannot establish a general rule",
+		"source_count":     "concludia_junctor_sources_many",
 	}
 	for _, item := range result.Review {
 		topic, advice := item["topic"], item["advice"]
