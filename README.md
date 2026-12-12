@@ -357,6 +357,14 @@ scripted-authoring guidance requires callers to consume the returned
 explicit ID must equal the exact next canonical value. Its deletion guidance
 explains counterpoint-removal preconditions.
 
+Use `cludia guidance` before writing a statement or linking premises.
+Its authoring review asks whether each claim stands on its own and whether
+the sources could all hold while the target fails. For example, accepting
+that a porter reported a delivery leaves open whether the delivery happened.
+An authored `T` records exactly which claim you accept. Cludia does not
+independently verify it. Scripts can read the same advice by topic in
+`guidance --json` under `authoring_review`.
+
 `delete` supports `--dry-run`, removes all incident relations rather than
 silently changing an inference's sources, reports component changes and newly
 isolated statements, delegates counterpoint deletion to `remove-counterpoint`,

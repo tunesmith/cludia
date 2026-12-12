@@ -70,6 +70,11 @@ known. They are not hypotheses merely because they remain isolated. Keep
 speculative hypotheses, rival explanations, and brainstorming in conversation
 or adjacent notes until explicit recorded premises are intended to prove them.
 
+An authored `T` records acceptance. Cludia does not verify the observation.
+If the only established fact is that the porter reported seeing footprints,
+capture “The porter reported seeing footprints at the garden wall.” The
+footprints could have been absent even if the porter made that report.
+
 Truth `U` is for a proposition that belongs in the record but is genuinely
 uncertain—for example, a previously accepted observation whose reliability is
 now in doubt:
@@ -176,13 +181,18 @@ appear in the CLI.
 
 ### 4. Audit
 
-Before mutation, the human and LLM ask:
+Use `cludia guidance` or `cludia guidance --json` to review each proposal
+before writing it. The human and LLM ask:
 
+- Can a reader understand each claim without looking up a workspace ID or slug?
+- Could parts of a premise be challenged or cited separately?
+- Does each time-bound claim say when it applies?
 - Are all proposed source statements true as written?
 - If all sources hold, can the target still be false?
 - What hidden premise would that counterexample reveal?
 - Is every selected source necessary?
-- Is the target merely a restatement?
+- Does the target state just what follows, leaving the reasons in the ledger?
+- Does it generalize beyond the cases the sources cover?
 - Is there a material undermine or undercut worth preserving?
 
 ### 5. Persist
@@ -298,6 +308,10 @@ proposition record. A materially different proposition receives a new ID and
 each affected relation is audited explicitly. Slug refactoring is a separate
 alias-only operation and must not be presented as a semantic edit. These rules
 apply regardless of how the user organizes one or more workspaces.
+
+For example, “The gate was locked at noon” and “The gate was locked at
+midnight” can differ in truth. A later observation gets its own ID. Review
+which inferences depend on the earlier time before changing any relations.
 
 Before deleting a statement or inference with an attached counterpoint, remove
 the counterpoint through `remove-counterpoint`; Cludia refuses to detach it
