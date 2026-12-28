@@ -70,10 +70,7 @@ func topItems(doc *argument.Document) []TopItem {
 			hasOutgoingSupport[source] = true
 		}
 	}
-	for _, support := range doc.DirectSupports {
-		hasOutgoingSupport[support.Source] = true
-	}
-	depths := supportDepths(doc)
+	depths := supportDepths(doc, "", "")
 	items := make([]TopItem, 0)
 	for _, statement := range doc.Statements {
 		if statement.Role == argument.RoleCounterpoint || hasOutgoingSupport[statement.ID] {
@@ -163,19 +160,6 @@ func ledgerRows(doc *argument.Document, reference, selectedJunctorID string) (st
 				changed = true
 			}
 		}
-		for _, support := range doc.DirectSupports {
-			if !included[support.Target] || included[support.Source] {
-				continue
-			}
-			if selectedJunctorID != "" && support.Target == root.ID {
-				continue
-			}
-			if _, exists := doc.Statement(support.Source); !exists {
-				continue
-			}
-			included[support.Source] = true
-			changed = true
-		}
 	}
 
 	index := make(map[string]int, len(doc.Statements))
@@ -206,14 +190,8 @@ func ledgerRows(doc *argument.Document, reference, selectedJunctorID string) (st
 			addDependency(source, junctor.Target)
 		}
 	}
-	for _, support := range doc.DirectSupports {
-		if selectedJunctorID != "" && support.Target == root.ID {
-			continue
-		}
-		addDependency(support.Source, support.Target)
-	}
 
-	depths := ledgerSupportDepths(doc, root.ID, selectedJunctorID)
+	depths := supportDepths(doc, root.ID, selectedJunctorID)
 	ready := make([]string, 0)
 	for _, statement := range doc.Statements {
 		if included[statement.ID] && outdegree[statement.ID] == 0 {
@@ -287,14 +265,6 @@ func LedgerInferenceEvaluated(doc *argument.Document, reference, junctorID strin
 			break
 		}
 	}
-	if !omitted {
-		for _, support := range doc.DirectSupports {
-			if support.Target == root {
-				omitted = true
-				break
-			}
-		}
-	}
 	selectedOnlyTruth := junctorValue.EffectiveTruth
 	if undercut {
 		selectedOnlyTruth = argument.TruthFalse
@@ -361,18 +331,10 @@ func incomingLedgerSupports(doc *argument.Document, target string, included map[
 			result = append(result, junctorSupport(junctor))
 		}
 	}
-	for _, support := range doc.DirectSupports {
-		if selectedJunctorID != "" && target == root {
-			continue
-		}
-		if support.Target == target && included[support.Source] {
-			result = append(result, directSupport(support))
-		}
-	}
 	return result
 }
 
-func ledgerSupportDepths(doc *argument.Document, root, selectedJunctorID string) map[string]int {
+func supportDepths(doc *argument.Document, root, selectedJunctorID string) map[string]int {
 	incoming := make(map[string][][]string, len(doc.Statements))
 	for _, statement := range doc.Statements {
 		incoming[statement.ID] = [][]string{}
@@ -382,26 +344,6 @@ func ledgerSupportDepths(doc *argument.Document, root, selectedJunctorID string)
 			continue
 		}
 		incoming[junctor.Target] = append(incoming[junctor.Target], append([]string(nil), junctor.Sources...))
-	}
-	for _, support := range doc.DirectSupports {
-		if selectedJunctorID != "" && support.Target == root {
-			continue
-		}
-		incoming[support.Target] = append(incoming[support.Target], []string{support.Source})
-	}
-	return calculateSupportDepths(doc, incoming)
-}
-
-func supportDepths(doc *argument.Document) map[string]int {
-	incoming := make(map[string][][]string, len(doc.Statements))
-	for _, statement := range doc.Statements {
-		incoming[statement.ID] = [][]string{}
-	}
-	for _, junctor := range doc.Junctors {
-		incoming[junctor.Target] = append(incoming[junctor.Target], append([]string(nil), junctor.Sources...))
-	}
-	for _, support := range doc.DirectSupports {
-		incoming[support.Target] = append(incoming[support.Target], []string{support.Source})
 	}
 	return calculateSupportDepths(doc, incoming)
 }

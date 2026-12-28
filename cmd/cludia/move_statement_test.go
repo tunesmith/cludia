@@ -45,9 +45,14 @@ func TestMoveStatementJSONPersistsGeneralOrderWithoutChangingContent(t *testing.
 		t.Fatalf("saved order = %v, want %v", got, want)
 	}
 	allocatorAfter, _ := after.MetadataValue(argument.NextIDsMetadataKey)
-	clearRelationOrder(before)
-	clearRelationOrder(after)
-	if allocatorAfter != allocatorBefore || !reflect.DeepEqual(after.Junctors, before.Junctors) || !reflect.DeepEqual(after.DirectSupports, before.DirectSupports) || !reflect.DeepEqual(after.Defeats, before.Defeats) {
+	// Moving the target block changes storage order, never the junctors themselves.
+	for _, j := range before.Junctors {
+		got, ok := after.Junctor(j.ID)
+		if !ok || !reflect.DeepEqual(*got, j) {
+			t.Fatalf("changed junctor %s", j.ID)
+		}
+	}
+	if allocatorAfter != allocatorBefore || len(after.Junctors) != len(before.Junctors) || !reflect.DeepEqual(after.Defeats, before.Defeats) {
 		t.Fatalf("move changed non-order content\nbefore=%#v\nafter=%#v", before, after)
 	}
 }
@@ -136,7 +141,7 @@ func TestMovedGeneralOrderFeedsQueriesExportAndRenumberPlan(t *testing.T) {
 			{ID: "L1", Role: argument.RoleLemma, Kind: argument.KindFact, Truth: argument.TruthUnknown, Text: "Common root"},
 			{ID: "P3", Role: argument.RolePremise, Kind: argument.KindFact, Truth: argument.TruthTrue, Text: "Common isolated"},
 		},
-		Junctors: []argument.Junctor{{ID: "J1", Connector: argument.ConnectorAND, Sources: []string{"P1", "P2"}, Target: "L1", Order: 1}},
+		Junctors: []argument.Junctor{{ID: "J1", Connector: argument.ConnectorAND, Sources: []string{"P1", "P2"}, Target: "L1"}},
 	}
 	path := filepath.Join(t.TempDir(), "general.arg")
 	if err := argfile.SaveAtomic(path, doc); err != nil {
@@ -187,7 +192,7 @@ func statementMoveWorkspace(t *testing.T) string {
 	doc := &argument.Document{
 		ID: "move", Title: "Move", Metadata: []argument.Metadata{
 			{Key: "profile", Value: "cludia"},
-			{Key: argument.NextIDsMetadataKey, Value: "v1;P=4;L=2;C=1;CP=2;J=2"},
+			{Key: argument.NextIDsMetadataKey, Value: "v1;P=4;L=2;C=1;CP=2;J=3"},
 		},
 		Statements: []argument.Statement{
 			{ID: "P1", Slug: "first", Role: argument.RolePremise, Kind: argument.KindFact, Truth: argument.TruthTrue, Text: "First\nmultiline"},
@@ -195,9 +200,11 @@ func statementMoveWorkspace(t *testing.T) string {
 			{ID: "P3", Slug: "third", Role: argument.RolePremise, Kind: argument.KindFact, Truth: argument.TruthTrue, Text: "Third"},
 			{ID: "CP1", Slug: "challenge", Role: argument.RoleCounterpoint, Kind: argument.KindFact, Truth: argument.TruthTrue, Text: "Challenge"},
 		},
-		Junctors:       []argument.Junctor{{ID: "J1", Connector: argument.ConnectorOR, Sources: []string{"P1", "P2"}, Target: "P3", Order: 1}},
-		DirectSupports: []argument.DirectSupport{{Source: "P1", Target: "P2", Connector: argument.ConnectorAND, Order: 2}},
-		Defeats:        []argument.Defeat{{From: "CP1", Scope: argument.DefeatPremise, To: "P1"}},
+		Junctors: []argument.Junctor{
+			{ID: "J1", Connector: argument.ConnectorOR, Sources: []string{"P1", "P2"}, Target: "P3"},
+			{ID: "J2", Sources: []string{"P1"}, Target: "P2", Connector: argument.ConnectorAND},
+		},
+		Defeats: []argument.Defeat{{From: "CP1", Scope: argument.DefeatPremise, To: "P1"}},
 	}
 	path := filepath.Join(t.TempDir(), "workspace.arg")
 	if err := argfile.SaveAtomic(path, doc); err != nil {
@@ -212,13 +219,4 @@ func moveStatementIDs(doc *argument.Document) []string {
 		ids = append(ids, statement.ID)
 	}
 	return ids
-}
-
-func clearRelationOrder(doc *argument.Document) {
-	for i := range doc.Junctors {
-		doc.Junctors[i].Order = 0
-	}
-	for i := range doc.DirectSupports {
-		doc.DirectSupports[i].Order = 0
-	}
 }

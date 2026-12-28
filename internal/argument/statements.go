@@ -73,11 +73,10 @@ func InitializeDocument(options InitializeOptions) (*Document, Statement, error)
 	}
 	doc := &Document{
 		ID: documentID, Title: title,
-		Metadata:       []Metadata{{Key: "profile", Value: "cludia"}},
-		Statements:     []Statement{},
-		Junctors:       []Junctor{},
-		DirectSupports: []DirectSupport{},
-		Defeats:        []Defeat{},
+		Metadata:   []Metadata{{Key: "profile", Value: "cludia"}},
+		Statements: []Statement{},
+		Junctors:   []Junctor{},
+		Defeats:    []Defeat{},
 	}
 	next, statement, err := addStatement(doc, options.Statement)
 	return next, statement, err

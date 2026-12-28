@@ -1,5 +1,22 @@
 # Changelog
 
+## Unreleased
+
+- Every `AND` clause now has its own ID, even with one source. Inspect the
+  IDs in Ledger and Detail. An undercut disables only the named inference.
+- Use `derive --allow-single-source` or set `"allow_single_source": true`
+  on an individual schema 2 batch derivation. You can add to or replace a
+  sole source. Removing a source must leave at least two.
+- Historical `AND(P1)` links become identified inferences. Reads leave files
+  untouched. Saves write explicit labels that Cludia 1.3.0 and earlier
+  cannot read. Review `inference_reference_ambiguous` before interchange.
+  One-source `OR` and empty source references now produce errors. Check the
+  original intent and use an explicit AND only if the source suffices.
+- Graph schema 3 remains compatible with Concludia 0.72.0. All inferences
+  appear in `junctors`. Other response schemas and evaluation versions are
+  unchanged. Refresh pending two-phase plans after upgrading because the
+  document representation used to bind tokens has changed.
+
 ## 1.3.0 (2026-12-27)
 
 ### Changed

@@ -258,10 +258,7 @@ func writeHumanLedger(w io.Writer, output ledgerOutput, width int) {
 func ledgerDerivations(output ledgerOutput, row query.LedgerRow) []string {
 	result := make([]string, 0, len(row.Derivations))
 	for _, support := range row.Derivations {
-		value := fmt.Sprintf("%s(%s)", support.Connector, strings.Join(support.Sources, ", "))
-		if support.Type == "direct" {
-			value += " [direct]"
-		}
+		value := presentation.Inference(support)
 		if output.SelectedInference != nil && output.SelectedInference.DisabledByUndercut && row.Statement.ID == output.Root && support.ID == output.SelectedInference.Junctor.ID {
 			value += " [undercut]"
 		}

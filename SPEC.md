@@ -17,10 +17,8 @@ MUST have operation and information parity with the CLI.
 - **Workspace:** one `.arg` document containing statements, support structures,
   and defeats. It may contain disconnected components and isolated statements.
 - **Statement:** an identified, atomic, truth-apt natural-language assertion.
-- **Junctor:** an identified inference object joining multiple source
-  statements to one target statement.
-- **Direct support:** a legacy Concludia relation from one source statement to
-  one target without a junctor.
+- **Junctor:** an identified inference object joining one or more distinct
+  source statements to one target statement.
 - **Defeat:** a counterpoint targeting a premise, inference, or counterpoint.
 - **Rooted structure:** the selected root, its complete upstream justification
   structure, and all attached defeat chains.
@@ -92,7 +90,7 @@ conversation or adjacent notes until explicit recorded premises are intended
 to establish them.
 
 Authored truth MAY be assigned only to an unsourced premise or unsourced
-counterpoint. Statements with incoming junctor or direct support derive their
+counterpoint. Statements with incoming support derive their
 effective truth and MUST store `U`. Imported sourced statements carrying `T` or
 `F` remain readable with a compatibility warning until explicit state-bound
 normalization under ADR 0014.
@@ -132,7 +130,7 @@ without assuming a particular workspace organization or use case.
 The focused v1 authoring operation MUST create only `AND` junctors with:
 
 - a stable junctor ID;
-- at least two distinct source statements;
+- one or more distinct source statements;
 - exactly one target statement.
 
 An authored junctor asserts that the conjunction of all sources is sufficient
@@ -156,18 +154,20 @@ workspace junctor crosses from three to four sources. The advisory MUST NOT
 block or roll back an otherwise valid mutation and SHOULD NOT be repeated by
 ordinary workspace reads.
 
-### 3.4 Legacy direct support
+### 3.4 Clause identity
 
-The current Concludia `.arg` syntax permits one-source support clauses and
-compiles them as direct support edges. V1 MUST:
+Every clause MUST produce one distinct junctor, even with identical sources
+and target. Both `AND(P1)` and `AND#J7(P1)` are complete inferences. A save
+MUST write explicit labels. Reads MUST preserve historical anonymous
+multi-source IDs and undercut targets as specified in
+[ADR 0015](docs/decisions/0015-single-source-inferences.md). An unresolved
+reference, duplicate label or empty source is an error.
 
-- parse and preserve existing direct supports losslessly;
-- expose them in human and JSON reads;
-- include them in traversal and export;
-- avoid creating new direct supports through its focused authoring commands.
-
-Whether a future strict Concludia profile should prohibit direct supports is a
-separate, deferred Concludia decision.
+Focused creation requires two or more sources by default. One source MUST
+require explicit opt-in per inference. Authors MAY add to a single source
+or replace it in place. Removing a source MUST leave at least two sources
+on the surviving inference. Statement deletion removes whole incident
+junctors and MUST refuse to detach their undercuts.
 
 ### 3.5 Defeats
 
@@ -206,7 +206,7 @@ The Cludia profile MUST enforce:
 - IDs are unique within the document;
 - statement slugs are unique within their namespace;
 - junctors have exactly one target;
-- newly authored junctors have two or more distinct sources;
+- `AND` has one or more distinct sources and `OR` has at least two;
 - no self-support or self-defeat relation;
 - no directed cycle through support, junctor, or defeat relationships;
 - traversal is cycle-safe even when reading malformed external input;
@@ -262,8 +262,7 @@ workspace file:
   otherwise `T`.
 - `OR`: any true source yields `T`; otherwise any unknown source yields `U`;
   otherwise `F`.
-- Alternative incoming justifications and legacy direct supports combine with
-  `OR`.
+- Alternative incoming justifications combine with `OR`.
 - Unsourced lemmas and conclusions evaluate `U`.
 - A sourced statement with every incoming inference disabled evaluates `F`.
 - Base-effective `T` counterpoints participate in grounded acceptance;
@@ -356,12 +355,13 @@ section 9.
 
 ### 6.3 Construct and repair
 
-- Create a new target and `AND` junctor from two or more existing sources.
+- Create a new target and `AND` junctor from existing sources.
+  A sole source requires `--allow-single-source`.
 - Add a new `AND` justification to an existing target.
 - Add a source to an existing junctor.
 - Atomically replace one source of an existing `AND` junctor while preserving
   source position and validating the complete resulting workspace.
-- Remove a source when the remaining construct is valid.
+- Remove a source only when at least two distinct sources remain.
 - Remove a junctor.
 - Add an undermine.
 - Add an undercut.
@@ -394,7 +394,7 @@ JSON is a public interface and MUST:
 
 - carry an independent schema version;
 - use stable field meanings;
-- distinguish statements, junctors, direct supports, and defeats;
+- distinguish statements, junctors and defeats;
 - report the active validation profile;
 - report structured diagnostics with codes, messages, severity, and element
   references;
@@ -412,8 +412,8 @@ schema version 1 and mode `grounded`. Batch input has independent schema version
 2.
 
 Starting with Cludia 1.3.0, graph responses from `list`, `component` and `root`
-use schema 3. They MUST omit `direct_supports` when empty and include the
-complete array when nonempty. For `root` this applies to `document`. Summary
+use schema 3. Every clause belongs in `junctors`. Graph arrays named
+`direct_supports` MUST be absent, including inside `root.document`. Summary
 counts, other commands and structured failure responses retain their contracts.
 
 Reference resolution follows ADR 0012. In statement contexts, exact statement
@@ -467,9 +467,10 @@ hold while the target fails. It MUST suggest narrowing an overbroad target
 or justifying a missing premise and explain the advisory source count in
 section 3.3. Guidance MUST instruct authors to include only sources needed
 for that particular inference. If the remaining sources still establish the
-target when one is omitted, leave that source out. If only one is needed,
-reconsider the inference or leave it unlinked. This authoring standard
-MUST NOT add validity conditions or change existing relations.
+target when one is omitted, leave that source out. Use one source sparingly,
+only when it suffices alone or to represent an author's reasoning faithfully.
+Never use it to hide a bridge or as a temporary shortcut. Semantic review
+remains advisory.
 
 Batch input version 2 is the atomic authoring transaction over statements,
 focused `AND` derivations, and typed defeats. Its shape is:
@@ -514,12 +515,12 @@ defaults to premise. Counterpoints MUST request the counterpoint role. Newly
 sourced statements store `U`; a newly derived target MUST NOT consume and
 retire a transient `P` ID.
 
-Derivations author only focused `AND` junctors with at least two sources.
+Derivations author only `AND`. Each derivation MAY set the optional boolean
+`allow_single_source` to true to permit one source for that derivation alone.
 Defeats explicitly declare premise, inference, or counterpoint scope. The
 `from` reference must resolve to a counterpoint; an inference target resolves
 to a derivation/junctor, while premise and counterpoint targets resolve to
-statements. Version 2 does not add direct-support authoring or allow one
-counterpoint to acquire multiple `.arg` defeat targets.
+statements. Each counterpoint has one defeat target.
 
 The `derivations` and `defeats` collections MAY be empty when the transaction
 only captures statements. At least one statement, derivation, or defeat is
@@ -544,7 +545,7 @@ refuse without writing when the token is stale.
 
 The replacement operation MUST NOT offer automatic retarget-all behavior. The
 old statement remains by default. Explicit deletion MUST fail while any
-unselected support, direct support, defeat, or recognized root reference remains
+unselected support, defeat, or recognized root reference remains
 incident to the old record. Counterpoint records are excluded from focused
 material replacement and continue to use counterpoint-specific operations.
 
@@ -624,7 +625,6 @@ Round-tripping it without an explicit transforming operation MUST preserve:
 - statements and IDs;
 - roles, kinds, truth values, slugs, and labels;
 - `AND` and `OR` junctors;
-- direct supports;
 - defeats and recursive counterpoint chains;
 - metadata not owned by the focused operation.
 
@@ -700,7 +700,7 @@ not be identical.
 - General TUI mutation authoring, graphical graph maps, and TUI-only semantic
   queries beyond focused statement ordering.
 - A universal format shared with Dagim.
-- New `OR` or direct-support authoring UX.
+- New `OR` authoring UX.
 
 ## 13. Acceptance scenarios
 
@@ -717,7 +717,7 @@ V1 is complete when automated tests demonstrate at least:
    discoverable through JSON.
 5. Directed relation cycles are rejected and malformed cyclic input can still
    be diagnosed without nontermination.
-6. A normal Concludia `.arg` containing `OR`, direct supports, and defeats can
+6. A normal Concludia `.arg` containing `OR`, single-source `AND` and defeats can
    be read and rewritten without semantic loss.
 7. Root export includes every upstream justification and attached recursive
    defeat chain while excluding unrelated workspace islands.
@@ -746,7 +746,7 @@ V1 is complete when automated tests demonstrate at least:
 19. Top-level help exits successfully, and command-specific help is available
     without executing the command.
 20. Smart challenge routing preserves defeat scope, auto-selects only a sole
-    incoming junctor, and refuses ambiguous or direct-support-only targets
+    incoming junctor, and refuses ambiguous or unsupported targets
     without writing.
 21. Top challenged-only filtering and offset/limit pagination preserve document
     order and do not alter the complete rooted query contract.
@@ -756,7 +756,7 @@ V1 is complete when automated tests demonstrate at least:
     from bare possibility, unsupported alternatives, lack of direct proof, and
     residual uncertainty.
 23. True, false, and unknown leaves propagate through AND, OR, alternative
-    justifications, and direct support with versioned grounded defeat effects.
+    justifications, and single-source inferences with versioned grounded defeat effects.
 24. Manual truth edits reject sourced statements, supported counterpoints
     normalize to `U`, and legacy sourced truth is repaired only through a
     reviewed state-bound normalization operation.
@@ -779,6 +779,9 @@ V1 is complete when automated tests demonstrate at least:
 29. Human and schema 2 JSON guidance share advisory prompts for statement
     composition, attribution, time scope, acceptance, facts and values,
     and inference review.
+30. A single-source inference survives repair, canonical save and rooted
+    export with the same ID. An accepted undercut disables only its named
+    inference, even with identical alternatives. The CLI and TUI show IDs.
 
 ## 14. Open decisions
 

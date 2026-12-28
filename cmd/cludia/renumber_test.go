@@ -57,10 +57,10 @@ func TestRenumberDryRunAndApplyRewriteCompleteWorkspace(t *testing.T) {
 			t.Fatalf("statement mapping %d = %#v, want %#v", index, got, want)
 		}
 	}
-	if len(plan.JunctorIDs) != 2 || plan.JunctorIDs[0].PreviousID != "old-j" || plan.JunctorIDs[0].CurrentID != "J1" || plan.JunctorIDs[1].PreviousID != "J9" || plan.JunctorIDs[1].CurrentID != "J2" {
+	if len(plan.JunctorIDs) != 3 || plan.JunctorIDs[0].PreviousID != "old-j" || plan.JunctorIDs[0].CurrentID != "J1" || plan.JunctorIDs[2].PreviousID != "J9" || plan.JunctorIDs[2].CurrentID != "J3" {
 		t.Fatalf("junctor mappings = %#v", plan.JunctorIDs)
 	}
-	if plan.NextIDsAfter != (argument.NextIDs{P: 3, L: 2, C: 2, CP: 4, J: 3}) {
+	if plan.NextIDsAfter != (argument.NextIDs{P: 3, L: 2, C: 2, CP: 4, J: 4}) {
 		t.Fatalf("next ids after = %#v", plan.NextIDsAfter)
 	}
 	assertDiagnostic(t, plan.Diagnostics, "external_id_references_unchecked")
@@ -93,13 +93,13 @@ func TestRenumberDryRunAndApplyRewriteCompleteWorkspace(t *testing.T) {
 	if parsed.Document.Junctors[0].ID != "J1" || strings.Join(parsed.Document.Junctors[0].Sources, ",") != "P1,P2" || parsed.Document.Junctors[0].Target != "L1" {
 		t.Fatalf("first junctor = %#v", parsed.Document.Junctors[0])
 	}
-	if parsed.Document.Junctors[1].ID != "J2" || strings.Join(parsed.Document.Junctors[1].Sources, ",") != "L1,P2" || parsed.Document.Junctors[1].Target != "C1" {
-		t.Fatalf("second junctor = %#v", parsed.Document.Junctors[1])
+	if parsed.Document.Junctors[2].ID != "J3" || strings.Join(parsed.Document.Junctors[2].Sources, ",") != "L1,P2" || parsed.Document.Junctors[2].Target != "C1" {
+		t.Fatalf("second junctor = %#v", parsed.Document.Junctors[2])
 	}
-	if got := parsed.Document.DirectSupports[0]; got.Source != "P2" || got.Target != "L1" {
-		t.Fatalf("direct support = %#v", got)
+	if got := parsed.Document.Junctors[1]; got.ID != "J2" || got.Sources[0] != "P2" || got.Target != "L1" {
+		t.Fatalf("single source = %#v", got)
 	}
-	if parsed.Document.Defeats[0].From != "CP1" || parsed.Document.Defeats[0].To != "P1" || parsed.Document.Defeats[1].From != "CP2" || parsed.Document.Defeats[1].To != "CP1" || parsed.Document.Defeats[2].From != "CP3" || parsed.Document.Defeats[2].JunctorID != "J2" || parsed.Document.Defeats[2].AtTarget != "C1" {
+	if parsed.Document.Defeats[0].From != "CP1" || parsed.Document.Defeats[0].To != "P1" || parsed.Document.Defeats[1].From != "CP2" || parsed.Document.Defeats[1].To != "CP1" || parsed.Document.Defeats[2].From != "CP3" || parsed.Document.Defeats[2].JunctorID != "J3" || parsed.Document.Defeats[2].AtTarget != "C1" {
 		t.Fatalf("defeats = %#v", parsed.Document.Defeats)
 	}
 	if root, _ := parsed.Document.MetadataValue("root"); root != "C1" {
@@ -108,7 +108,7 @@ func TestRenumberDryRunAndApplyRewriteCompleteWorkspace(t *testing.T) {
 	if note, _ := parsed.Document.MetadataValue("note"); note != "External text still says P9" {
 		t.Fatalf("unrelated metadata changed: %q", note)
 	}
-	if nextIDs, _ := parsed.Document.MetadataValue(argument.NextIDsMetadataKey); nextIDs != "v1;P=3;L=2;C=2;CP=4;J=3" {
+	if nextIDs, _ := parsed.Document.MetadataValue(argument.NextIDsMetadataKey); nextIDs != "v1;P=3;L=2;C=2;CP=4;J=4" {
 		t.Fatalf("next ids = %q", nextIDs)
 	}
 }
@@ -207,10 +207,10 @@ func complexRenumberWorkspace(t *testing.T) string {
 			statement("inference-objection", "inference-objection", argument.RoleCounterpoint),
 		},
 		Junctors: []argument.Junctor{
-			{ID: "old-j", Connector: argument.ConnectorAND, Sources: []string{"old-p", "P9"}, Target: "P8", Order: 1},
-			{ID: "J9", Connector: argument.ConnectorOR, Sources: []string{"P8", "P9"}, Target: "conclusion-x", Order: 2},
+			{ID: "old-j", Connector: argument.ConnectorAND, Sources: []string{"old-p", "P9"}, Target: "P8"},
+			{ID: "J9", Connector: argument.ConnectorOR, Sources: []string{"P8", "P9"}, Target: "conclusion-x"},
+			{ID: "single", Sources: []string{"P9"}, Target: "P8", Connector: argument.ConnectorAND},
 		},
-		DirectSupports: []argument.DirectSupport{{Source: "P9", Target: "P8", Connector: argument.ConnectorAND, Order: 3}},
 		Defeats: []argument.Defeat{
 			{From: "objection", Scope: argument.DefeatPremise, To: "old-p"},
 			{From: "reply", Scope: argument.DefeatCounterpoint, To: "objection"},

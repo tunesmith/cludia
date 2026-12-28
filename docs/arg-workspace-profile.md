@@ -15,7 +15,6 @@ The shared syntax represents:
 - one document header and metadata;
 - statements with roles, kinds, IDs, optional slugs, truth tokens, and text;
 - `AND` and `OR` support clauses;
-- legacy one-source direct supports;
 - premise-scope defeats;
 - inference-scope defeats;
 - counterpoint-scope defeats.
@@ -126,7 +125,7 @@ references to existing workspace elements use exact durable IDs. The final
 transaction must still satisfy this profile and serialize through the unchanged
 `.arg` syntax.
 
-## Multi-premise support
+## Inferences
 
 Focused authoring creates:
 
@@ -138,29 +137,18 @@ lemma[fact] L1:crossed-wall "The intruder crossed the garden wall."
 The clause asserts that the conjunction of all listed sources is sufficient
 for the target.
 
-V1 focused authoring:
+Focused authoring creates only `AND`. Each clause has distinct sources and
+one target. `AND(P1)` and `AND#J7(P1)` each declare a separate inference.
+Use `derive --allow-single-source` or a batch derivation with
+`"allow_single_source": true` only when one statement suffices or faithfully
+represents the author's reasoning. Make missing bridges explicit. Adding
+or replacing a source preserves the junctor ID. Removing a source must
+leave at least two. Imported `OR` requires at least two distinct sources.
 
-- creates only `AND`;
-- requires at least two distinct sources;
-- creates no direct statement-to-statement support.
-
-The parser and serializer must nevertheless preserve `OR` and direct supports
-found in ordinary Concludia files.
-
-## Legacy direct support
-
-The current syntax accepts a support clause with one reference and represents
-it as direct support rather than as a junctor. The new tool follows the chosen
-compatibility policy:
-
-- read it;
-- report it explicitly;
-- preserve it on round-trip;
-- traverse and export it;
-- do not create it through focused v1 authoring.
-
-A later Concludia decision may introduce a stricter profile that prohibits it.
-That decision is not part of Cludia v1.
+Reads give anonymous clauses stable local IDs. Canonical saves spell out
+every label, including on historical single-source clauses. See
+[ADR 0015](decisions/0015-single-source-inferences.md) for numbering and
+ambiguous undercut references.
 
 ## Defeats
 
@@ -220,7 +208,7 @@ validity.
 
 Effective truth is a calculated overlay rather than serialized cache state.
 Cludia evaluates strong three-valued `AND`/`OR`, disjunction across alternative
-justifications and direct supports, and grounded counterpoint acceptance.
+justifications, and grounded counterpoint acceptance.
 Accepted undermines force premise targets false; accepted undercuts disable the
 identified inference edge. Evaluation outputs declare schema version 1 and mode
 `grounded`.
@@ -257,7 +245,6 @@ Opening and saving without an explicit transforming operation must preserve:
 
 - statement order, IDs, roles, kinds, truth, labels, slugs, and statement text;
 - junctor IDs, connectors, source order, and targets;
-- direct supports;
 - all defeat scopes and targets;
 - recognized and unrecognized string metadata;
 - ordinary Concludia documents that use constructs the focused workspace UX
@@ -272,7 +259,7 @@ semantic round-trip equivalence.
 
 The initial Go implementation uses canonical rewrite behavior. It preserves all
 modeled statements, metadata entries, source order, `AND` and `OR` junctors,
-legacy direct supports, and defeat scopes, but normalizes whitespace, statement
+and defeat scopes, but normalizes whitespace, statement
 role aliases, and reference spelling and does not preserve comments. It must
 reject syntax it cannot represent instead of silently dropping it. Semantic
 round-trip equivalence is covered by fixtures.

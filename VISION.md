@@ -50,6 +50,10 @@ An authored inference is a linked unit:
 A AND B -> C
 ```
 
+Each inference has its own identity. One statement can suffice on its own.
+For example, “The east and west gates are locked” entails “The east gate
+is locked.”
+
 The author asserts that if every source is true, the target follows. If it does
 not, the structure needs another premise, a more modest target, a repair, or a
 recorded challenge.

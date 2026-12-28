@@ -14,8 +14,8 @@ The central workflow is premise-up:
 2. Accumulate them without requiring one connected graph or a conclusion.
 3. Select statements that may work together.
 4. Propose a new conclusion or lemma.
-5. Persist the relationship only as a multi-premise sufficiency claim:
-   `A AND B ... -> C`.
+5. Record an inference only when the stated sources suffice for the target
+   or when faithfully representing an author’s reasoning.
 6. Record material challenges as undermines or undercuts.
 7. Export the entire rooted structure around a mature conclusion as a
    Concludia argument.
@@ -27,10 +27,10 @@ after conversational dogfooding identifies the right visual operations.
 
 ## Status
 
-This repository is the project home for Cludia v1.3.0. The Go CLI implements the v1
-file workflow: capture and editing, inspection and search, multi-premise
-derivation and repair, defeat authoring, lifecycle operations, validation, and
-rooted Concludia export. A terminal navigator adds deterministic Top, Statement
+The Go CLI implements the v1 file workflow, including capture and editing,
+inspection and search, derivation and repair, defeat authoring, lifecycle
+operations, validation, and rooted Concludia export. A terminal navigator
+adds deterministic Top, Statement
 Detail, and Derivation Ledger views over the same query layer, plus focused
 durable Top reordering. The project remains under active conversational
 dogfooding after its first stable source release.
@@ -44,12 +44,12 @@ Cludia 1.x guarantees file compatibility: it continues reading prior Cludia
 Human CLI text, flags, and JSON response shapes may evolve during 1.x.
 Incompatible JSON changes receive a schema-version bump and release-note
 disclosure. Graph results from `list`, `component` and `root` use schema 3
-and omit empty `direct_supports` arrays. Other CLI responses and batch input
+and put every inference in `junctors`. Other CLI responses and batch input
 use schema 2. Evaluation uses schema 1.
 
-Concludia 0.71.5 requires Cludia v1.2.0 output for JSON imports and label
-comparison. Check that your server accepts schema 3 before upgrading those
-workflows.
+Concludia 0.72.0 accepts schema 3 for imports and label comparison.
+Use explicit inference labels for interchange. Earlier Cludia versions
+through 1.3.0 cannot read labeled single-source clauses.
 
 The principal decisions are:
 
@@ -58,9 +58,8 @@ The principal decisions are:
   files limited to parsing, presentation, and persistence decisions.
 - Reuse Concludia's `.arg` syntax with a relaxed workspace validation profile.
 - Allow disconnected and isolated statements in a workspace.
-- Author only multi-premise `AND` inferences in the initial UX.
-- Read and preserve ordinary Concludia constructs, including `OR`, legacy
-  direct supports, and defeats.
+- Author `AND` inferences with one or more distinct sources and one target.
+- Preserve imported `OR` inferences with two or more sources and all defeats.
 - Include undermines, undercuts, and recursively chained counterpoints in v1.
 - Preserve contested or obsolete junctors until an explicit repair or removal;
   their presence is valid in a living workspace and does not block export.
@@ -322,19 +321,40 @@ references. Structured output reports `previous_id` and `current_id`; external
 references remain outside the checked scope. Use `derive --target-text` to
 create a new lemma directly with an `L` ID.
 
+### Single-source inferences
+
+If P1 says “The archive holds exactly four letters,” it suffices for “The
+archive holds at least three letters.” To record that specific claim, run
+
+```bash
+bin/cludia derive inquiry.arg --source P1 --allow-single-source \
+  --target-text "The archive holds at least three letters."
+```
+
+Use one source sparingly, when it alone suffices or to represent an
+author's reasoning faithfully. Never conceal a missing premise or use a
+temporary link during repair. In a schema 2 batch, set
+`"allow_single_source": true` on each such derivation.
+
+Both `AND(P1)` and `AND#J7(P1)` create identified inferences. The CLI and
+TUI show IDs even when the sources and target match. A successful save
+writes explicit labels. See [ADR 0015](docs/decisions/0015-single-source-inferences.md)
+for how historical undercuts keep their targets.
+
+### Repair and challenges
+
 Focused inference repair uses `add-source`, `replace-source`, `remove-source`,
-and `remove-junctor`. Source editing applies only to `AND` junctors and must
-leave at least two distinct sources. `replace-source` substitutes one source in
-place and validates the result atomically instead of requiring an intermediate
-three-source junctor. Source and junctor removal commands support `--dry-run`;
+and `remove-junctor`. Source editing applies only to `AND`. You can add to or
+replace a sole source in place. Removing a source must leave at least two
+distinct sources. Create a separate inference to make a new one-source
+claim. Source and junctor removal commands support `--dry-run`;
 junctor removal refuses to orphan an attached inference undercut.
 
 Defeat authoring uses `undermine` for premise scope, `undercut` for a specific
 junctor and target, and `counterpoint` for a counterpoint of a counterpoint.
 `challenge` routes to those same semantics from a premise, junctor,
 counterpoint, or derived statement. It selects a derived statement's sole
-incoming junctor but requires `--inference` when multiple justifications or
-legacy direct support make the choice ambiguous.
+incoming junctor and requires `--inference` when multiple justifications exist.
 
 A defeat is not a caution label. If its counterpoint is accepted by grounded
 evaluation, it changes effective truth: an undermine falsifies its premise and

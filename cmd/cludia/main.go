@@ -22,7 +22,7 @@ import (
 
 const (
 	outputSchemaVersion = 2
-	// list, component and root omit the direct_supports array when empty.
+	// Schema 3 graphs represent every inference in junctors.
 	graphSchemaVersion = 3
 )
 
@@ -303,7 +303,7 @@ func makeValidateOutput(doc *argument.Document, profile validation.Profile, diag
 		output.Document = documentOutput{ID: doc.ID, Title: doc.Title}
 		output.Stats = statsOutput{
 			Statements: len(doc.Statements), Junctors: len(doc.Junctors),
-			DirectSupports: len(doc.DirectSupports), Defeats: len(doc.Defeats),
+			Defeats: len(doc.Defeats),
 		}
 	}
 	return output
@@ -320,7 +320,6 @@ func writeHumanValidation(w io.Writer, output validateOutput) {
 	}
 	fmt.Fprintf(w, "statements: %d\n", output.Stats.Statements)
 	fmt.Fprintf(w, "junctors: %d\n", output.Stats.Junctors)
-	fmt.Fprintf(w, "direct_supports: %d\n", output.Stats.DirectSupports)
 	fmt.Fprintf(w, "defeats: %d\n", output.Stats.Defeats)
 	for _, item := range output.Diagnostics {
 		location := ""
@@ -342,7 +341,7 @@ func writeTopLevelUsage(w io.Writer) {
 	fmt.Fprintln(w, "  cludia add-batch [--dry-run] [--json] FILE --input FILE")
 	fmt.Fprintln(w, "  cludia add-batch --example")
 	fmt.Fprintln(w, "  cludia edit [--json] FILE STATEMENT --text TEXT --same-proposition")
-	fmt.Fprintln(w, "  cludia derive [--json] FILE --source STATEMENT --source STATEMENT (--target STATEMENT | --target-text TEXT)")
+	fmt.Fprintln(w, "  cludia derive [--json] FILE --source STATEMENT (--source STATEMENT ... | --allow-single-source) (--target STATEMENT | --target-text TEXT)")
 	fmt.Fprintln(w, "  cludia list [--state all|isolated] [--json] FILE")
 	fmt.Fprintln(w, "  cludia show [--relations] [--json] FILE ELEMENT")
 	fmt.Fprintln(w, "  cludia components [--json] FILE")

@@ -84,7 +84,7 @@ func TestAuthoringReviewMatchesHumanGuidance(t *testing.T) {
 		"facts_and_values": "We should adopt this policy.",
 		"sufficiency":      "all sources be true while the target is false",
 		"source_necessity": "Every source in a new AND inference must be needed",
-		"single_source":    "rethink the inference or leave it unlinked",
+		"single_source":    "derive --allow-single-source",
 		"scope":            "examples alone cannot establish a general rule",
 		"source_count":     "concludia_junctor_sources_many",
 	}

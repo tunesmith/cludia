@@ -1,6 +1,7 @@
 # ADR 0007: Distinguish statement identity, wording, and slug aliases
 
 - Status: Accepted
+- Amended by [ADR 0015](0015-single-source-inferences.md) for inference identity.
 - Date: 2026-08-24
 - Replacement refinement: Accepted 2026-08-25
 - Partial supersession: ADR 0011 assigns a new role-consistent ID when focused
@@ -120,7 +121,7 @@ The connected argument supporting this decision is
   proposition remains an explicit earlier operation.
 - `replace` has no retarget-all mode. The caller identifies each downstream
   `AND` junctor whose source should change and each old incoming justification
-  that should be removed. Unselected support, direct support, defeat, and
+  that should be removed. Unselected support, defeat, and
   metadata relations remain visible and block deletion of the old statement.
 - Recognized root metadata may be retargeted only through an explicit choice.
   Unknown external references remain outside the checked scope and produce a

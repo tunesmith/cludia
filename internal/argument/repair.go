@@ -72,7 +72,7 @@ func RepairJunctor(doc *Document, options RepairJunctorOptions) (*Document, Repa
 			return nil, RepairJunctorResult{}, mutationError("junctor_source_not_found", fmt.Sprintf("statement %s is not a source of junctor %s", source.ID, junctor.ID), source.ID)
 		}
 		if len(junctor.Sources)-1 < 2 {
-			return nil, RepairJunctorResult{}, mutationError("junctor_sources_too_few", "junctor must have at least two sources", junctor.ID)
+			return nil, RepairJunctorResult{}, mutationError("junctor_sources_too_few", "removing a source must leave at least two sources on the inference", junctor.ID)
 		}
 		junctor.Sources = append(junctor.Sources[:index], junctor.Sources[index+1:]...)
 		result.SourceRemoved = source.ID

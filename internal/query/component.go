@@ -9,12 +9,11 @@ import "github.com/tunesmith/cludia/internal/argument"
 // document order and is only a deterministic reference for this view; it is not
 // a durable component identity.
 type Component struct {
-	Anchor         string                   `json:"anchor"`
-	Statements     []argument.Statement     `json:"statements"`
-	Junctors       []argument.Junctor       `json:"junctors"`
-	DirectSupports []argument.DirectSupport `json:"direct_supports"`
-	Defeats        []argument.Defeat        `json:"defeats"`
-	Isolated       bool                     `json:"isolated"`
+	Anchor     string               `json:"anchor"`
+	Statements []argument.Statement `json:"statements"`
+	Junctors   []argument.Junctor   `json:"junctors"`
+	Defeats    []argument.Defeat    `json:"defeats"`
+	Isolated   bool                 `json:"isolated"`
 }
 
 func Components(doc *argument.Document) []Component {
@@ -26,9 +25,6 @@ func Components(doc *argument.Document) []Component {
 		for _, source := range junctor.Sources {
 			sets.union(source, junctor.Target)
 		}
-	}
-	for _, support := range doc.DirectSupports {
-		sets.union(support.Source, support.Target)
 	}
 	for _, defeat := range doc.Defeats {
 		switch defeat.Scope {
@@ -55,8 +51,8 @@ func Components(doc *argument.Document) []Component {
 			indexByRoot[root] = index
 			components = append(components, Component{
 				Anchor: statement.ID, Statements: []argument.Statement{},
-				Junctors: []argument.Junctor{}, DirectSupports: []argument.DirectSupport{},
-				Defeats: []argument.Defeat{},
+				Junctors: []argument.Junctor{},
+				Defeats:  []argument.Defeat{},
 			})
 		}
 		components[index].Statements = append(components[index].Statements, statement)
@@ -68,11 +64,6 @@ func Components(doc *argument.Document) []Component {
 			components[index].Junctors = append(components[index].Junctors, copy)
 		}
 	}
-	for _, support := range doc.DirectSupports {
-		if index, ok := indexByRoot[sets.find(support.Target)]; ok {
-			components[index].DirectSupports = append(components[index].DirectSupports, support)
-		}
-	}
 	for _, defeat := range doc.Defeats {
 		if index, ok := indexByRoot[sets.find(defeat.From)]; ok {
 			components[index].Defeats = append(components[index].Defeats, defeat)
@@ -80,7 +71,7 @@ func Components(doc *argument.Document) []Component {
 	}
 	for i := range components {
 		component := &components[i]
-		component.Isolated = len(component.Statements) == 1 && len(component.Junctors) == 0 && len(component.DirectSupports) == 0 && len(component.Defeats) == 0
+		component.Isolated = len(component.Statements) == 1 && len(component.Junctors) == 0 && len(component.Defeats) == 0
 	}
 	return components
 }

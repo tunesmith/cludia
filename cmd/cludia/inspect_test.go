@@ -70,8 +70,8 @@ func referenceCollisionWorkspace(t *testing.T) string {
 			{ID: "P3", Role: argument.RolePremise, Kind: argument.KindFact, Truth: argument.TruthTrue, Text: "Second source"},
 			{ID: "L1", Role: argument.RoleLemma, Kind: argument.KindFact, Truth: argument.TruthUnknown, Text: "Target"},
 		},
-		Junctors:       []argument.Junctor{{ID: "shared", Connector: argument.ConnectorAND, Sources: []string{"P2", "P3"}, Target: "L1", Order: 1}},
-		DirectSupports: []argument.DirectSupport{}, Defeats: []argument.Defeat{},
+		Junctors: []argument.Junctor{{ID: "shared", Connector: argument.ConnectorAND, Sources: []string{"P2", "P3"}, Target: "L1"}},
+		Defeats:  []argument.Defeat{},
 	}
 	if err := argfile.SaveAtomic(path, doc); err != nil {
 		t.Fatal(err)

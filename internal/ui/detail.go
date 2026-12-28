@@ -29,21 +29,16 @@ func (m Model) detailLines() []detailLine {
 	if len(relations.IncomingSupport) > 0 {
 		lines = append(lines, detailLine{header: "JUSTIFICATIONS"})
 		for i, support := range relations.IncomingSupport {
-			label := fmt.Sprintf("%d — %s", i+1, support.Connector)
-			if support.Type == "direct" {
-				label += " [direct]"
-			}
+			label := fmt.Sprintf("%d — %s#%s", i+1, support.Connector, support.ID)
 			lines = append(lines, detailLine{header: label, indent: 1})
 			for _, source := range support.Sources {
 				lines = appendStatementDetailLine(lines, m.doc, source, 2)
 			}
-			if support.Type == "junctor" {
-				undercuts := inferenceDefeats(m.doc, support.ID)
-				if len(undercuts) > 0 {
-					lines = append(lines, detailLine{header: "UNDERCUTS", indent: 2})
-					for _, defeat := range undercuts {
-						lines = appendCounterpointTree(lines, m.doc, defeat.From, 3, map[string]bool{})
-					}
+			undercuts := inferenceDefeats(m.doc, support.ID)
+			if len(undercuts) > 0 {
+				lines = append(lines, detailLine{header: "UNDERCUTS", indent: 2})
+				for _, defeat := range undercuts {
+					lines = appendCounterpointTree(lines, m.doc, defeat.From, 3, map[string]bool{})
 				}
 			}
 		}
@@ -60,7 +55,8 @@ func (m Model) detailLines() []detailLine {
 	if len(relations.OutgoingSupport) > 0 {
 		lines = append(lines, detailLine{header: "USED BY"})
 		for _, support := range relations.OutgoingSupport {
-			lines = appendStatementDetailLine(lines, m.doc, support.Target, 1)
+			lines = append(lines, detailLine{header: support.ID, indent: 1})
+			lines = appendStatementDetailLine(lines, m.doc, support.Target, 2)
 		}
 	}
 
@@ -70,6 +66,7 @@ func (m Model) detailLines() []detailLine {
 			target := defeat.To
 			if defeat.Scope == argument.DefeatInference {
 				target = defeat.AtTarget
+				lines = append(lines, detailLine{header: defeat.JunctorID, indent: 1})
 			}
 			lines = appendStatementDetailLine(lines, m.doc, target, 1)
 		}

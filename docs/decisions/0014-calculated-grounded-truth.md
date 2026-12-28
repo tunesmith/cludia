@@ -1,6 +1,7 @@
 # ADR 0014: Calculate grounded effective truth from authored leaves
 
 - Status: Accepted
+- Amended by [ADR 0015](0015-single-source-inferences.md) for inference identity.
 - Date: 2026-08-30
 - Amended: 2026-08-31 for role-aware provability presentation
 - Supersedes: the V1 truth-propagation and defeat-evaluation deferral
@@ -26,7 +27,7 @@ and undercuts.
   cache state.
 - Use strong three-valued logic: false dominates `AND`, true dominates `OR`,
   and unknown otherwise propagates.
-- Treat alternative incoming junctors and direct supports as disjunctive
+- Treat alternative incoming junctors of every arity as disjunctive
   justifications.
 - Use base propagated counterpoint truth to compute grounded `in`, `out`, and
   `undecided` acceptance. Accepted undermines force their premise target false;

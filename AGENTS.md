@@ -18,11 +18,16 @@ not silently redefine the format or semantics in implementation.
 
 - The product is local, file-first, and conversation-friendly.
 - Disconnected components and isolated statements are valid workspace state.
-- Authored inferences are multi-premise entailment-style sufficiency claims,
-  not additive points in favor.
-- V1 authors `AND` junctors with at least two sources.
-- Existing Concludia `OR` junctors and direct supports must be read and
-  preserved losslessly even when focused authoring does not create them.
+- Every inference has its own durable junctor ID, distinct sources and one
+  target. Identical clauses can have independent undercuts.
+- Author `AND` as an entailment-style sufficiency claim. Use one source
+  sparingly, only when it suffices alone or faithfully represents an author's
+  inference. Never hide a bridge or use one source as a temporary shortcut.
+  Use `derive --allow-single-source` or `allow_single_source: true` on that
+  batch derivation. Adding or replacing a source preserves identity. Removing
+  a source must leave at least two.
+- Preserve imported `OR` junctors with at least two sources. Read historical
+  anonymous `AND(P1)` as an inference under ADR 0015.
 - Undermines, undercuts, and counterpoints of counterpoints are first-class.
 - An undercut does not retract its junctor. Contested or obsolete junctors may
   remain until explicit repair or removal; this is valid living-workspace state
@@ -83,7 +88,7 @@ Format changes must also run compatibility and round-trip fixtures for:
 
 - disconnected workspace files;
 - normal Concludia `.arg` files;
-- `OR` and legacy direct support preservation;
+- `OR`, anonymous and labeled `AND`, and legacy undercut identity;
 - undermines, undercuts, and recursive counterpoints;
 - rooted Concludia export;
 - cycle and atomic-write failures;

@@ -173,12 +173,12 @@ func TestLedgerJSONAndHumanContract(t *testing.T) {
 	}
 	human := stdout.String()
 	flat := strings.Join(strings.Fields(human), " ")
-	for _, want := range []string{"LABEL", "∴", "STATEMENT", "DERIVATION", "⊢", "⊬", "AND(P1, P2)", "OR(P3, P4)", "AND(P2) [direct]", "A deliberately long final statement whose complete text", "must wrap without being summarized or omitted"} {
+	for _, want := range []string{"LABEL", "∴", "STATEMENT", "DERIVATION", "⊢", "⊬", "AND#J1(P1, P2)", "OR#J2(P3, P4)", "AND#J4(P2)", "A deliberately long final statement whose complete text", "must wrap without being summarized or omitted"} {
 		if !strings.Contains(flat, want) && !strings.Contains(human, want) {
 			t.Fatalf("ledger human missing %q:\n%s", want, human)
 		}
 	}
-	if strings.Contains(human, "TRUTH") || strings.Contains(human, "STATUS") || strings.Contains(human, "J1") || strings.Contains(human, "derived") || strings.Contains(human, "justified by") || strings.Contains(human, "...") {
+	if strings.Contains(human, "TRUTH") || strings.Contains(human, "STATUS") || strings.Contains(human, "derived") || strings.Contains(human, "justified by") || strings.Contains(human, "...") {
 		t.Fatalf("ledger human exposed forbidden notation:\n%s", human)
 	}
 }
@@ -239,7 +239,7 @@ func TestLedgerSelectedInferenceMarksAcceptedUndercutCompactly(t *testing.T) {
 		t.Fatal(err)
 	}
 	human := stdout.String()
-	if !strings.Contains(human, "⊢*") || !strings.Contains(human, "AND(P1, P2) [undercut]") || !strings.Contains(human, "* proof comes from another justification not shown") {
+	if !strings.Contains(human, "⊢*") || !strings.Contains(human, "AND#J1(P1, P2) [undercut]") || !strings.Contains(human, "* proof comes from another justification not shown") {
 		t.Fatalf("undercut ledger =\n%s", human)
 	}
 
@@ -250,7 +250,7 @@ func TestLedgerSelectedInferenceMarksAcceptedUndercutCompactly(t *testing.T) {
 		t.Fatal(err)
 	}
 	human = stdout.String()
-	if !strings.Contains(human, "L1!") || !strings.Contains(human, "⊬") || !strings.Contains(human, "AND(P1, P2) [undercut]") || strings.Contains(human, "⊬*") || strings.Contains(human, "proof comes from another") {
+	if !strings.Contains(human, "L1!") || !strings.Contains(human, "⊬") || !strings.Contains(human, "AND#J1(P1, P2) [undercut]") || strings.Contains(human, "⊬*") || strings.Contains(human, "proof comes from another") {
 		t.Fatalf("sole undercut route ledger =\n%s", human)
 	}
 }
@@ -310,15 +310,15 @@ func textViewWorkspace(t *testing.T) string {
 			statement("CP1", "challenge", "Challenge to isolated statement", argument.RoleCounterpoint),
 			statement("CP2", "answer", "Counterpoint to the challenge", argument.RoleCounterpoint),
 			statement("CP3", "undercut", "Challenge to final inference", argument.RoleCounterpoint),
-			statement("CP4", "source-challenge", "Challenge to the direct-support source", argument.RoleCounterpoint),
+			statement("CP4", "source-challenge", "Challenge to the sole source", argument.RoleCounterpoint),
 			statement("CP5", "active-isolated-challenge", "Active challenge to the isolated statement", argument.RoleCounterpoint),
 		},
 		Junctors: []argument.Junctor{
 			{ID: "J1", Connector: argument.ConnectorAND, Sources: []string{"P1", "P2"}, Target: "L1"},
 			{ID: "J2", Connector: argument.ConnectorOR, Sources: []string{"P3", "P4"}, Target: "L1"},
 			{ID: "J3", Connector: argument.ConnectorAND, Sources: []string{"L1", "P4"}, Target: "L2"},
+			{ID: "J4", Sources: []string{"P2"}, Target: "L2", Connector: argument.ConnectorAND},
 		},
-		DirectSupports: []argument.DirectSupport{{Source: "P2", Target: "L2", Connector: argument.ConnectorAND}},
 		Defeats: []argument.Defeat{
 			{From: "CP1", Scope: argument.DefeatPremise, To: "P5"},
 			{From: "CP2", Scope: argument.DefeatCounterpoint, To: "CP1"},
@@ -354,7 +354,7 @@ func selectedInferenceWorkspace(t *testing.T, undercut, alternative bool) string
 			{ID: "J1", Connector: argument.ConnectorAND, Sources: []string{"P1", "P2"}, Target: "L1"},
 			{ID: "J3", Connector: argument.ConnectorAND, Sources: []string{"P1", "P5"}, Target: "L2"},
 		},
-		DirectSupports: []argument.DirectSupport{}, Defeats: []argument.Defeat{},
+		Defeats: []argument.Defeat{},
 	}
 	if alternative {
 		doc.Junctors = append(doc.Junctors, argument.Junctor{ID: "J2", Connector: argument.ConnectorAND, Sources: []string{"P3", "P4"}, Target: "L1"})

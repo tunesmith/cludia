@@ -144,7 +144,7 @@ func TestSupportedRecursiveCounterpointIsWorkspaceValidButDiagnosedForConcludia(
 	assertCode(t, strict.Diagnostics, "concludia_defeat_target_not_leaf")
 }
 
-func TestConcludiaProfileAcceptsORDirectSupportAndDefeats(t *testing.T) {
+func TestConcludiaProfileAcceptsORSingleSourceAndDefeats(t *testing.T) {
 	input := `argument compatibility "Compatibility"
 premise P1:first ::T "First"
 premise P2:second ::T "Second"

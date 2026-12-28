@@ -14,10 +14,8 @@ type RemoveCounterpointResult struct {
 }
 
 type DeleteStatementResult struct {
-	Statement             Statement
-	JunctorsRemoved       []Junctor
-	DirectSupportsRemoved []DirectSupport
-	DefeatsRemoved        []Defeat
+	Statement       Statement
+	JunctorsRemoved []Junctor
 }
 
 func RemoveCounterpoint(doc *Document, reference string) (*Document, RemoveCounterpointResult, error) {
@@ -43,11 +41,6 @@ func RemoveCounterpoint(doc *Document, reference string) (*Document, RemoveCount
 	for _, junctor := range next.Junctors {
 		if junctor.Target == statement.ID || containsID(junctor.Sources, statement.ID) {
 			return nil, RemoveCounterpointResult{}, mutationError("counterpoint_has_support", fmt.Sprintf("counterpoint %s participates in junctor %s; remove its support relation first", statement.ID, junctor.ID), statement.ID)
-		}
-	}
-	for _, support := range next.DirectSupports {
-		if support.Source == statement.ID || support.Target == statement.ID {
-			return nil, RemoveCounterpointResult{}, mutationError("counterpoint_has_support", fmt.Sprintf("counterpoint %s participates in direct support", statement.ID), statement.ID)
 		}
 	}
 	removed := *statement
@@ -107,26 +100,6 @@ func DeleteStatement(doc *Document, reference string) (*Document, DeleteStatemen
 		}
 	}
 	next.Junctors = junctors
-	directRemoved := make([]DirectSupport, 0)
-	direct := make([]DirectSupport, 0, len(next.DirectSupports))
-	for _, support := range next.DirectSupports {
-		if support.Source == statement.ID || support.Target == statement.ID {
-			directRemoved = append(directRemoved, support)
-		} else {
-			direct = append(direct, support)
-		}
-	}
-	next.DirectSupports = direct
-	defeatsRemoved := make([]Defeat, 0)
-	defeats := make([]Defeat, 0, len(next.Defeats))
-	for _, defeat := range next.Defeats {
-		if defeat.From == statement.ID || defeat.To == statement.ID || defeat.AtTarget == statement.ID || removedJunctorIDs[defeat.JunctorID] {
-			defeatsRemoved = append(defeatsRemoved, defeat)
-		} else {
-			defeats = append(defeats, defeat)
-		}
-	}
-	next.Defeats = defeats
 	statements := make([]Statement, 0, len(next.Statements)-1)
 	for _, candidate := range next.Statements {
 		if candidate.ID != statement.ID {
@@ -136,7 +109,6 @@ func DeleteStatement(doc *Document, reference string) (*Document, DeleteStatemen
 	next.Statements = statements
 	return next, DeleteStatementResult{
 		Statement: removed, JunctorsRemoved: junctorsRemoved,
-		DirectSupportsRemoved: directRemoved, DefeatsRemoved: defeatsRemoved,
 	}, nil
 }
 

@@ -50,7 +50,7 @@ func TestLedgerIsStableSupportOnlyAndPreservesMultipleDerivations(t *testing.T) 
 	if len(rows[4].Derivations) != 2 || rows[4].Derivations[0].Connector != argument.ConnectorAND || rows[4].Derivations[1].Connector != argument.ConnectorOR {
 		t.Fatalf("L1 derivations = %#v", rows[4].Derivations)
 	}
-	if len(rows[5].Derivations) != 2 || rows[5].Derivations[1].Type != "direct" || rows[5].Depth != 2 || !rows[5].Challenged {
+	if len(rows[5].Derivations) != 2 || rows[5].Derivations[1].ID != "J4" || rows[5].Depth != 2 || !rows[5].Challenged {
 		t.Fatalf("L2 row = %#v", rows[5])
 	}
 	for _, row := range rows {
@@ -270,7 +270,7 @@ func selectedLedgerDocument() *argument.Document {
 			{ID: "J1", Connector: argument.ConnectorAND, Sources: []string{"P1", "P2"}, Target: "L1"},
 			{ID: "J2", Connector: argument.ConnectorAND, Sources: []string{"P3", "P4"}, Target: "L1"},
 		},
-		DirectSupports: []argument.DirectSupport{}, Defeats: []argument.Defeat{},
+		Defeats: []argument.Defeat{},
 	}
 }
 
@@ -296,8 +296,8 @@ func navigationDocument() *argument.Document {
 			{ID: "J1", Connector: argument.ConnectorAND, Sources: []string{"P1", "P2"}, Target: "L1"},
 			{ID: "J2", Connector: argument.ConnectorOR, Sources: []string{"P3", "P4"}, Target: "L1"},
 			{ID: "J3", Connector: argument.ConnectorAND, Sources: []string{"L1", "P4"}, Target: "L2"},
+			{ID: "J4", Sources: []string{"P2"}, Target: "L2", Connector: argument.ConnectorAND},
 		},
-		DirectSupports: []argument.DirectSupport{{Source: "P2", Target: "L2", Connector: argument.ConnectorAND}},
 		Defeats: []argument.Defeat{
 			{From: "CP1", Scope: argument.DefeatPremise, To: "P5"},
 			{From: "CP2", Scope: argument.DefeatCounterpoint, To: "CP1"},

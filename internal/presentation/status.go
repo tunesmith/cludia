@@ -7,9 +7,11 @@ package presentation
 
 import (
 	"fmt"
+	"strings"
 
 	"github.com/tunesmith/cludia/internal/argument"
 	"github.com/tunesmith/cludia/internal/evaluation"
+	"github.com/tunesmith/cludia/internal/query"
 )
 
 // StatementStatusWidth leaves room for an authored/effective leaf transition
@@ -66,4 +68,9 @@ func StatusNoun(role argument.Role) string {
 		return "proof"
 	}
 	return "truth"
+}
+
+// Inference includes the ID so even identical alternatives are distinguishable.
+func Inference(support query.Support) string {
+	return fmt.Sprintf("%s#%s(%s)", support.Connector, support.ID, strings.Join(support.Sources, ", "))
 }

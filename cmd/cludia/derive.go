@@ -58,7 +58,8 @@ func runDerive(args []string, stdout, stderr io.Writer) error {
 	fs.SetOutput(stderr)
 	jsonOutput := fs.Bool("json", false, "output versioned JSON")
 	var sources stringListFlag
-	fs.Var(&sources, "source", "source statement id or slug (repeat at least twice)")
+	fs.Var(&sources, "source", "source statement id or slug (repeatable)")
+	allowSingle := fs.Bool("allow-single-source", false, "allow an AND inference from one sufficient source")
 	targetRef := fs.String("target", "", "existing target statement id or slug")
 	targetText := fs.String("target-text", "", "text for a new lemma target")
 	targetID := fs.String("target-id", "", "exact next role-appropriate id for a new target (generated if omitted)")
@@ -81,9 +82,9 @@ func runDerive(args []string, stdout, stderr io.Writer) error {
 		fs.Usage()
 		return fmt.Errorf("derive expects exactly one file")
 	}
-	if len(sources) < 2 {
+	if len(sources) == 0 {
 		fs.Usage()
-		return fmt.Errorf("derive requires at least two --source values")
+		return fmt.Errorf("derive requires at least one --source value")
 	}
 	cleanTargetRef := strings.TrimSpace(*targetRef)
 	cleanTargetText := strings.TrimSpace(*targetText)
@@ -103,7 +104,7 @@ func runDerive(args []string, stdout, stderr io.Writer) error {
 		return errValidationFailed
 	}
 	options := argument.DeriveOptions{
-		SourceRefs: append([]string(nil), sources...), ExistingTargetRef: cleanTargetRef,
+		AllowSingleSource: *allowSingle, SourceRefs: append([]string(nil), sources...), ExistingTargetRef: cleanTargetRef,
 		RequestedJunctorID: strings.TrimSpace(*junctorID),
 	}
 	if cleanTargetRef == "" {
@@ -136,6 +137,9 @@ func runDerive(args []string, stdout, stderr io.Writer) error {
 		if deriveErr, ok := err.(*argument.DeriveError); ok {
 			failures := make([]diagnostic.Diagnostic, 0, len(deriveErr.Failures))
 			for _, failure := range deriveErr.Failures {
+				if failure.Code == "derive_sources_too_few" {
+					failure.Message += " with --allow-single-source"
+				}
 				failures = append(failures, diagnostic.Diagnostic{
 					Code: failure.Code, Message: failure.Message, Severity: diagnostic.SeverityError, Element: failure.Element,
 				})
@@ -245,7 +249,7 @@ func writeHumanDerive(w io.Writer, output deriveOutput) {
 }
 
 func writeDeriveUsage(w io.Writer) {
-	fmt.Fprintln(w, "Usage: cludia derive [--json] FILE --source STATEMENT --source STATEMENT (--target STATEMENT | --target-text TEXT)")
-	fmt.Fprintln(w, "Create a multi-premise AND inference, optionally creating a lemma or conclusion target.")
+	fmt.Fprintln(w, "Usage: cludia derive [--json] FILE --source STATEMENT (--source STATEMENT ... | --allow-single-source) (--target STATEMENT | --target-text TEXT)")
+	fmt.Fprintln(w, "Create an AND inference. Use --allow-single-source sparingly when one statement suffices or to represent an author’s inference faithfully. Never omit a bridge or use it as a temporary shortcut.")
 	fmt.Fprintln(w, "An existing premise target is promoted with the next L ID; consume current_id from role_changes.")
 }

@@ -20,11 +20,10 @@ type ReplacementOptions struct {
 }
 
 type ReplacementIncidents struct {
-	SourceJunctors []string        `json:"source_junctors"`
-	TargetJunctors []string        `json:"target_junctors"`
-	DirectSupports []DirectSupport `json:"direct_supports"`
-	Defeats        []Defeat        `json:"defeats"`
-	RootMetadata   bool            `json:"root_metadata"`
+	SourceJunctors []string `json:"source_junctors"`
+	TargetJunctors []string `json:"target_junctors"`
+	Defeats        []Defeat `json:"defeats"`
+	RootMetadata   bool     `json:"root_metadata"`
 }
 
 type ReplacementSourceRetarget struct {
@@ -194,18 +193,13 @@ func ReplaceStatement(doc *Document, options ReplacementOptions) (*Document, Rep
 }
 
 func collectReplacementIncidents(doc *Document, statement *Statement) ReplacementIncidents {
-	incidents := ReplacementIncidents{SourceJunctors: []string{}, TargetJunctors: []string{}, DirectSupports: []DirectSupport{}, Defeats: []Defeat{}}
+	incidents := ReplacementIncidents{SourceJunctors: []string{}, TargetJunctors: []string{}, Defeats: []Defeat{}}
 	for _, junctor := range doc.Junctors {
 		if containsID(junctor.Sources, statement.ID) {
 			incidents.SourceJunctors = append(incidents.SourceJunctors, junctor.ID)
 		}
 		if junctor.Target == statement.ID {
 			incidents.TargetJunctors = append(incidents.TargetJunctors, junctor.ID)
-		}
-	}
-	for _, support := range doc.DirectSupports {
-		if support.Source == statement.ID || support.Target == statement.ID {
-			incidents.DirectSupports = append(incidents.DirectSupports, support)
 		}
 	}
 	for _, defeat := range doc.Defeats {
@@ -227,15 +221,12 @@ func replacementRootMatches(doc *Document, statement *Statement) bool {
 }
 
 func replacementDeletionBlockers(incidents ReplacementIncidents) []ReplacementBlocker {
-	blockers := make([]ReplacementBlocker, 0, len(incidents.SourceJunctors)+len(incidents.TargetJunctors)+len(incidents.DirectSupports)+len(incidents.Defeats)+1)
+	blockers := make([]ReplacementBlocker, 0, len(incidents.SourceJunctors)+len(incidents.TargetJunctors)+len(incidents.Defeats)+1)
 	for _, id := range incidents.SourceJunctors {
 		blockers = append(blockers, ReplacementBlocker{Relation: "junctor_source", ID: id, Message: "old statement remains a source; select this junctor with --retarget-source or retain the old statement"})
 	}
 	for _, id := range incidents.TargetJunctors {
 		blockers = append(blockers, ReplacementBlocker{Relation: "junctor_target", ID: id, Message: "old statement retains an incoming justification; select it with --remove-justification or retain the old statement"})
-	}
-	for _, support := range incidents.DirectSupports {
-		blockers = append(blockers, ReplacementBlocker{Relation: "direct_support", ID: support.Source + "->" + support.Target, Message: "legacy direct support requires separate relation review"})
 	}
 	for _, defeat := range incidents.Defeats {
 		blockers = append(blockers, ReplacementBlocker{Relation: "defeat", ID: defeat.From, Message: "attached counterpoint requires explicit review and removal before deleting the old statement"})

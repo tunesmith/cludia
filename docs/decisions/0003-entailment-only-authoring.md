@@ -1,6 +1,7 @@
 # ADR 0003: Persist entailment-style linked inferences, not additive support
 
 - Status: Accepted
+- Amended by [ADR 0015](0015-single-source-inferences.md) for inference identity.
 - Date: 2026-08-23
 - Amended: 2026-08-31 to distinguish evidence islands from hypotheses
 
@@ -13,7 +14,7 @@ discipline.
 
 ## Decision
 
-Focused v1 authoring creates only linked, multi-premise `AND` junctors. Each
+Focused v1 authoring creates only identified `AND` junctors. Each
 junctor asserts that its sources, taken together, are sufficient for its
 target.
 
@@ -32,8 +33,10 @@ premises are intended to establish them. Authored `U` remains available for a
 recorded proposition whose truth is genuinely uncertain; it is not the normal
 placeholder for a theory that may or may not be true.
 
-V1 preserves legacy direct supports and `OR` constructs found in Concludia
-files but does not create them through the focused workflow.
+One source requires deliberate opt-in. Use it sparingly when the target
+follows from that statement alone or to represent an author's inference
+faithfully. Never omit an implicit premise or use one source as a temporary
+shortcut. Focused authoring preserves imported `OR` inferences.
 
 ## Consequences
 
@@ -49,4 +52,4 @@ files but does not create them through the focused workflow.
 - Weighted evidence accumulation: rejected as inconsistent with product intent.
 - Per-inference deductive/inductive/abductive mode: rejected as UX complexity
   and as a confusion between discovery and durable semantics.
-- Single-premise convergent support: not authored in v1.
+- Relevance alone remains insufficient at every source count.

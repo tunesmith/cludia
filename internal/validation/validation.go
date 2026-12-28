@@ -133,8 +133,8 @@ func Validate(doc *argument.Document, profile Profile) Result {
 		if junctor.Connector != argument.ConnectorAND && junctor.Connector != argument.ConnectorOR {
 			result.error("junctor_connector_invalid", fmt.Sprintf("invalid connector %q", junctor.Connector), junctor.ID)
 		}
-		if len(junctor.Sources) < 2 {
-			result.error("junctor_sources_too_few", "junctor must have at least two sources", junctor.ID)
+		if len(junctor.Sources) == 0 || (junctor.Connector == argument.ConnectorOR && len(junctor.Sources) < 2) {
+			result.error("junctor_sources_too_few", "AND requires at least one source and OR requires at least two", junctor.ID)
 		}
 		if profile == ProfileConcludia && len(junctor.Sources) > 3 {
 			result.warning("concludia_junctor_sources_many", fmt.Sprintf("junctor has %d sources; prefer at most 3 and introduce lemmas for clarity", len(junctor.Sources)), junctor.ID)
@@ -183,29 +183,6 @@ func Validate(doc *argument.Document, profile Profile) Result {
 				fmt.Sprintf("slug %q on statement %s is shadowed by a durable %s id; exact IDs take precedence", slug, ownerID, ownerType),
 				ownerID,
 			)
-		}
-	}
-
-	for _, support := range doc.DirectSupports {
-		if support.Connector != argument.ConnectorAND && support.Connector != argument.ConnectorOR {
-			result.error("direct_support_connector_invalid", fmt.Sprintf("invalid connector %q", support.Connector), support.Source+"->"+support.Target)
-		}
-		_, sourceExists := statementByID[support.Source]
-		_, targetExists := statementByID[support.Target]
-		if !sourceExists {
-			result.error("direct_support_source_unknown", fmt.Sprintf("direct support source %q does not exist", support.Source), support.Source)
-		}
-		if !targetExists {
-			result.error("direct_support_target_unknown", fmt.Sprintf("direct support target %q does not exist", support.Target), support.Target)
-		}
-		if support.Source == support.Target {
-			result.error("support_self", "a statement cannot directly support itself", support.Source)
-		}
-		if sourceExists && targetExists {
-			incomingSupport[support.Target]++
-			supportSources[support.Source] = true
-			addDirected(directed, "statement:"+support.Source, "statement:"+support.Target)
-			addUndirected(undirected, support.Source, support.Target)
 		}
 	}
 

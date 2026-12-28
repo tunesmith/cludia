@@ -33,17 +33,5 @@ func (e *MutationErrors) Error() string {
 }
 
 func marshalDocumentState(doc *Document) ([]byte, error) {
-	junctorOrders := make([]int, len(doc.Junctors))
-	for index, junctor := range doc.Junctors {
-		junctorOrders[index] = junctor.Order
-	}
-	directSupportOrders := make([]int, len(doc.DirectSupports))
-	for index, support := range doc.DirectSupports {
-		directSupportOrders[index] = support.Order
-	}
-	return json.Marshal(struct {
-		Document            *Document `json:"document"`
-		JunctorOrders       []int     `json:"junctor_orders"`
-		DirectSupportOrders []int     `json:"direct_support_orders"`
-	}{Document: doc, JunctorOrders: junctorOrders, DirectSupportOrders: directSupportOrders})
+	return json.Marshal(doc)
 }

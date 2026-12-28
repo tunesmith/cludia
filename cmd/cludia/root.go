@@ -18,19 +18,12 @@ import (
 	"github.com/tunesmith/cludia/internal/validation"
 )
 
-// Keep the optional field local to CLI output. Mutation tokens use the
-// original argument.Document JSON encoding.
-type rootedDocument struct {
-	*argument.Document
-	DirectSupports []argument.DirectSupport `json:"direct_supports,omitempty"`
-}
-
 type rootedOutput struct {
 	SchemaVersion int                     `json:"schema_version"`
 	Profile       validation.Profile      `json:"profile"`
 	Root          string                  `json:"root"`
 	Exportable    bool                    `json:"exportable"`
-	Document      rootedDocument          `json:"document"`
+	Document      *argument.Document      `json:"document"`
 	Stats         statsOutput             `json:"stats"`
 	Evaluation    evaluation.Result       `json:"evaluation"`
 	Diagnostics   []diagnostic.Diagnostic `json:"diagnostics"`
@@ -78,10 +71,7 @@ func runRoot(args []string, stdout, stderr io.Writer) error {
 	if err != nil {
 		return err
 	}
-	diagnostics = validated.Diagnostics
-	if diagnostics == nil {
-		diagnostics = []diagnostic.Diagnostic{}
-	}
+	diagnostics = rootedDiagnostics(rooted, diagnostics, validated.Diagnostics)
 	evaluated, evaluationDiagnostics := evaluateDocument(rooted)
 	if diagnostic.HasErrors(evaluationDiagnostics) {
 		if err := writeFailure(stdout, *jsonOutput, validation.ProfileConcludia, evaluationDiagnostics); err != nil {
@@ -97,7 +87,7 @@ func runRoot(args []string, stdout, stderr io.Writer) error {
 	output := rootedOutput{
 		SchemaVersion: graphSchemaVersion, Profile: validation.ProfileConcludia,
 		Root: rootID, Exportable: validated.OK(),
-		Document: rootedDocument{Document: rooted, DirectSupports: rooted.DirectSupports},
+		Document: rooted,
 		Stats:    documentStats(rooted), Evaluation: evaluated, Diagnostics: diagnostics,
 	}
 	if *jsonOutput {
@@ -150,10 +140,7 @@ func runExport(args []string, stdout, stderr io.Writer) error {
 	if err != nil {
 		return err
 	}
-	diagnostics = validated.Diagnostics
-	if diagnostics == nil {
-		diagnostics = []diagnostic.Diagnostic{}
-	}
+	diagnostics = rootedDiagnostics(rooted, diagnostics, validated.Diagnostics)
 	output := exportOutput{
 		SchemaVersion: outputSchemaVersion, Action: "export", Profile: validation.ProfileConcludia,
 		Root: rootID, Output: *outputPath, Written: false,
@@ -195,18 +182,32 @@ func runExport(args []string, stdout, stderr io.Writer) error {
 	return nil
 }
 
+// Profile validation runs again on the smaller graph. Keep parser warnings
+// about the included undercuts, which validation cannot reconstruct.
+func rootedDiagnostics(rooted *argument.Document, input, validated []diagnostic.Diagnostic) []diagnostic.Diagnostic {
+	result := append([]diagnostic.Diagnostic{}, validated...)
+	for _, item := range input {
+		if item.Code == "inference_reference_ambiguous" {
+			if _, included := rooted.Statement(item.Element); included {
+				result = append(result, item)
+			}
+		}
+	}
+	return result
+}
+
 func documentStats(doc *argument.Document) statsOutput {
 	return statsOutput{
 		Statements: len(doc.Statements), Junctors: len(doc.Junctors),
-		DirectSupports: len(doc.DirectSupports), Defeats: len(doc.Defeats),
+		Defeats: len(doc.Defeats),
 	}
 }
 
 func writeHumanRooted(w io.Writer, output rootedOutput) {
 	fmt.Fprintf(w, "root %s\n", output.Root)
 	fmt.Fprintf(w, "exportable: %t\n", output.Exportable)
-	fmt.Fprintf(w, "statements: %d\njunctors: %d\ndirect_supports: %d\ndefeats: %d\n",
-		output.Stats.Statements, output.Stats.Junctors, output.Stats.DirectSupports, output.Stats.Defeats)
+	fmt.Fprintf(w, "statements: %d\njunctors: %d\ndefeats: %d\n",
+		output.Stats.Statements, output.Stats.Junctors, output.Stats.Defeats)
 	for _, statement := range output.Document.Statements {
 		value, _ := output.Evaluation.Statement(statement.ID)
 		formatted := formatTruthStatus(evaluatedStatement{Statement: statement, EffectiveTruth: value.EffectiveTruth, TruthSource: value.TruthSource, Acceptance: value.Acceptance})
@@ -229,8 +230,8 @@ func writeHumanExport(w io.Writer, output exportOutput) {
 	} else {
 		fmt.Fprintf(w, "Did not export root %s to %s\n", output.Root, output.Output)
 	}
-	fmt.Fprintf(w, "statements: %d\njunctors: %d\ndirect_supports: %d\ndefeats: %d\n",
-		output.Stats.Statements, output.Stats.Junctors, output.Stats.DirectSupports, output.Stats.Defeats)
+	fmt.Fprintf(w, "statements: %d\njunctors: %d\ndefeats: %d\n",
+		output.Stats.Statements, output.Stats.Junctors, output.Stats.Defeats)
 	for _, item := range output.Diagnostics {
 		writeDiagnostic(w, item)
 	}

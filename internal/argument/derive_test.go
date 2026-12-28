@@ -34,9 +34,9 @@ func TestDerivePromotionAssignsLemmaIDAndRewritesReferences(t *testing.T) {
 		ID: "L1", Slug: "existing-lemma", Role: RoleLemma, Kind: KindFact, Truth: TruthUnknown, Text: "Existing lemma",
 	})
 	doc.Junctors = append(doc.Junctors, Junctor{
-		ID: "J1", Connector: ConnectorAND, Sources: []string{"P3", "P1"}, Target: "L1", Order: 1,
+		ID: "J1", Connector: ConnectorAND, Sources: []string{"P3", "P1"}, Target: "L1",
 	})
-	doc.DirectSupports = append(doc.DirectSupports, DirectSupport{Source: "P3", Target: "L1", Connector: ConnectorAND, Order: 2})
+	doc.Junctors = append(doc.Junctors, Junctor{ID: "J2", Sources: []string{"P3"}, Target: "L1", Connector: ConnectorAND})
 
 	next, result, err := Derive(doc, DeriveOptions{
 		SourceRefs: []string{"P1", "P2"}, ExistingTargetRef: "candidate",
@@ -63,13 +63,13 @@ func TestDerivePromotionAssignsLemmaIDAndRewritesReferences(t *testing.T) {
 	if got := next.Junctors[0].Sources[0]; got != "L2" {
 		t.Fatalf("existing junctor source = %q", got)
 	}
-	if got := next.DirectSupports[0].Source; got != "L2" {
-		t.Fatalf("direct support source = %q", got)
+	if got := next.Junctors[1].Sources[0]; got != "L2" {
+		t.Fatalf("single source = %q", got)
 	}
 	if root, _ := next.MetadataValue("root"); root != "L2" {
 		t.Fatalf("root metadata = %q", root)
 	}
-	if value, _ := next.MetadataValue(NextIDsMetadataKey); value != "v1;P=4;L=3;C=1;CP=1;J=3" {
+	if value, _ := next.MetadataValue(NextIDsMetadataKey); value != "v1;P=4;L=3;C=1;CP=1;J=4" {
 		t.Fatalf("next IDs = %q", value)
 	}
 	if doc.Statements[2].ID != "P3" || doc.Junctors[0].Sources[0] != "P3" {
@@ -119,6 +119,6 @@ func deriveDocument() *Document {
 			{ID: "P2", Slug: "second", Role: RolePremise, Kind: KindFact, Truth: TruthTrue, Text: "Second"},
 			{ID: "P3", Slug: "candidate", Role: RolePremise, Kind: KindFact, Truth: TruthTrue, Text: "Candidate"},
 		},
-		Junctors: []Junctor{}, DirectSupports: []DirectSupport{}, Defeats: []Defeat{},
+		Junctors: []Junctor{}, Defeats: []Defeat{},
 	}
 }
