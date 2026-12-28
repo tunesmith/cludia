@@ -41,9 +41,10 @@ type batchReferenceInput struct {
 }
 
 type batchDerivationInput struct {
-	Key     string                `json:"key"`
-	Sources []batchReferenceInput `json:"sources"`
-	Target  batchReferenceInput   `json:"target"`
+	Key               string                `json:"key"`
+	AllowSingleSource bool                  `json:"allow_single_source"`
+	Sources           []batchReferenceInput `json:"sources"`
+	Target            batchReferenceInput   `json:"target"`
 }
 
 type batchDefeatInput struct {
@@ -264,7 +265,7 @@ func batchAuthorOptions(input batchAuthorInput) (argument.AuthorBatchOptions, er
 			sources = append(sources, argument.BatchReference{Key: source.Key, ID: source.ID})
 		}
 		options.Derivations = append(options.Derivations, argument.BatchDerivationSpec{
-			Key: item.Key, Sources: sources, Target: argument.BatchReference{Key: item.Target.Key, ID: item.Target.ID},
+			Key: item.Key, AllowSingleSource: item.AllowSingleSource, Sources: sources, Target: argument.BatchReference{Key: item.Target.Key, ID: item.Target.ID},
 		})
 	}
 	for index, item := range input.Defeats {
@@ -372,7 +373,7 @@ func writeBatchAuthor(w io.Writer, jsonOutput bool, output batchAuthorOutput) er
 func writeAddBatchUsage(w io.Writer) {
 	fmt.Fprintln(w, "Usage: cludia add-batch [--dry-run] [--json] FILE --input FILE")
 	fmt.Fprintln(w, "       cludia add-batch --example")
-	fmt.Fprintln(w, "Schema 2 atomically creates statements, AND derivations, and typed defeats.")
+	fmt.Fprintln(w, "Schema 2 atomically creates statements, AND derivations, and typed defeats. Set allow_single_source to true on an individual derivation only when one source suffices or for faithful representation.")
 	fmt.Fprintln(w, "References name new elements as {\"key\":\"...\"} and pre-existing durable elements as {\"id\":\"P1\"}.")
 	fmt.Fprintln(w, "Statement id, slug, truth (T|F|U), kind (fact|value), and role fields are optional.")
 	fmt.Fprintln(w)

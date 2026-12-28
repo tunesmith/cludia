@@ -29,6 +29,9 @@ func TestDeleteIsolatedStatementDryRunAndMutation(t *testing.T) {
 		t.Fatal(err)
 	}
 	assertExactKeys(t, raw, "schema_version", "action", "dry_run", "profile", "document", "statement", "junctors_removed", "direct_supports_removed", "defeats_removed", "components_before", "components_after", "newly_isolated", "changes", "diagnostics")
+	if string(raw["direct_supports_removed"]) != "[]" {
+		t.Fatalf("unexpected legacy array: %s", raw["direct_supports_removed"])
+	}
 	var output statementDeletionOutput
 	if err := json.Unmarshal(stdout.Bytes(), &output); err != nil || !output.DryRun || output.Statement.ID != "P2" {
 		t.Fatalf("dry-run output = %#v, err %v", output, err)

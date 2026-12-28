@@ -168,12 +168,6 @@ func challengeDerivedStatement(path string, statement *argument.Statement, infer
 			incoming = append(incoming, junctor)
 		}
 	}
-	directSources := make([]string, 0)
-	for _, support := range doc.DirectSupports {
-		if support.Target == statement.ID {
-			directSources = append(directSources, support.Source)
-		}
-	}
 	if inferenceRef != "" {
 		junctor, ok := doc.Junctor(inferenceRef)
 		if !ok {
@@ -184,28 +178,18 @@ func challengeDerivedStatement(path string, statement *argument.Statement, infer
 		}
 		return createDefeatWithDocument(path, doc, profile, nil, "challenge", argument.DefeatInference, junctor.ID, flags, stdout)
 	}
-	if len(incoming) == 1 && len(directSources) == 0 {
+	if len(incoming) == 1 {
 		return createDefeatWithDocument(path, doc, profile, nil, "challenge", argument.DefeatInference, incoming[0].ID, flags, stdout)
 	}
 	if len(incoming) == 0 {
 		message := fmt.Sprintf("statement %s has no incoming junctor to undercut", statement.ID)
-		if len(directSources) > 0 {
-			message += fmt.Sprintf("; its legacy direct support from %s has no undercuttable junctor", strings.Join(directSources, ", "))
-		}
 		return writeMutationFailure(stdout, *flags.jsonOutput, profile, "challenge_no_inference", message, statement.ID)
-	}
-	if len(incoming) == 1 {
-		message := fmt.Sprintf("statement %s has incoming junctor %s plus legacy direct support from %s; rerun with --inference %s to undercut the junctor explicitly", statement.ID, incoming[0].ID, strings.Join(directSources, ", "), incoming[0].ID)
-		return writeMutationFailure(stdout, *flags.jsonOutput, profile, "challenge_inference_ambiguous", message, statement.ID)
 	}
 	ids := make([]string, 0, len(incoming))
 	for _, junctor := range incoming {
 		ids = append(ids, junctor.ID)
 	}
 	message := fmt.Sprintf("statement %s has multiple incoming junctors (%s); rerun with --inference JUNCTOR", statement.ID, strings.Join(ids, ", "))
-	if len(directSources) > 0 {
-		message += fmt.Sprintf("; legacy direct support from %s cannot be undercut directly", strings.Join(directSources, ", "))
-	}
 	return writeMutationFailure(stdout, *flags.jsonOutput, profile, "challenge_inference_ambiguous", message, statement.ID)
 }
 
@@ -395,7 +379,7 @@ func writeChallengeUsage(w io.Writer) {
 	fmt.Fprintln(w, "Usage: cludia challenge [--json] FILE ELEMENT --text TEXT [--inference JUNCTOR]")
 	fmt.Fprintln(w, "Challenge a premise, counterpoint, junctor, or a derived statement's selected incoming junctor without changing defeat semantics.")
 	fmt.Fprintln(w, "Bare possibility, unsupported rival explanation, absence of direct proof, or residual uncertainty is not by itself a defeat.")
-	fmt.Fprintln(w, "A derived statement with multiple incoming junctors requires --inference; legacy direct support cannot be undercut directly.")
+	fmt.Fprintln(w, "A derived statement with multiple incoming junctors requires --inference..")
 }
 
 func writeCounterpointUsage(w io.Writer) {

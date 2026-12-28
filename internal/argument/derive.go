@@ -22,6 +22,7 @@ type NewDerivedTarget struct {
 // for one focused AND inference.
 type DeriveOptions struct {
 	SourceRefs         []string
+	AllowSingleSource  bool
 	ExistingTargetRef  string
 	NewTarget          *NewDerivedTarget
 	RequestedJunctorID string
@@ -78,9 +79,9 @@ func Derive(doc *Document, options DeriveOptions) (*Document, DeriveResult, erro
 	if doc == nil {
 		return nil, DeriveResult{}, &DeriveError{Failures: []DeriveFailure{{Code: "document_nil", Message: "document is nil"}}}
 	}
-	if len(options.SourceRefs) < 2 {
+	if len(options.SourceRefs) == 0 || (len(options.SourceRefs) == 1 && !options.AllowSingleSource) {
 		return nil, DeriveResult{}, &DeriveError{Failures: []DeriveFailure{{
-			Code: "derive_sources_too_few", Message: "derive requires at least two source statements",
+			Code: "derive_sources_too_few", Message: "provide two or more sources or explicitly allow a single-source AND",
 		}}}
 	}
 	existingTargetRef := strings.TrimSpace(options.ExistingTargetRef)
@@ -190,7 +191,6 @@ func Derive(doc *Document, options DeriveOptions) (*Document, DeriveResult, erro
 	junctor := Junctor{
 		ID: junctorID, Connector: ConnectorAND,
 		Sources: append([]string(nil), resolvedSources...), Target: target.ID,
-		Order: nextRelationOrder(next),
 	}
 	next.Junctors = append(next.Junctors, junctor)
 	allocator.Persist(next)
@@ -217,15 +217,6 @@ func rewriteStatementID(doc *Document, previousID, currentID string) bool {
 			}
 		}
 	}
-	for index := range doc.DirectSupports {
-		support := &doc.DirectSupports[index]
-		if support.Source == previousID {
-			support.Source = currentID
-		}
-		if support.Target == previousID {
-			support.Target = currentID
-		}
-	}
 	for index := range doc.Defeats {
 		defeat := &doc.Defeats[index]
 		if defeat.From == previousID {
@@ -246,19 +237,4 @@ func rewriteStatementID(doc *Document, previousID, currentID string) bool {
 		}
 	}
 	return rootUpdated
-}
-
-func nextRelationOrder(doc *Document) int {
-	maximum := 0
-	for _, junctor := range doc.Junctors {
-		if junctor.Order > maximum {
-			maximum = junctor.Order
-		}
-	}
-	for _, support := range doc.DirectSupports {
-		if support.Order > maximum {
-			maximum = support.Order
-		}
-	}
-	return maximum + 1
 }

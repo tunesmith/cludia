@@ -26,9 +26,10 @@ type BatchStatementSpec struct {
 }
 
 type BatchDerivationSpec struct {
-	Key     string
-	Sources []BatchReference
-	Target  BatchReference
+	Key               string
+	Sources           []BatchReference
+	AllowSingleSource bool
+	Target            BatchReference
 }
 
 type BatchDefeatSpec struct {
@@ -100,9 +101,6 @@ func AuthorBatch(doc *Document, options AuthorBatchOptions) (*Document, AuthorBa
 		key := strings.TrimSpace(spec.Key)
 		if err := registerBatchKey(keyKinds, key, "derivation", fmt.Sprintf("derivations[%d]", index)); err != nil {
 			return nil, empty, err
-		}
-		if len(spec.Sources) < 2 {
-			return nil, empty, mutationError("derive_sources_too_few", fmt.Sprintf("derivation %q requires at least two source statements", key), key)
 		}
 		if err := validateBatchReference(spec.Target, fmt.Sprintf("derivations[%d].target", index)); err != nil {
 			return nil, empty, err
@@ -204,7 +202,7 @@ func AuthorBatch(doc *Document, options AuthorBatchOptions) (*Document, AuthorBa
 			return nil, empty, batchContextError("derivations", index, strings.TrimSpace(spec.Key), resolveErr)
 		}
 		derived, deriveResult, deriveErr := Derive(next, DeriveOptions{
-			SourceRefs: sources, ExistingTargetRef: targetID,
+			SourceRefs: sources, AllowSingleSource: spec.AllowSingleSource, ExistingTargetRef: targetID,
 		})
 		if deriveErr != nil {
 			return nil, empty, batchContextError("derivations", index, strings.TrimSpace(spec.Key), deriveErr)

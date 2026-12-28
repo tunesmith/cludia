@@ -17,20 +17,20 @@ import (
 )
 
 type statementDeletionOutput struct {
-	SchemaVersion         int                      `json:"schema_version"`
-	Action                string                   `json:"action"`
-	DryRun                bool                     `json:"dry_run"`
-	Profile               validation.Profile       `json:"profile"`
-	Document              documentOutput           `json:"document"`
-	Statement             argument.Statement       `json:"statement"`
-	JunctorsRemoved       []argument.Junctor       `json:"junctors_removed"`
-	DirectSupportsRemoved []argument.DirectSupport `json:"direct_supports_removed"`
-	DefeatsRemoved        []argument.Defeat        `json:"defeats_removed"`
-	ComponentsBefore      int                      `json:"components_before"`
-	ComponentsAfter       int                      `json:"components_after"`
-	NewlyIsolated         []string                 `json:"newly_isolated"`
-	Changes               []changeOutput           `json:"changes"`
-	Diagnostics           []diagnostic.Diagnostic  `json:"diagnostics"`
+	SchemaVersion         int                     `json:"schema_version"`
+	Action                string                  `json:"action"`
+	DryRun                bool                    `json:"dry_run"`
+	Profile               validation.Profile      `json:"profile"`
+	Document              documentOutput          `json:"document"`
+	Statement             argument.Statement      `json:"statement"`
+	JunctorsRemoved       []argument.Junctor      `json:"junctors_removed"`
+	DirectSupportsRemoved [0]struct{}             `json:"direct_supports_removed"` // Required empty array in schema 2.
+	DefeatsRemoved        []argument.Defeat       `json:"defeats_removed"`
+	ComponentsBefore      int                     `json:"components_before"`
+	ComponentsAfter       int                     `json:"components_after"`
+	NewlyIsolated         []string                `json:"newly_isolated"`
+	Changes               []changeOutput          `json:"changes"`
+	Diagnostics           []diagnostic.Diagnostic `json:"diagnostics"`
 }
 
 func runDelete(args []string, stdout, stderr io.Writer) error {
@@ -87,19 +87,13 @@ func runDelete(args []string, stdout, stderr io.Writer) error {
 	for _, junctor := range result.JunctorsRemoved {
 		changes = append(changes, changeOutput{Operation: "removed", ElementType: "junctor", ID: junctor.ID})
 	}
-	for range result.DirectSupportsRemoved {
-		changes = append(changes, changeOutput{Operation: "removed", ElementType: "direct_support", ID: result.Statement.ID})
-	}
-	for _, defeat := range result.DefeatsRemoved {
-		changes = append(changes, changeOutput{Operation: "removed", ElementType: "defeat", ID: defeat.From})
-	}
 	changes = appendMetadataChange(changes, nextIDsMetadataChange(doc, next))
 	changes = appendProfileMigrationChange(changes, doc)
 	output := statementDeletionOutput{
 		SchemaVersion: outputSchemaVersion, Action: "delete", DryRun: *dryRun,
 		Profile: profile, Document: documentSummary(next), Statement: result.Statement,
-		JunctorsRemoved: result.JunctorsRemoved, DirectSupportsRemoved: result.DirectSupportsRemoved,
-		DefeatsRemoved: result.DefeatsRemoved, ComponentsBefore: beforeComponents,
+		JunctorsRemoved: result.JunctorsRemoved,
+		DefeatsRemoved:  []argument.Defeat{}, ComponentsBefore: beforeComponents,
 		ComponentsAfter: len(query.Components(next)), NewlyIsolated: newlyIsolated,
 		Changes: changes, Diagnostics: diagnostics,
 	}
@@ -107,7 +101,7 @@ func runDelete(args []string, stdout, stderr io.Writer) error {
 		return writeIndentedJSON(stdout, output)
 	}
 	fmt.Fprintf(stdout, "Deleted statement %s:%s\n", result.Statement.ID, result.Statement.Slug)
-	fmt.Fprintf(stdout, "removed: %d junctors, %d direct supports, %d defeats\n", len(result.JunctorsRemoved), len(result.DirectSupportsRemoved), len(result.DefeatsRemoved))
+	fmt.Fprintf(stdout, "removed: %d junctors\n", len(result.JunctorsRemoved))
 	fmt.Fprintf(stdout, "components: %d -> %d\n", output.ComponentsBefore, output.ComponentsAfter)
 	if len(newlyIsolated) > 0 {
 		fmt.Fprintf(stdout, "newly isolated: %s\n", strings.Join(newlyIsolated, ", "))

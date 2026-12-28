@@ -153,19 +153,19 @@ func TestChallengeDerivedStatementRequiresExplicitAmbiguousInference(t *testing.
 	}
 }
 
-func TestChallengeDoesNotGuessAcrossLegacyDirectSupport(t *testing.T) {
+func TestChallengeDoesNotGuessAcrossSingleAndMultiSourceInferences(t *testing.T) {
 	path := textViewWorkspace(t)
 	var stdout, stderr bytes.Buffer
 	err := run([]string{"challenge", path, "L2", "--text", "Do not guess", "--json"}, &stdout, &stderr)
 	if !errors.Is(err, errValidationFailed) {
-		t.Fatalf("direct-support challenge error = %v", err)
+		t.Fatalf("single-source challenge error = %v", err)
 	}
 	var failure failureOutput
 	if err := json.Unmarshal(stdout.Bytes(), &failure); err != nil {
 		t.Fatal(err)
 	}
-	if len(failure.Diagnostics) != 1 || failure.Diagnostics[0].Code != "challenge_inference_ambiguous" || !strings.Contains(failure.Diagnostics[0].Message, "legacy direct support") || !strings.Contains(failure.Diagnostics[0].Message, "--inference J3") {
-		t.Fatalf("direct-support diagnostics = %#v", failure.Diagnostics)
+	if len(failure.Diagnostics) != 1 || failure.Diagnostics[0].Code != "challenge_inference_ambiguous" || !strings.Contains(failure.Diagnostics[0].Message, "J3, J4") || !strings.Contains(failure.Diagnostics[0].Message, "--inference JUNCTOR") {
+		t.Fatalf("single-source diagnostics = %#v", failure.Diagnostics)
 	}
 }
 

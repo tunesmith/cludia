@@ -209,7 +209,6 @@ func propagate(
 	statementTruths := make(map[string]argument.Truth, len(statements))
 	junctorTruths := make(map[string]argument.Truth, len(junctors))
 	incomingJunctors := make(map[string][]string, len(statements))
-	incomingDirect := make(map[string][]string, len(statements))
 	indegree := make(map[string]int, len(statements)+len(junctors))
 	outgoing := make(map[string][]string, len(statements)+len(junctors))
 	statementNode := func(id string) string { return "s:" + id }
@@ -229,12 +228,6 @@ func propagate(
 		outgoing[jnode] = append(outgoing[jnode], tnode)
 		indegree[tnode]++
 		incomingJunctors[junctor.Target] = append(incomingJunctors[junctor.Target], junctor.ID)
-	}
-	for _, support := range doc.DirectSupports {
-		snode, tnode := statementNode(support.Source), statementNode(support.Target)
-		outgoing[snode] = append(outgoing[snode], tnode)
-		indegree[tnode]++
-		incomingDirect[support.Target] = append(incomingDirect[support.Target], support.Source)
 	}
 	queue := make([]string, 0)
 	for _, statement := range doc.Statements {
@@ -260,21 +253,18 @@ func propagate(
 			statement := statements[id]
 			if undermined[id] {
 				statementTruths[id] = argument.TruthFalse
-			} else if len(incomingJunctors[id])+len(incomingDirect[id]) == 0 {
+			} else if len(incomingJunctors[id]) == 0 {
 				if statement.Role == argument.RolePremise || statement.Role == argument.RoleCounterpoint {
 					statementTruths[id] = statement.Truth
 				} else {
 					statementTruths[id] = argument.TruthUnknown
 				}
 			} else {
-				inputs := make([]argument.Truth, 0, len(incomingJunctors[id])+len(incomingDirect[id]))
+				inputs := make([]argument.Truth, 0, len(incomingJunctors[id]))
 				for _, junctorID := range incomingJunctors[id] {
 					if !disabled[InferenceEdge{JunctorID: junctorID, AtTarget: id}] {
 						inputs = append(inputs, junctorTruths[junctorID])
 					}
-				}
-				for _, source := range incomingDirect[id] {
-					inputs = append(inputs, statementTruths[source])
 				}
 				if len(inputs) == 0 {
 					statementTruths[id] = argument.TruthFalse
@@ -367,9 +357,6 @@ func incomingSupport(doc *argument.Document) map[string]int {
 	for _, junctor := range doc.Junctors {
 		result[junctor.Target]++
 	}
-	for _, support := range doc.DirectSupports {
-		result[support.Target]++
-	}
 	return result
 }
 
@@ -398,14 +385,6 @@ func validateReferences(doc *argument.Document) (map[string]argument.Statement, 
 			}
 		}
 		junctors[junctor.ID] = junctor
-	}
-	for _, support := range doc.DirectSupports {
-		if _, exists := statements[support.Source]; !exists {
-			return nil, nil, &Error{Code: "evaluation_source_unknown", Message: fmt.Sprintf("direct support source %q does not exist", support.Source), Element: support.Source}
-		}
-		if _, exists := statements[support.Target]; !exists {
-			return nil, nil, &Error{Code: "evaluation_target_unknown", Message: fmt.Sprintf("direct support target %q does not exist", support.Target), Element: support.Target}
-		}
 	}
 	return statements, junctors, nil
 }

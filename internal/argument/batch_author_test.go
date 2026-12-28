@@ -146,6 +146,6 @@ func batchAuthorDocument() *Document {
 			{ID: "P1", Role: RolePremise, Kind: KindFact, Truth: TruthTrue, Text: "First"},
 			{ID: "P2", Role: RolePremise, Kind: KindFact, Truth: TruthTrue, Text: "Second"},
 		},
-		Junctors: []Junctor{}, DirectSupports: []DirectSupport{}, Defeats: []Defeat{},
+		Junctors: []Junctor{}, Defeats: []Defeat{},
 	}
 }

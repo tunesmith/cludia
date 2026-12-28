@@ -26,7 +26,6 @@ func Rooted(doc *argument.Document, reference string) (*argument.Document, error
 	}
 	includedStatements := map[string]bool{root.ID: true}
 	includedJunctors := make(map[string]bool)
-	includedDirect := make(map[int]bool)
 	includedDefeats := make(map[int]bool)
 	for changed := true; changed; {
 		changed = false
@@ -43,19 +42,6 @@ func Rooted(doc *argument.Document, reference string) (*argument.Document, error
 					includedStatements[source] = true
 					changed = true
 				}
-			}
-		}
-		for i, support := range doc.DirectSupports {
-			if !includedStatements[support.Target] {
-				continue
-			}
-			if !includedDirect[i] {
-				includedDirect[i] = true
-				changed = true
-			}
-			if !includedStatements[support.Source] {
-				includedStatements[support.Source] = true
-				changed = true
 			}
 		}
 		for i, defeat := range doc.Defeats {
@@ -83,8 +69,8 @@ func Rooted(doc *argument.Document, reference string) (*argument.Document, error
 	result := &argument.Document{
 		ID: doc.ID, Title: doc.Title,
 		Metadata: []argument.Metadata{}, Statements: []argument.Statement{},
-		Junctors: []argument.Junctor{}, DirectSupports: []argument.DirectSupport{},
-		Defeats: []argument.Defeat{},
+		Junctors: []argument.Junctor{},
+		Defeats:  []argument.Defeat{},
 	}
 	for _, metadata := range doc.Metadata {
 		if metadata.Key != "profile" && metadata.Key != "root" && metadata.Key != argument.NextIDsMetadataKey {
@@ -106,11 +92,6 @@ func Rooted(doc *argument.Document, reference string) (*argument.Document, error
 			result.Junctors = append(result.Junctors, copyRootedJunctor(junctor))
 		}
 	}
-	for i, support := range doc.DirectSupports {
-		if includedDirect[i] {
-			result.DirectSupports = append(result.DirectSupports, support)
-		}
-	}
 	for i, defeat := range doc.Defeats {
 		if includedDefeats[i] {
 			result.Defeats = append(result.Defeats, defeat)
@@ -124,9 +105,6 @@ func reconcileRootedRoles(doc *argument.Document, rootID string) {
 	incoming := make(map[string]bool)
 	for _, junctor := range doc.Junctors {
 		incoming[junctor.Target] = true
-	}
-	for _, support := range doc.DirectSupports {
-		incoming[support.Target] = true
 	}
 	for i := range doc.Statements {
 		statement := &doc.Statements[i]

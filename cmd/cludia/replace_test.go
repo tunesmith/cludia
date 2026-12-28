@@ -38,6 +38,12 @@ func TestReplaceDryRunAndStateBoundApply(t *testing.T) {
 		"root_will_be_retargeted", "root_retargeted", "delete_old_requested",
 		"old_statement_will_be_deleted", "old_statement_deleted", "blockers", "components_before",
 		"components_after", "newly_isolated", "plan_token", "changes", "diagnostics")
+	for _, key := range []string{"incidents_before", "incidents_remaining"} {
+		var incidents map[string]json.RawMessage
+		if err := json.Unmarshal(raw[key], &incidents); err != nil || string(incidents["direct_supports"]) != "[]" {
+			t.Fatalf("%s: %s", key, raw[key])
+		}
+	}
 	var plan replacementOutput
 	if err := json.Unmarshal(stdout.Bytes(), &plan); err != nil {
 		t.Fatal(err)
@@ -231,10 +237,10 @@ func TestReplaceReportsUndercutOnRetargetedJunctor(t *testing.T) {
 	}
 }
 
-func TestReplaceDeleteBlockedByLegacyDirectSupport(t *testing.T) {
+func TestReplaceDeleteBlockedByUnselectedSingleSourceInference(t *testing.T) {
 	path := replacementWorkspace(t)
 	parsed := argfile.ParseFile(path)
-	parsed.Document.DirectSupports = append(parsed.Document.DirectSupports, argument.DirectSupport{Source: "L1", Target: "L3", Connector: argument.ConnectorAND})
+	parsed.Document.Junctors = append(parsed.Document.Junctors, argument.Junctor{ID: "J5", Sources: []string{"L1"}, Target: "L3", Connector: argument.ConnectorAND})
 	if err := argfile.SaveAtomic(path, parsed.Document); err != nil {
 		t.Fatal(err)
 	}
@@ -243,14 +249,14 @@ func TestReplaceDeleteBlockedByLegacyDirectSupport(t *testing.T) {
 		"replace", path, "L1", "--with", "L2", "--retarget-source", "J3", "--remove-justification", "J1", "--delete-old", "--dry-run", "--json",
 	}, &stdout, &stderr)
 	if !errors.Is(err, errValidationFailed) {
-		t.Fatalf("direct-support blocker error = %v", err)
+		t.Fatalf("single-source blocker error = %v", err)
 	}
 	var plan replacementOutput
 	if err := json.Unmarshal(stdout.Bytes(), &plan); err != nil {
 		t.Fatal(err)
 	}
-	if len(plan.Blockers) != 1 || plan.Blockers[0].Relation != "direct_support" || len(plan.IncidentsRemaining.DirectSupports) != 1 {
-		t.Fatalf("direct-support blockers = %#v", plan)
+	if len(plan.Blockers) != 1 || plan.Blockers[0].Relation != "junctor_source" || plan.Blockers[0].ID != "J5" || len(plan.IncidentsRemaining.SourceJunctors) != 1 {
+		t.Fatalf("single-source blockers = %#v", plan)
 	}
 }
 

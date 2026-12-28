@@ -5,18 +5,10 @@ package argfile
 
 import (
 	"fmt"
-	"sort"
 	"strings"
 
 	"github.com/tunesmith/cludia/internal/argument"
 )
-
-type orderedSupport struct {
-	order    int
-	direct   *argument.DirectSupport
-	junctor  *argument.Junctor
-	sequence int
-}
 
 func Serialize(doc *argument.Document) (string, error) {
 	if doc == nil {
@@ -33,16 +25,7 @@ func Serialize(doc *argument.Document) (string, error) {
 	for _, statement := range doc.Statements {
 		statementIDs[statement.ID] = true
 	}
-	supportsByTarget := make(map[string][]orderedSupport)
-	sequence := 0
-	for i := range doc.DirectSupports {
-		support := &doc.DirectSupports[i]
-		if !statementIDs[support.Source] || !statementIDs[support.Target] {
-			return "", fmt.Errorf("direct support %s -> %s references an unknown statement", support.Source, support.Target)
-		}
-		sequence++
-		supportsByTarget[support.Target] = append(supportsByTarget[support.Target], orderedSupport{order: support.Order, direct: support, sequence: sequence})
-	}
+	supportsByTarget := make(map[string][]*argument.Junctor)
 	for i := range doc.Junctors {
 		junctor := &doc.Junctors[i]
 		if !statementIDs[junctor.Target] {
@@ -53,23 +36,7 @@ func Serialize(doc *argument.Document) (string, error) {
 				return "", fmt.Errorf("junctor %s source %s is unknown", junctor.ID, source)
 			}
 		}
-		sequence++
-		supportsByTarget[junctor.Target] = append(supportsByTarget[junctor.Target], orderedSupport{order: junctor.Order, junctor: junctor, sequence: sequence})
-	}
-	for target := range supportsByTarget {
-		sort.SliceStable(supportsByTarget[target], func(i, j int) bool {
-			left, right := supportsByTarget[target][i], supportsByTarget[target][j]
-			if left.order == right.order {
-				return left.sequence < right.sequence
-			}
-			if left.order == 0 {
-				return false
-			}
-			if right.order == 0 {
-				return true
-			}
-			return left.order < right.order
-		})
+		supportsByTarget[junctor.Target] = append(supportsByTarget[junctor.Target], junctor)
 	}
 
 	defeatsBySource := make(map[string]argument.Defeat, len(doc.Defeats))
@@ -143,15 +110,7 @@ func Serialize(doc *argument.Document) (string, error) {
 
 		for _, support := range supportsByTarget[statement.ID] {
 			b.WriteString("  <- ")
-			if support.direct != nil {
-				connector := support.direct.Connector
-				if connector == "" {
-					connector = argument.ConnectorAND
-				}
-				fmt.Fprintf(&b, "%s(%s)\n", connector, support.direct.Source)
-				continue
-			}
-			fmt.Fprintf(&b, "%s#%s(%s)\n", support.junctor.Connector, support.junctor.ID, strings.Join(support.junctor.Sources, ", "))
+			fmt.Fprintf(&b, "%s#%s(%s)\n", support.Connector, support.ID, strings.Join(support.Sources, ", "))
 		}
 	}
 	return b.String(), nil

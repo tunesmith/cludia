@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"os"
 	"regexp"
+	"slices"
 	"strings"
 
 	"github.com/tunesmith/cludia/internal/argument"
@@ -36,7 +37,6 @@ type rawSupport struct {
 	label      string
 	references []string
 	line       int
-	order      int
 }
 
 var (
@@ -95,7 +95,6 @@ func Parse(input string) ParseResult {
 
 	var records []*rawStatement
 	var last *rawStatement
-	relationOrder := 0
 	for index < len(lines) {
 		line := lines[index]
 		trimmed := strings.TrimSpace(line.text)
@@ -107,7 +106,7 @@ func Parse(input string) ParseResult {
 			if last == nil {
 				result.addError("support_without_statement", line.line, "support clause appears before any statement", "")
 			} else {
-				supports := parseSupportLine(strings.TrimSpace(strings.TrimPrefix(trimmed, "<-")), line.line, &relationOrder, &result)
+				supports := parseSupportLine(strings.TrimSpace(strings.TrimPrefix(trimmed, "<-")), line.line, &result)
 				last.supports = append(last.supports, supports...)
 			}
 			index++
@@ -216,7 +215,7 @@ func parseMetadata(raw string, line int, result *ParseResult) []argument.Metadat
 	return entries
 }
 
-func parseSupportLine(raw string, line int, order *int, result *ParseResult) []rawSupport {
+func parseSupportLine(raw string, line int, result *ParseResult) []rawSupport {
 	parts := strings.Split(raw, ";")
 	supports := make([]rawSupport, 0, len(parts))
 	for _, part := range parts {
@@ -229,18 +228,15 @@ func parseSupportLine(raw string, line int, order *int, result *ParseResult) []r
 			result.addError("support_invalid", line, fmt.Sprintf("unable to parse support clause %q", part), "")
 			continue
 		}
-		var references []string
-		for _, reference := range strings.Split(match[3], ",") {
-			if reference = strings.TrimSpace(reference); reference != "" {
-				references = append(references, reference)
-			}
+		references := strings.Split(match[3], ",")
+		for i := range references {
+			references[i] = strings.TrimSpace(references[i])
 		}
-		if len(references) == 0 {
-			result.addError("support_sources_empty", line, fmt.Sprintf("connector %s requires at least one reference", match[1]), match[2])
+		if slices.Contains(references, "") {
+			result.addError("support_sources_empty", line, fmt.Sprintf("connector %s requires nonempty source references", match[1]), match[2])
 			continue
 		}
-		*order++
-		supports = append(supports, rawSupport{connector: match[1], label: match[2], references: references, line: line, order: *order})
+		supports = append(supports, rawSupport{connector: match[1], label: match[2], references: references, line: line})
 	}
 	return supports
 }
@@ -286,62 +282,71 @@ func resolveRecords(doc *argument.Document, records []*rawStatement, result *Par
 			}
 		}
 	}
-	usedJunctors := make(map[string]bool, len(explicitLabels))
-	reservedIDs := make(map[string]bool, len(explicitLabels)+len(idLines))
-	for label := range explicitLabels {
-		usedJunctors[label] = true
-		reservedIDs[label] = true
-	}
-	for id := range idLines {
-		reservedIDs[id] = true
-	}
-	labelsToIDs := make(map[string]string, len(explicitLabels))
+	// Keep Cludia's historical numbering of anonymous multi-source clauses.
+	// A one-source clause used to consume no number, even before an undercut.
 	nextJunctor := 1
+	var anonymousSingles []int
 	for _, record := range records {
 		for _, support := range record.supports {
 			sources := make([]string, 0, len(support.references))
 			for _, reference := range support.references {
 				sources = append(sources, resolveStatement(reference, support.line, "support"))
 			}
-			connector := argument.Connector(support.connector)
-			if len(sources) == 1 {
-				if support.label != "" {
-					result.addError("direct_support_labeled", support.line, "a one-source direct support cannot have a junctor label", support.label)
-				}
-				doc.DirectSupports = append(doc.DirectSupports, argument.DirectSupport{Source: sources[0], Target: record.statement.ID, Connector: connector, Order: support.order})
-				continue
-			}
 			id := support.label
-			if id == "" {
+			if id == "" && len(sources) == 1 {
+				anonymousSingles = append(anonymousSingles, len(doc.Junctors))
+			} else if id == "" {
 				for {
-					id = fmt.Sprintf("J%d", nextJunctor)
+					id = argument.CanonicalJunctorID(nextJunctor)
 					nextJunctor++
-					if !reservedIDs[id] {
+					if idLines[id] == 0 && explicitLabels[id] == 0 {
 						break
 					}
 				}
 			}
-			usedJunctors[id] = true
-			reservedIDs[id] = true
-			if support.label != "" {
-				labelsToIDs[support.label] = id
-			}
-			doc.Junctors = append(doc.Junctors, argument.Junctor{ID: id, Connector: connector, Sources: sources, Target: record.statement.ID, Order: support.order})
+			doc.Junctors = append(doc.Junctors, argument.Junctor{
+				ID: id, Connector: argument.Connector(support.connector), Sources: sources, Target: record.statement.ID,
+			})
+		}
+	}
+	if len(anonymousSingles) > 0 {
+		// Respect both reserved IDs and deletion gaps without writing metadata on read.
+		_, _, next, _, _, err := argument.InspectNextIDs(doc)
+		if err != nil {
+			result.addError("next_ids_invalid", 0, err.Error(), doc.ID)
+			return
+		}
+		for _, index := range anonymousSingles {
+			doc.Junctors[index].ID = argument.CanonicalJunctorID(next.J)
+			next.J++
 		}
 	}
 
+	refs := inferenceReferences{
+		labels:     explicitLabels,
+		local:      make(map[string]argument.Junctor, len(doc.Junctors)),
+		positional: make(map[string]argument.Junctor, len(doc.Junctors)),
+	}
+	for i, j := range doc.Junctors {
+		// A labeled single rules out the historical Cludia grammar.
+		if len(j.Sources) == 1 && explicitLabels[j.ID] != 0 {
+			refs.hasLabeledSingle = true
+		}
+		refs.local[j.ID] = j
+		refs.positional[argument.CanonicalJunctorID(i+1)] = j
+	}
 	for _, record := range records {
 		if record.defeat == "" {
 			continue
 		}
-		defeat, ok := parseDefeat(record, labelsToIDs, usedJunctors, resolveStatement, result)
+		defeat, ok := parseDefeat(record, refs, resolveStatement, result)
 		if ok {
 			doc.Defeats = append(doc.Defeats, defeat)
 		}
 	}
 }
 
-func parseDefeat(record *rawStatement, labels map[string]string, junctors map[string]bool, resolveStatement func(string, int, string) string, result *ParseResult) (argument.Defeat, bool) {
+func parseDefeat(record *rawStatement, refs inferenceReferences, resolveStatement func(string, int, string) string, result *ParseResult) (argument.Defeat, bool) {
 	if match := premiseDefeatPattern.FindStringSubmatch(record.defeat); match != nil {
 		return argument.Defeat{From: record.statement.ID, Scope: argument.DefeatPremise, To: resolveStatement(match[1], record.line, "premise defeat")}, true
 	}
@@ -353,16 +358,43 @@ func parseDefeat(record *rawStatement, labels map[string]string, junctors map[st
 			result.addError("defeat_inference_target_missing", record.line, "inference defeat must specify `:target <statement>`", record.statement.ID)
 			return argument.Defeat{}, false
 		}
-		junctorID := match[1]
-		if id, exists := labels[junctorID]; exists {
-			junctorID = id
-		} else if !junctors[junctorID] {
-			result.addError("defeat_junctor_unknown", record.line, fmt.Sprintf("inference defeat references unknown junctor %q", match[1]), record.statement.ID)
-		}
-		return argument.Defeat{From: record.statement.ID, Scope: argument.DefeatInference, JunctorID: junctorID, AtTarget: resolveStatement(match[2], record.line, "inference defeat")}, true
+		target := resolveStatement(match[2], record.line, "inference defeat")
+		id := refs.resolve(match[1], target, record, result)
+		return argument.Defeat{From: record.statement.ID, Scope: argument.DefeatInference, JunctorID: id, AtTarget: target}, true
 	}
 	result.addError("defeat_target_invalid", record.line, fmt.Sprintf("unable to parse counterpoint target %q", record.defeat), record.statement.ID)
 	return argument.Defeat{}, false
+}
+
+type inferenceReferences struct {
+	labels            map[string]int
+	hasLabeledSingle  bool
+	local, positional map[string]argument.Junctor
+}
+
+// Explicit labels win in both dialects. Concludia also accepts the one-based
+// clause position. Only a multi-source ID could have been referenced in an
+// older Cludia file, and :target often distinguishes the two readings.
+func (refs inferenceReferences) resolve(ref, target string, record *rawStatement, result *ParseResult) string {
+	if refs.labels[ref] != 0 {
+		return ref
+	}
+	local, exists := refs.local[ref]
+	if clause, ok := refs.positional[ref]; ok && clause.Target == target {
+		if !refs.hasLabeledSingle && exists && local.Target == target && len(local.Sources) > 1 && local.ID != clause.ID {
+			result.Diagnostics = append(result.Diagnostics, diagnostic.Diagnostic{
+				Code: "inference_reference_ambiguous", Severity: diagnostic.SeverityWarning,
+				Line: record.line, Element: record.statement.ID,
+				Message: fmt.Sprintf("preserving Cludia inference %s at %s. Concludia clause order would select %s. Label the intended clause explicitly before interchange", ref, target, clause.ID),
+			})
+			return ref
+		}
+		return clause.ID
+	}
+	if !exists {
+		result.addError("defeat_junctor_unknown", record.line, fmt.Sprintf("inference defeat references unknown junctor %q", ref), record.statement.ID)
+	}
+	return ref
 }
 
 func collectMultiline(lines []sourceLine, start int) (string, int, bool) {

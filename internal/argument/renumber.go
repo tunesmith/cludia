@@ -77,11 +77,6 @@ func RenumberDocument(doc *Document) (*Document, RenumberResult, error) {
 		}
 		idsChanged = idsChanged || mapping.PreviousID != mapping.CurrentID
 	}
-	for index := range next.DirectSupports {
-		support := &next.DirectSupports[index]
-		support.Source = mappedReference(statementMap, support.Source)
-		support.Target = mappedReference(statementMap, support.Target)
-	}
 	for index := range next.Defeats {
 		defeat := &next.Defeats[index]
 		defeat.From = mappedReference(statementMap, defeat.From)

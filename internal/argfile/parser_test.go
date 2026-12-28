@@ -67,8 +67,8 @@ undercut CP3:link-challenge ::T "The OR link is challenged" -> inference alterna
 	if parsed.Document.Junctors[0].Connector != argument.ConnectorOR || parsed.Document.Junctors[0].ID != "alternatives" {
 		t.Fatalf("OR junctor not preserved: %#v", parsed.Document.Junctors[0])
 	}
-	if len(parsed.Document.DirectSupports) != 1 || parsed.Document.DirectSupports[0].Connector != argument.ConnectorAND {
-		t.Fatalf("direct support not preserved: %#v", parsed.Document.DirectSupports)
+	if len(parsed.Document.Junctors) != 2 || parsed.Document.Junctors[1].ID != "J1" || parsed.Document.Junctors[1].Sources[0] != "L1" {
+		t.Fatalf("single-source inference not preserved: %#v", parsed.Document.Junctors)
 	}
 	serialized, err := Serialize(parsed.Document)
 	if err != nil {
@@ -155,4 +155,68 @@ func assertDiagnosticCode(t *testing.T, diagnostics []diagnostic.Diagnostic, cod
 		}
 	}
 	t.Fatalf("diagnostic %q not found in %#v", code, diagnostics)
+}
+
+func TestInferenceReferencesSurviveCanonicalLabels(t *testing.T) {
+	const header = `argument ids "IDs"
+premise P1 ::T "One"
+premise P2 ::T "Two"
+conclusion C1 "Result"
+  <- `
+	for _, tc := range []struct {
+		clauses, ref, want string
+		ambiguous          bool
+	}{
+		{"AND(P1); AND(P1)", "J2", "J2", false},
+		{"AND#J7(P1); AND#J1(P1)", "J1", "J1", false},
+		{"AND#basis(P1); AND#J7(P1)", "J1", "basis", false},
+		{"AND#J7(P1); AND(P1)", "J2", "J8", false},
+		{"AND#J7(P1); AND(P1,P2)", "J1", "J7", false},
+		{"AND(P1); AND(P1,P2)", "J1", "J1", true},
+		{"AND(P1); AND(P1,P2)", "J2", "J1", false},
+	} {
+		t.Run(tc.clauses+"/"+tc.ref, func(t *testing.T) {
+			parsed := Parse(header + tc.clauses + "\n" + `undercut CP1 ::T "Objection" -> inference ` + tc.ref + ":target C1")
+			if diagnostic.HasErrors(parsed.Diagnostics) || len(parsed.Document.Junctors) != 2 || parsed.Document.Defeats[0].JunctorID != tc.want {
+				t.Fatalf("got %#v, diagnostics %#v", parsed.Document, parsed.Diagnostics)
+			}
+			if tc.ambiguous {
+				assertDiagnosticCode(t, parsed.Diagnostics, "inference_reference_ambiguous")
+				if len(parsed.Document.Junctors[1].Sources) != 2 || parsed.Document.Junctors[1].ID != "J1" {
+					t.Fatal("legacy undercut moved")
+				}
+			} else if len(parsed.Diagnostics) > 0 {
+				t.Fatal(parsed.Diagnostics)
+			}
+			data, err := Serialize(parsed.Document)
+			if err != nil {
+				t.Fatal(err)
+			}
+			again := Parse(data)
+			if len(again.Diagnostics) != 0 || !reflect.DeepEqual(again.Document, parsed.Document) {
+				t.Fatalf("unstable undercut: %s", data)
+			}
+		})
+	}
+}
+
+func TestAnonymousSingleRespectsReservationsAndLegacyInferenceTarget(t *testing.T) {
+	parsed := Parse(`argument ids "IDs"
+meta profile="cludia", cludia-next-ids="v1;P=3;L=2;C=2;CP=2;J=20"
+premise J1 ::T "Reserved"
+premise P1 ::T "One"
+premise P2 ::T "Two"
+lemma L1 "Partial"
+  <- AND(P1)
+conclusion C1 "Result"
+  <- AND(L1,P2); OR#J2(J1,P1)
+undercut CP1 ::T "Objection" -> inference J3:target C1`)
+	if diagnostic.HasErrors(parsed.Diagnostics) {
+		t.Fatal(parsed.Diagnostics)
+	}
+	assertDiagnosticCode(t, parsed.Diagnostics, "inference_reference_ambiguous")
+	doc := parsed.Document
+	if doc.Junctors[0].ID != "J20" || doc.Junctors[1].ID != "J3" || doc.Junctors[2].ID != "J2" || doc.Defeats[0].JunctorID != "J3" {
+		t.Fatal(doc)
+	}
 }

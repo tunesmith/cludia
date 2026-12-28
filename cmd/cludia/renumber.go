@@ -121,12 +121,6 @@ func renumberChanges(before, after *argument.Document, result argument.RenumberR
 			changes = append(changes, changeOutput{Operation: "updated", ElementType: "junctor", ID: mapping.CurrentID})
 		}
 	}
-	for index, support := range after.DirectSupports {
-		previous := before.DirectSupports[index]
-		if previous.Source != support.Source || previous.Target != support.Target {
-			changes = append(changes, changeOutput{Operation: "updated", ElementType: "direct_support", ID: support.Source + "->" + support.Target})
-		}
-	}
 	for index, defeat := range after.Defeats {
 		if before.Defeats[index] != defeat {
 			changes = append(changes, changeOutput{Operation: "updated", ElementType: "defeat", ID: defeat.From})

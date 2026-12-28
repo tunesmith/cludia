@@ -35,7 +35,7 @@ func TestThreeValuedTruthTables(t *testing.T) {
 	}
 }
 
-func TestSupportPropagationCoversChainsAlternativesDirectAndUnassigned(t *testing.T) {
+func TestSupportPropagationCoversChainsAlternativesSingleSourceAndUnassigned(t *testing.T) {
 	doc := truthDocument()
 	doc.Statements = append(doc.Statements,
 		statement("P4", argument.RolePremise, argument.TruthFalse),
@@ -48,7 +48,7 @@ func TestSupportPropagationCoversChainsAlternativesDirectAndUnassigned(t *testin
 		argument.Junctor{ID: "J3", Connector: argument.ConnectorAND, Sources: []string{"P1", "P4"}, Target: "L3"},
 		argument.Junctor{ID: "J4", Connector: argument.ConnectorOR, Sources: []string{"P4", "P3"}, Target: "L3"},
 	)
-	doc.DirectSupports = append(doc.DirectSupports, argument.DirectSupport{Source: "L2", Target: "L4", Connector: argument.ConnectorAND})
+	doc.Junctors = append(doc.Junctors, argument.Junctor{ID: "J5", Sources: []string{"L2"}, Target: "L4", Connector: argument.ConnectorAND})
 	result, err := Evaluate(doc)
 	if err != nil {
 		t.Fatal(err)
@@ -72,7 +72,7 @@ func TestGroundedUndermineAndRecursiveCounterpoint(t *testing.T) {
 		statement("CP2", argument.RoleCounterpoint, argument.TruthTrue),
 		statement("L2", argument.RoleLemma, argument.TruthUnknown),
 	)
-	doc.DirectSupports = append(doc.DirectSupports, argument.DirectSupport{Source: "L1", Target: "L2", Connector: argument.ConnectorAND})
+	doc.Junctors = append(doc.Junctors, argument.Junctor{ID: "J5", Sources: []string{"L1"}, Target: "L2", Connector: argument.ConnectorAND})
 	doc.Defeats = []argument.Defeat{{From: "CP1", Scope: argument.DefeatPremise, To: "P1"}}
 	result, err := Evaluate(doc)
 	if err != nil {

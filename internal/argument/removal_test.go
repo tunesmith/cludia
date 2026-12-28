@@ -27,11 +27,11 @@ func TestRemoveCounterpointRejectsDependentChain(t *testing.T) {
 func TestDeleteStatementRemovesIncidentSupportAndPreservesCaller(t *testing.T) {
 	doc := removalDocument()
 	next, result, err := DeleteStatement(doc, "P2")
-	if err != nil || result.Statement.ID != "P2" || len(result.JunctorsRemoved) != 1 || len(result.DirectSupportsRemoved) != 1 {
+	if err != nil || result.Statement.ID != "P2" || len(result.JunctorsRemoved) != 2 {
 		t.Fatalf("delete = %#v, %v", result, err)
 	}
-	if len(next.Junctors) != 0 || len(next.DirectSupports) != 0 || len(doc.Junctors) != 1 || len(doc.DirectSupports) != 1 {
-		t.Fatalf("next/caller relations = %d/%d %d/%d", len(next.Junctors), len(doc.Junctors), len(next.DirectSupports), len(doc.DirectSupports))
+	if len(next.Junctors) != 0 || len(doc.Junctors) != 2 {
+		t.Fatalf("next/caller relations = %d/%d", len(next.Junctors), len(doc.Junctors))
 	}
 }
 
@@ -47,7 +47,7 @@ func TestDeleteStatementRejectsAttachedDefeatWithoutMutation(t *testing.T) {
 func removalDocument() *Document {
 	return &Document{
 		ID: "remove", Title: "Remove",
-		Metadata: []Metadata{{Key: "profile", Value: "cludia"}, {Key: NextIDsMetadataKey, Value: "v1;P=4;L=2;C=1;CP=2;J=2"}},
+		Metadata: []Metadata{{Key: "profile", Value: "cludia"}, {Key: NextIDsMetadataKey, Value: "v1;P=4;L=2;C=1;CP=2;J=3"}},
 		Statements: []Statement{
 			{ID: "P1", Role: RolePremise, Kind: KindFact, Truth: TruthTrue, Text: "One"},
 			{ID: "P2", Role: RolePremise, Kind: KindFact, Truth: TruthTrue, Text: "Two"},
@@ -55,8 +55,10 @@ func removalDocument() *Document {
 			{ID: "L1", Role: RoleLemma, Kind: KindFact, Truth: TruthUnknown, Text: "Target"},
 			{ID: "CP1", Slug: "challenge", Role: RoleCounterpoint, Kind: KindFact, Truth: TruthTrue, Text: "Challenge"},
 		},
-		Junctors:       []Junctor{{ID: "J1", Connector: ConnectorAND, Sources: []string{"P1", "P2"}, Target: "L1"}},
-		DirectSupports: []DirectSupport{{Source: "P2", Target: "P3", Connector: ConnectorAND}},
-		Defeats:        []Defeat{{From: "CP1", Scope: DefeatPremise, To: "P1"}},
+		Junctors: []Junctor{
+			{ID: "J1", Connector: ConnectorAND, Sources: []string{"P1", "P2"}, Target: "L1"},
+			{ID: "J2", Sources: []string{"P2"}, Target: "P3", Connector: ConnectorAND},
+		},
+		Defeats: []Defeat{{From: "CP1", Scope: DefeatPremise, To: "P1"}},
 	}
 }

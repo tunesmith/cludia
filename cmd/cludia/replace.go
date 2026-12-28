@@ -16,7 +16,11 @@ import (
 	"github.com/tunesmith/cludia/internal/validation"
 )
 
-type replacementIncidents = argument.ReplacementIncidents
+type replacementIncidents struct {
+	argument.ReplacementIncidents
+	DirectSupports [0]struct{} `json:"direct_supports"` // Required empty array in schema 2.
+}
+
 type replacementSourceRetarget = argument.ReplacementSourceRetarget
 type replacementBlocker = argument.ReplacementBlocker
 
@@ -161,7 +165,7 @@ func runReplace(args []string, stdout, stderr io.Writer) error {
 		SchemaVersion: outputSchemaVersion, Action: "replace", DryRun: *dryRun, Applicable: result.Applicable,
 		Profile: profile, Document: documentSummary(next), OldStatement: result.OldStatement, ReplacementStatement: result.ReplacementStatement,
 		SourceRetargets: result.SourceRetargets, JustificationsRemoved: result.JustificationsRemoved,
-		AffectedDefeats: result.AffectedDefeats, IncidentsBefore: result.IncidentsBefore, IncidentsRemaining: result.IncidentsRemaining,
+		AffectedDefeats: result.AffectedDefeats, IncidentsBefore: replacementIncidents{ReplacementIncidents: result.IncidentsBefore}, IncidentsRemaining: replacementIncidents{ReplacementIncidents: result.IncidentsRemaining},
 		RootRetargetRequested: *retargetRoot, RootWillBeRetargeted: result.RootRetargeted,
 		RootRetargeted: applying && result.RootRetargeted, DeleteOldRequested: *deleteOld,
 		OldWillBeDeleted: *deleteOld && result.Applicable, OldStatementDeleted: applying && result.OldDeleted, Blockers: result.Blockers,

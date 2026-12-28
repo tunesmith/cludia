@@ -23,15 +23,14 @@ type statementOutput struct {
 }
 
 type listOutput struct {
-	SchemaVersion  int                      `json:"schema_version"`
-	Profile        validation.Profile       `json:"profile"`
-	Evaluation     evaluationMetadata       `json:"evaluation"`
-	State          string                   `json:"state"`
-	Statements     []statementOutput        `json:"statements"`
-	Junctors       []evaluatedJunctor       `json:"junctors"`
-	DirectSupports []argument.DirectSupport `json:"direct_supports,omitempty"`
-	Defeats        []argument.Defeat        `json:"defeats"`
-	Diagnostics    []diagnostic.Diagnostic  `json:"diagnostics"`
+	SchemaVersion int                     `json:"schema_version"`
+	Profile       validation.Profile      `json:"profile"`
+	Evaluation    evaluationMetadata      `json:"evaluation"`
+	State         string                  `json:"state"`
+	Statements    []statementOutput       `json:"statements"`
+	Junctors      []evaluatedJunctor      `json:"junctors"`
+	Defeats       []argument.Defeat       `json:"defeats"`
+	Diagnostics   []diagnostic.Diagnostic `json:"diagnostics"`
 }
 
 type showOutput struct {
@@ -96,7 +95,6 @@ func runList(args []string, stdout, stderr io.Writer) error {
 		for _, junctor := range doc.Junctors {
 			output.Junctors = append(output.Junctors, evaluatedJunctorFor(junctor, evaluated))
 		}
-		output.DirectSupports = doc.DirectSupports
 		output.Defeats = append(output.Defeats, doc.Defeats...)
 	}
 	if *jsonOutput {
@@ -187,9 +185,6 @@ func writeHumanList(w io.Writer, output listOutput) {
 	for _, junctor := range output.Junctors {
 		fmt.Fprintf(w, "%s#%s(%s) -> %s\t%s\n", junctor.Connector, junctor.ID, strings.Join(junctor.Sources, ", "), junctor.Target, junctor.EffectiveTruth)
 	}
-	for _, support := range output.DirectSupports {
-		fmt.Fprintf(w, "%s(%s) -> %s\tdirect\n", support.Connector, support.Source, support.Target)
-	}
 	for _, defeat := range output.Defeats {
 		fmt.Fprintln(w, formatDefeat(defeat))
 	}
@@ -224,10 +219,10 @@ func writeHumanShow(w io.Writer, output showOutput) {
 
 func writeHumanRelations(w io.Writer, relations query.Relations) {
 	for _, support := range relations.IncomingSupport {
-		fmt.Fprintf(w, "incoming: %s\n", formatSupport(support))
+		fmt.Fprintf(w, "incoming: %s -> %s\n", presentation.Inference(support), support.Target)
 	}
 	for _, support := range relations.OutgoingSupport {
-		fmt.Fprintf(w, "outgoing: %s\n", formatSupport(support))
+		fmt.Fprintf(w, "outgoing: %s -> %s\n", presentation.Inference(support), support.Target)
 	}
 	for _, defeat := range relations.DefeatsTargeting {
 		fmt.Fprintf(w, "defeated by: %s\n", formatDefeat(defeat))
@@ -235,14 +230,6 @@ func writeHumanRelations(w io.Writer, relations query.Relations) {
 	for _, defeat := range relations.DefeatsOriginating {
 		fmt.Fprintf(w, "defeats: %s\n", formatDefeat(defeat))
 	}
-}
-
-func formatSupport(support query.Support) string {
-	label := string(support.Connector)
-	if support.ID != "" {
-		label += "#" + support.ID
-	}
-	return fmt.Sprintf("%s(%s) -> %s", label, strings.Join(support.Sources, ", "), support.Target)
 }
 
 func formatDefeat(defeat argument.Defeat) string {

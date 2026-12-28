@@ -34,16 +34,15 @@ type componentsOutput struct {
 }
 
 type componentOutput struct {
-	SchemaVersion  int                      `json:"schema_version"`
-	Profile        validation.Profile       `json:"profile"`
-	Evaluation     evaluationMetadata       `json:"evaluation"`
-	Anchor         string                   `json:"anchor"`
-	Isolated       bool                     `json:"isolated"`
-	Statements     []evaluatedStatement     `json:"statements"`
-	Junctors       []evaluatedJunctor       `json:"junctors"`
-	DirectSupports []argument.DirectSupport `json:"direct_supports,omitempty"`
-	Defeats        []argument.Defeat        `json:"defeats"`
-	Diagnostics    []diagnostic.Diagnostic  `json:"diagnostics"`
+	SchemaVersion int                     `json:"schema_version"`
+	Profile       validation.Profile      `json:"profile"`
+	Evaluation    evaluationMetadata      `json:"evaluation"`
+	Anchor        string                  `json:"anchor"`
+	Isolated      bool                    `json:"isolated"`
+	Statements    []evaluatedStatement    `json:"statements"`
+	Junctors      []evaluatedJunctor      `json:"junctors"`
+	Defeats       []argument.Defeat       `json:"defeats"`
+	Diagnostics   []diagnostic.Diagnostic `json:"diagnostics"`
 }
 
 func runComponents(args []string, stdout, stderr io.Writer) error {
@@ -82,8 +81,8 @@ func runComponents(args []string, stdout, stderr io.Writer) error {
 	for _, component := range query.Components(doc) {
 		output.Components = append(output.Components, componentSummaryOutput{
 			Anchor: component.Anchor, Statements: len(component.Statements),
-			Junctors: len(component.Junctors), DirectSupports: len(component.DirectSupports),
-			Defeats: len(component.Defeats), Isolated: component.Isolated,
+			Junctors: len(component.Junctors),
+			Defeats:  len(component.Defeats), Isolated: component.Isolated,
 		})
 	}
 	if *jsonOutput {
@@ -94,11 +93,10 @@ func runComponents(args []string, stdout, stderr io.Writer) error {
 		if component.Isolated {
 			label = "isolated"
 		}
-		fmt.Fprintf(stdout, "%s %s\t%d %s\t%d %s\t%d %s\t%d %s\n",
+		fmt.Fprintf(stdout, "%s %s\t%d %s\t%d %s\t%d %s\n",
 			label, component.Anchor,
 			component.Statements, plural(component.Statements, "statement", "statements"),
 			component.Junctors, plural(component.Junctors, "junctor", "junctors"),
-			component.DirectSupports, plural(component.DirectSupports, "direct support", "direct supports"),
 			component.Defeats, plural(component.Defeats, "defeat", "defeats"))
 	}
 	for _, item := range output.Diagnostics {
@@ -148,7 +146,7 @@ func runComponent(args []string, stdout, stderr io.Writer) error {
 		SchemaVersion: graphSchemaVersion, Profile: profile, Evaluation: evaluationMeta(evaluated),
 		Anchor: component.Anchor, Isolated: component.Isolated,
 		Statements: []evaluatedStatement{}, Junctors: []evaluatedJunctor{},
-		DirectSupports: component.DirectSupports, Defeats: component.Defeats,
+		Defeats:     component.Defeats,
 		Diagnostics: diagnostics,
 	}
 	for _, statement := range component.Statements {
@@ -179,9 +177,6 @@ func writeHumanComponent(w io.Writer, output componentOutput) {
 	}
 	for _, junctor := range output.Junctors {
 		fmt.Fprintf(w, "junctor %s#%s(%s) -> %s\t%s\n", junctor.Connector, junctor.ID, strings.Join(junctor.Sources, ", "), junctor.Target, junctor.EffectiveTruth)
-	}
-	for _, support := range output.DirectSupports {
-		fmt.Fprintf(w, "direct %s(%s) -> %s\n", support.Connector, support.Source, support.Target)
 	}
 	for _, defeat := range output.Defeats {
 		fmt.Fprintf(w, "defeat %s\n", formatDefeat(defeat))

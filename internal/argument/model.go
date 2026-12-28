@@ -48,14 +48,13 @@ type Metadata struct {
 }
 
 type Document struct {
-	ID                     string          `json:"id"`
-	Title                  string          `json:"title"`
-	Metadata               []Metadata      `json:"metadata"`
-	Statements             []Statement     `json:"statements"`
-	Junctors               []Junctor       `json:"junctors"`
-	DirectSupports         []DirectSupport `json:"direct_supports"`
-	Defeats                []Defeat        `json:"defeats"`
-	LegacyWorkspaceProfile bool            `json:"-"`
+	ID                     string      `json:"id"`
+	Title                  string      `json:"title"`
+	Metadata               []Metadata  `json:"metadata"`
+	Statements             []Statement `json:"statements"`
+	Junctors               []Junctor   `json:"junctors"`
+	Defeats                []Defeat    `json:"defeats"`
+	LegacyWorkspaceProfile bool        `json:"-"`
 }
 
 type Statement struct {
@@ -72,14 +71,6 @@ type Junctor struct {
 	Connector Connector `json:"connector"`
 	Sources   []string  `json:"sources"`
 	Target    string    `json:"target"`
-	Order     int       `json:"-"`
-}
-
-type DirectSupport struct {
-	Source    string    `json:"source"`
-	Target    string    `json:"target"`
-	Connector Connector `json:"connector"`
-	Order     int       `json:"-"`
 }
 
 type Defeat struct {
@@ -157,11 +148,6 @@ func (d *Document) HasIncomingSupport(statementID string) bool {
 			return true
 		}
 	}
-	for _, support := range d.DirectSupports {
-		if support.Target == statementID {
-			return true
-		}
-	}
 	return false
 }
 
@@ -185,7 +171,6 @@ func (d *Document) Clone() *Document {
 	for i := range next.Junctors {
 		next.Junctors[i].Sources = append([]string(nil), d.Junctors[i].Sources...)
 	}
-	next.DirectSupports = append([]DirectSupport(nil), d.DirectSupports...)
 	next.Defeats = append([]Defeat(nil), d.Defeats...)
 	return &next
 }

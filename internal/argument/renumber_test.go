@@ -15,9 +15,11 @@ func TestRenumberDocumentRewritesEveryModeledReferenceOnClone(t *testing.T) {
 			{ID: "old-c", Role: RoleConclusion, Kind: KindFact, Truth: TruthUnknown, Text: "Conclusion"},
 			{ID: "old-cp", Role: RoleCounterpoint, Kind: KindFact, Truth: TruthTrue, Text: "Counterpoint"},
 		},
-		Junctors:       []Junctor{{ID: "old-j", Connector: ConnectorAND, Sources: []string{"old-p", "old-l"}, Target: "old-c"}},
-		DirectSupports: []DirectSupport{{Source: "old-p", Target: "old-l", Connector: ConnectorAND}},
-		Defeats:        []Defeat{{From: "old-cp", Scope: DefeatInference, JunctorID: "old-j", AtTarget: "old-c"}},
+		Junctors: []Junctor{
+			{ID: "old-j", Connector: ConnectorAND, Sources: []string{"old-p", "old-l"}, Target: "old-c"},
+			{ID: "J2", Sources: []string{"old-p"}, Target: "old-l", Connector: ConnectorAND},
+		},
+		Defeats: []Defeat{{From: "old-cp", Scope: DefeatInference, JunctorID: "old-j", AtTarget: "old-c"}},
 	}
 	next, result, err := RenumberDocument(doc)
 	if err != nil || !result.IDsChanged || !result.RootMetadataUpdated || result.PlanToken == "" {
@@ -26,8 +28,8 @@ func TestRenumberDocumentRewritesEveryModeledReferenceOnClone(t *testing.T) {
 	if next.Junctors[0].ID != "J1" || next.Junctors[0].Sources[0] != "P1" || next.Junctors[0].Sources[1] != "L1" || next.Junctors[0].Target != "C1" {
 		t.Fatalf("junctor = %#v", next.Junctors[0])
 	}
-	if next.DirectSupports[0].Source != "P1" || next.DirectSupports[0].Target != "L1" || next.Defeats[0].From != "CP1" || next.Defeats[0].JunctorID != "J1" || next.Defeats[0].AtTarget != "C1" {
-		t.Fatalf("references = %#v %#v", next.DirectSupports, next.Defeats)
+	if next.Junctors[1].Sources[0] != "P1" || next.Junctors[1].Target != "L1" || next.Defeats[0].From != "CP1" || next.Defeats[0].JunctorID != "J1" || next.Defeats[0].AtTarget != "C1" {
+		t.Fatalf("references = %#v %#v", next.Junctors, next.Defeats)
 	}
 	if root, _ := next.MetadataValue("root"); root != "C1" {
 		t.Fatalf("root = %q", root)

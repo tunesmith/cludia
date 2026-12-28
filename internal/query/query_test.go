@@ -54,16 +54,18 @@ func TestComponentsGroupSupportDefeatAndIsolatedStatements(t *testing.T) {
 			{ID: "P1", Slug: "first"}, {ID: "P2"}, {ID: "L1"},
 			{ID: "P3"}, {ID: "CP1"}, {ID: "P4"},
 		},
-		Junctors:       []argument.Junctor{{ID: "J1", Sources: []string{"P1", "P2"}, Target: "L1"}},
-		DirectSupports: []argument.DirectSupport{{Source: "P3", Target: "CP1"}},
-		Defeats:        []argument.Defeat{{From: "CP1", Scope: argument.DefeatPremise, To: "P2"}},
+		Junctors: []argument.Junctor{
+			{ID: "J1", Sources: []string{"P1", "P2"}, Target: "L1"},
+			{ID: "J2", Sources: []string{"P3"}, Target: "CP1", Connector: argument.ConnectorAND},
+		},
+		Defeats: []argument.Defeat{{From: "CP1", Scope: argument.DefeatPremise, To: "P2"}},
 	}
 	components := Components(doc)
 	if len(components) != 2 {
 		t.Fatalf("components = %#v, want 2", components)
 	}
 	connected := components[0]
-	if connected.Anchor != "P1" || len(connected.Statements) != 5 || len(connected.Junctors) != 1 || len(connected.DirectSupports) != 1 || len(connected.Defeats) != 1 || connected.Isolated {
+	if connected.Anchor != "P1" || len(connected.Statements) != 5 || len(connected.Junctors) != 2 || len(connected.Defeats) != 1 || connected.Isolated {
 		t.Fatalf("connected component = %#v", connected)
 	}
 	isolated := components[1]

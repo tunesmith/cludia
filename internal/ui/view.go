@@ -327,10 +327,7 @@ func renderLedgerItem(row query.LedgerRow, width, labelWidth int, selected bool)
 func ledgerNotation(row query.LedgerRow) []string {
 	result := make([]string, 0, len(row.Derivations))
 	for _, support := range row.Derivations {
-		value := fmt.Sprintf("%s(%s)", support.Connector, strings.Join(support.Sources, ", "))
-		if support.Type == "direct" {
-			value += " [direct]"
-		}
+		value := presentation.Inference(support)
 		result = append(result, value)
 	}
 	return result

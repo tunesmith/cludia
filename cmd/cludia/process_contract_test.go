@@ -12,6 +12,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/tunesmith/cludia/internal/argument"
 )
 
 type processResult struct {
@@ -45,11 +47,11 @@ func TestCLIProcessContract(t *testing.T) {
 		}
 	})
 
-	t.Run("graph reads omit only empty direct support arrays", func(t *testing.T) {
+	t.Run("graph reads represent every inference as a junctor", func(t *testing.T) {
 		path := filepath.Join(t.TempDir(), "graph.arg")
-		for _, direct := range []bool{false, true} {
+		for count := 1; count <= 2; count++ {
 			source := "argument case \"Case\"\nmeta profile=\"cludia\"\npremise P1 ::T \"One\"\npremise P2 ::T \"Two\"\nlemma L1 \"Result\"\n  <- AND#J1(P1, P2)\n"
-			if direct {
+			if count == 2 {
 				source += "  <- AND(P1)\n"
 			}
 			writeProcessFixture(t, path, source)
@@ -70,15 +72,15 @@ func TestCLIProcessContract(t *testing.T) {
 					}
 					fields = doc
 				}
-				raw, present := fields["direct_supports"]
-				if present != direct || string(fields["defeats"]) != "[]" {
-					t.Fatalf("%s: direct=%t, output=%s", command, direct, result.stdout)
+				if _, present := fields["direct_supports"]; present || string(fields["defeats"]) != "[]" {
+					t.Fatalf("%s: output=%s", command, result.stdout)
 				}
-				if direct {
-					var links []map[string]string
-					if err := json.Unmarshal(raw, &links); err != nil || len(links) != 1 || links[0]["source"] != "P1" || links[0]["target"] != "L1" || links[0]["connector"] != "AND" {
-						t.Fatalf("%s lost a direct support: %s", command, raw)
-					}
+				var links []argument.Junctor
+				if err := json.Unmarshal(fields["junctors"], &links); err != nil || len(links) != count || links[0].ID != "J1" {
+					t.Fatalf("%s: junctors=%s", command, fields["junctors"])
+				}
+				if count == 2 && (links[1].ID != "J2" || links[1].Connector != argument.ConnectorAND || len(links[1].Sources) != 1 || links[1].Sources[0] != "P1" || links[1].Target != "L1") {
+					t.Fatalf("%s: single source=%#v", command, links[1])
 				}
 			}
 		}

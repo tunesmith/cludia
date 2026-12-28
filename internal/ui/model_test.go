@@ -188,7 +188,7 @@ func TestDetailScopesChallengesAndSupportsNavigationStack(t *testing.T) {
 	m.width, m.height = 100, 32
 	m = m.openDetail("L2")
 	view := m.View()
-	for _, want := range []string{"STATEMENT DETAIL", "L2!", "lemma[fact]  ⊬", "JUSTIFICATIONS", "1 — AND", "L1     ⊢", "P4     T", "UNDERCUTS", "CP3    T", "P2!    F"} {
+	for _, want := range []string{"STATEMENT DETAIL", "L2!", "lemma[fact]  ⊬", "JUSTIFICATIONS", "1 — AND#J3", "2 — AND#J4", "L1     ⊢", "P4     T", "UNDERCUTS", "CP3    T", "P2!    F"} {
 		if !strings.Contains(view, want) {
 			t.Fatalf("detail view missing %q:\n%s", want, view)
 		}
@@ -250,12 +250,12 @@ func TestLedgerViewUsesCompactDerivationAndEnterNavigation(t *testing.T) {
 	}
 	view := m.View()
 	flat := strings.Join(strings.Fields(view), " ")
-	for _, want := range []string{"LABEL", "∴", "STATEMENT", "DERIVATION", "⊢", "⊬", "AND(P1, P2)", "OR(P3, P4)", "AND(P2) [direct]", "without being summarized or omitted"} {
+	for _, want := range []string{"LABEL", "∴", "STATEMENT", "DERIVATION", "⊢", "⊬", "AND#J1(P1, P2)", "OR#J2(P3, P4)", "AND#J4(P2)", "without being summarized or omitted"} {
 		if !strings.Contains(flat, want) {
 			t.Fatalf("ledger view missing %q:\n%s", want, view)
 		}
 	}
-	if strings.Contains(view, "TRUTH") || strings.Contains(view, "STATUS") || strings.Contains(view, "J1") || strings.Contains(view, "derived") || strings.Contains(view, "justified by") || strings.Contains(view, "...") {
+	if strings.Contains(view, "TRUTH") || strings.Contains(view, "STATUS") || strings.Contains(view, "derived") || strings.Contains(view, "justified by") || strings.Contains(view, "...") {
 		t.Fatalf("ledger view contains forbidden notation:\n%s", view)
 	}
 	m = pressKey(m, "enter")
@@ -661,7 +661,6 @@ func TestBackStackFallsBackWhenPriorStatementWasRemoved(t *testing.T) {
 	}
 	next.Statements = statements
 	next.Junctors = []argument.Junctor{}
-	next.DirectSupports = nil
 	next.Defeats = nil
 	m.doc = next
 	m = pressKey(m, "esc")
@@ -798,15 +797,15 @@ func testUIDocument() *argument.Document {
 			statement("CP1", "challenge", "Challenge to isolated statement", argument.RoleCounterpoint),
 			statement("CP2", "answer", "Counterpoint to the challenge", argument.RoleCounterpoint),
 			statement("CP3", "undercut", "Challenge to final inference", argument.RoleCounterpoint),
-			statement("CP4", "source-challenge", "Challenge to the direct-support source", argument.RoleCounterpoint),
+			statement("CP4", "source-challenge", "Challenge to the sole source", argument.RoleCounterpoint),
 			statement("CP5", "active-isolated-challenge", "Active challenge to the isolated statement", argument.RoleCounterpoint),
 		},
 		Junctors: []argument.Junctor{
 			{ID: "J1", Connector: argument.ConnectorAND, Sources: []string{"P1", "P2"}, Target: "L1"},
 			{ID: "J2", Connector: argument.ConnectorOR, Sources: []string{"P3", "P4"}, Target: "L1"},
 			{ID: "J3", Connector: argument.ConnectorAND, Sources: []string{"L1", "P4"}, Target: "L2"},
+			{ID: "J4", Sources: []string{"P2"}, Target: "L2", Connector: argument.ConnectorAND},
 		},
-		DirectSupports: []argument.DirectSupport{{Source: "P2", Target: "L2", Connector: argument.ConnectorAND}},
 		Defeats: []argument.Defeat{
 			{From: "CP1", Scope: argument.DefeatPremise, To: "P5"},
 			{From: "CP2", Scope: argument.DefeatCounterpoint, To: "CP1"},
@@ -826,4 +825,29 @@ func pageTestDocument() *argument.Document {
 		})
 	}
 	return doc
+}
+
+func TestIdenticalSingleSourceInferencesKeepSeparateUndercuts(t *testing.T) {
+	parsed := argfile.Parse(`argument test "Test"
+premise P1 ::T "Rain and wind"
+lemma L1 "Rain"
+  <- AND#J7(P1); AND#J8(P1)
+undercut CP1 ::T "Exception" -> inference J7:target L1
+counterpoint CP2 ::T "Reply" -> counterpoint CP1`)
+	m := newModel("", parsed.Document, diskVersion{})
+	m.width, m.height = 100, 30
+	m = m.openDetail("L1")
+	view := m.View()
+	first, second, ok := strings.Cut(view, "AND#J8")
+	if !ok || !strings.Contains(first, "AND#J7") || !strings.Contains(first, "UNDERCUTS") || !strings.Contains(first, "CP2") || strings.Contains(second, "UNDERCUTS") {
+		t.Fatal(view)
+	}
+	m = pressKey(pressKey(m, "j"), "enter")
+	if m.current != "CP1" || !strings.Contains(m.View(), "J7") || strings.Contains(m.View(), "J8") {
+		t.Fatal(m.View())
+	}
+	m = pressKey(pressKey(m, "esc"), "enter")
+	if m.current != "CP1" {
+		t.Fatal(m.View())
+	}
 }
