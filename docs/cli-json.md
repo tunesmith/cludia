@@ -36,9 +36,19 @@ must always inspect the exit status before interpreting either stream.
 
 ## JSON versions and response families
 
-Every structured top-level response contains integer `schema_version`. Version
-`2` is the current contract. Scripts must read this field and reject versions
-they do not support.
+Every structured top-level response contains integer `schema_version`.
+Scripts must read this field and reject versions they do not support.
+
+| Response family | Schema |
+|---|---|
+| Graph results from `list`, `component` and `root` | 3 |
+| Other results, including `components`, `export` and structured failures | 2 |
+
+In schema 3, an absent `direct_supports` array means the result contains no
+direct supports. Read this field at the top level for `list` and `component`,
+and inside `document` for `root`. For example, in jq use
+`(.document // .).direct_supports // []`. Nonempty arrays retain all edges.
+Summary counts such as `stats.direct_supports` remain integers, including zero.
 
 Batch input carries its own independent schema version. The current and only
 supported version is 2, the atomic statement, derivation, and defeat

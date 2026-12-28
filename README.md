@@ -27,7 +27,7 @@ after conversational dogfooding identifies the right visual operations.
 
 ## Status
 
-This repository is the project home for Cludia v1.2.0. The Go CLI implements the v1
+This repository is the project home for Cludia v1.3.0. The Go CLI implements the v1
 file workflow: capture and editing, inspection and search, multi-premise
 derivation and repair, defeat authoring, lifecycle operations, validation, and
 rooted Concludia export. A terminal navigator adds deterministic Top, Statement
@@ -43,8 +43,13 @@ Cludia 1.x guarantees file compatibility: it continues reading prior Cludia
 `.arg` files and supported ordinary Concludia `.arg` files without silent loss.
 Human CLI text, flags, and JSON response shapes may evolve during 1.x.
 Incompatible JSON changes receive a schema-version bump and release-note
-disclosure; older JSON schemas need not remain implemented. The current CLI
-response schema is 2, batch input schema is 2, and evaluation schema is 1.
+disclosure. Graph results from `list`, `component` and `root` use schema 3
+and omit empty `direct_supports` arrays. Other CLI responses and batch input
+use schema 2. Evaluation uses schema 1.
+
+Concludia 0.71.5 requires Cludia v1.2.0 output for JSON imports and label
+comparison. Check that your server accepts schema 3 before upgrading those
+workflows.
 
 The principal decisions are:
 
@@ -145,7 +150,7 @@ cludia version
 Or install the tagged source with Go 1.26.4 or newer:
 
 ```bash
-go install github.com/tunesmith/cludia/cmd/cludia@v1.2.0
+go install github.com/tunesmith/cludia/cmd/cludia@v1.3.0
 cludia version
 ```
 
@@ -159,7 +164,7 @@ bin/cludia version
 
 `go install` writes to `GOBIN`, or to `$(go env GOPATH)/bin` when `GOBIN` is
 unset. That directory must be on `PATH`. Checked-in source, tagged Go installs,
-and the Homebrew formula all identify this release as `cludia v1.2.0`.
+and the Homebrew formula all identify this release as `cludia v1.3.0`.
 
 ## Development
 

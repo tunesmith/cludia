@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.3.0 (2026-12-27)
+
+### Changed
+
+- `list --json`, `component --json` and `root --json` now return schema 3
+  for graph results. They omit `direct_supports` when the array is empty.
+  Nonempty arrays retain every relationship. For `root`, this change applies
+  inside `document`. The numeric count in `stats` is unchanged.
+- Scripts should treat an absent array as empty. Concludia 0.71.5 expects
+  schema 2 for imports and label comparison. Use Cludia v1.2.0 for those
+  operations until your Concludia instance accepts schema 3.
+- Other responses, including structured failures, remain on schema 2.
+  This release leaves `.arg` files, authoring, evaluation and edit tokens
+  unchanged.
+
 ## 1.2.0 (2026-12-11)
 
 ### Added

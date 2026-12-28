@@ -411,6 +411,11 @@ CLI response schema version 2 adds calculated effective truth to read surfaces.
 schema version 1 and mode `grounded`. Batch input has independent schema version
 2.
 
+Starting with Cludia 1.3.0, graph responses from `list`, `component` and `root`
+use schema 3. They MUST omit `direct_supports` when empty and include the
+complete array when nonempty. For `root` this applies to `document`. Summary
+counts, other commands and structured failure responses retain their contracts.
+
 Reference resolution follows ADR 0012. In statement contexts, exact statement
 IDs precede slugs. In statement-or-junctor contexts, every exact durable ID
 precedes every slug. Imported slug/ID collisions remain readable with a stable
