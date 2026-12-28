@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.4.0 (2026-12-28)
 
 - Every `AND` clause now has its own ID, even with one source. Inspect the
   IDs in Ledger and Detail. An undercut disables only the named inference.

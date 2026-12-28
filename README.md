@@ -149,7 +149,7 @@ cludia version
 Or install the tagged source with Go 1.26.4 or newer:
 
 ```bash
-go install github.com/tunesmith/cludia/cmd/cludia@v1.3.0
+go install github.com/tunesmith/cludia/cmd/cludia@v1.4.0
 cludia version
 ```
 
@@ -163,7 +163,7 @@ bin/cludia version
 
 `go install` writes to `GOBIN`, or to `$(go env GOPATH)/bin` when `GOBIN` is
 unset. That directory must be on `PATH`. Checked-in source, tagged Go installs,
-and the Homebrew formula all identify this release as `cludia v1.3.0`.
+and the Homebrew formula all identify this release as `cludia v1.4.0`.
 
 ## Development
 
