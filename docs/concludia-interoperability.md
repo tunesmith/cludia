@@ -20,7 +20,7 @@ loss. This includes:
 
 - connected graphs with one or more conclusions;
 - `AND` and `OR` junctors;
-- legacy direct supports;
+- labeled and anonymous single-source `AND` clauses;
 - undermines and undercuts;
 - counterpoints targeting counterpoints;
 - labels, slugs, truth tokens, kinds, and metadata.
@@ -50,13 +50,39 @@ mapping; it is not equivalent to Concludia changing labels over unchanged
 server identities. Stable cross-system provenance remains future integration
 work if incremental synchronization is later required.
 
+## Single-source interchange
+
+Concludia 0.72.0 and Cludia both treat each `AND` clause as a separate
+inference. In particular, these are two independent claims.
+
+```text
+argument example "Forecast"
+premise P1 ::T "Rain and wind are forecast."
+conclusion C1 "Rain is forecast."
+  <- AND#J7(P1)
+  <- AND#J8(P1)
+undercut CP1 ::T "The first reading uses an expired forecast." -> inference J7:target C1
+```
+
+Only J7 is undercut. Use explicit labels across edits and products.
+Concludia assigns internal IDs by clause position. Cludia preserves earlier
+local numbering and writes explicit labels on export. For a warning about
+ambiguous historical numbering, inspect the target and label the intended
+clause before sharing the file. See [ADR 0015](decisions/0015-single-source-inferences.md).
+
+For Concludia's incremental import, use the complete schema 3 output of
+`list --json` or `component --json` with the Cludia profile, or an exportable
+`root --json`. Every inference is in `junctors`. Import requires canonical
+numeric IDs. Symbolic labels remain valid in portable DSL. Review a preview
+before applying any changes, especially when identical clauses exist.
+
 ## Rooted export algorithm
 
 Given selected root statement `R`:
 
 1. Verify that `R` exists and is not a counterpoint.
 2. Add `R` to the result.
-3. For every support or junctor targeting an included non-counterpoint
+3. For every junctor targeting an included non-counterpoint
    statement, include the complete relation and all of its sources.
 4. Repeat step 3 recursively for newly included sources. Include every incoming
    justification; do not choose a preferred proof path.
@@ -69,7 +95,7 @@ Given selected root statement `R`:
    - every counterpoint targeting it;
    - the same information recursively for those counterpoints.
 8. Repeat steps 3 through 7 to a fixed point whenever any statement, junctor,
-   support, or defeat is newly included. In particular, sources introduced by
+   or defeat is newly included. In particular, sources introduced by
    a counterpoint's justification receive their own complete support closure
    and attached defeat chains.
 9. Exclude workspace statements and components that are not reached by these
@@ -158,7 +184,7 @@ The new repository should maintain fixtures representing:
 - a disconnected workspace;
 - the Concludia export of a selected root;
 - an ordinary Concludia graph containing `OR`;
-- a graph containing legacy direct support;
+- a historical anonymous AND followed by an undercut on a generated ID;
 - premise, inference, and recursive counterpoint defeats;
 - a contested junctor coexisting with a repaired replacement;
 - multiple justifications into one target;

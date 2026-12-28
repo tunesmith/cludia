@@ -20,9 +20,6 @@ while these ownership and versioning questions remain open.
 
 - Does dogfooding justify focused `OR` creation, or are multiple complete `AND`
   justifications into one target sufficient?
-- Should a future strict Concludia profile reject legacy one-source direct
-  support? Any removal requires a migration and compatibility plan; Cludia must
-  continue reading and preserving it in the meantime.
 
 ## Defeat representation and explanation
 
@@ -51,7 +48,7 @@ If such a case appears, decide whether a new explanation view should show:
 - inactive and `out` counterpoints for context;
 - one accepted defeat chain or every accepted chain;
 - branch-local facts alongside the statement's overall effective truth; and
-- direct support, alternative justifications, and cycles in explanation order.
+- single-source inferences, alternative justifications, and cycles in explanation order.
 
 Do not implement an `--effective` proof filter until policies for true `OR`,
 false `AND`, unknown paths, and outcome-neutral active justifications are

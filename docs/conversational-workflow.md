@@ -214,9 +214,14 @@ that proof even though the first two premises still hold. Keep the report
 as a separate observation.
 
 Every source must be needed within the proposed inference. A separate
-justification may independently prove the same target. If only one source
-is needed, reconsider the inference or leave it unlinked. Never add a
-redundant source to reach the two-source minimum.
+justification may independently prove the same target. Use one source
+sparingly when the target follows from that statement alone or when
+faithfully representing an author's inference. Never add filler, hide a
+bridge or use a single source as a temporary shortcut. Request
+`derive --allow-single-source` or set `"allow_single_source": true` on that
+batch derivation. Check the returned ID before challenging or repairing it.
+You can replace its sole source or add another. Removal must leave at least
+two sources.
 
 ### 5. Persist
 

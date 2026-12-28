@@ -1,6 +1,7 @@
 # ADR 0008: Add read-only terminal navigation before graphical UI work
 
 - Status: Accepted
+- Amended by [ADR 0015](0015-single-source-inferences.md) for inference identity.
 - Date: 2026-08-26
 - Amended: 2026-08-31 for role-aware proof status
 - Amended: 2026-10-01 for interactive statement search
@@ -53,8 +54,8 @@ The connected argument supporting this decision is
 - Statement Detail exposes distinct justifications, their undercuts, direct
   statement challenges, recursive counterpoints, and downstream uses.
 - The ledger is rooted at one statement and displays stable topological order
-  with label, full statement text, and compact `AND(...)`, `OR(...)`, or direct
-  derivation notation. Human output omits junctor IDs.
+  with label, full statement text and `AND#J1(...)` or `OR#J2(...)` notation.
+  Show junctor IDs to distinguish identical alternatives.
 - CLI ledger reads may explicitly select one incoming root junctor by ID. This
   narrows only the root branch, retains complete support below its sources, and
   does not alter the default complete Ledger or the TUI.

@@ -1,6 +1,7 @@
 # ADR 0011: Keep focused statement identifiers consistent with current roles
 
 - Status: Accepted
+- Amended by [ADR 0015](0015-single-source-inferences.md) for inference identity.
 - Date: 2026-08-30
 - Supersedes in part: ADR 0007's claim that every same-proposition transition
   preserves the statement ID
@@ -32,7 +33,7 @@ cannot preserve both literal ID continuity and truthful role notation.
   lemma, it assigns the exact next monotonic `L` ID.
 - The old `P` ID is retired and is not reused by ordinary allocation.
 - The operation atomically rewrites every modeled reference in the workspace,
-  including junctor sources and targets, direct supports, defeats, and
+  including junctor sources and targets, defeats, and
   recognized root metadata.
 - The mutation result reports the complete previous-to-current ID mapping, the
   role change, and any recognized metadata rewrite.

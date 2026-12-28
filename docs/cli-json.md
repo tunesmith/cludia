@@ -44,11 +44,22 @@ Scripts must read this field and reject versions they do not support.
 | Graph results from `list`, `component` and `root` | 3 |
 | Other results, including `components`, `export` and structured failures | 2 |
 
-In schema 3, an absent `direct_supports` array means the result contains no
-direct supports. Read this field at the top level for `list` and `component`,
-and inside `document` for `root`. For example, in jq use
-`(.document // .).direct_supports // []`. Nonempty arrays retain all edges.
-Summary counts such as `stats.direct_supports` remain integers, including zero.
+Schema 3 represents each inference as a junctor with one ID, a connector,
+a nonempty `sources` array and one target. `AND` admits one source. `OR`
+requires at least two. Use `junctors` on list and component results and
+`document.junctors` on root results. Match undercuts by `junctor_id` and
+`at_target`. Never collapse records by endpoint equality.
+
+No graph has direct supports, so schema 3 omits the optional `direct_supports`
+array. Summary counts retain integer zero. Schema 2 deletion receipts retain
+`direct_supports_removed: []` and replacement incident objects retain
+`direct_supports: []`. Relations and ledger rows use the existing `junctor`
+type. These are the same fields and meanings as before.
+
+Batch derivations can now include the optional boolean
+`"allow_single_source": true`. It defaults to false and applies only to that
+derivation. A missing opt-in fails with `derive_sources_too_few`. The CLI
+equivalent is `derive --allow-single-source`.
 
 Batch input carries its own independent schema version. The current and only
 supported version is 2, the atomic statement, derivation, and defeat

@@ -1,13 +1,14 @@
 # ADR 0002: Reuse `.arg` syntax with the Cludia validation profile
 
 - Status: Accepted
+- Amended by [ADR 0015](0015-single-source-inferences.md) for inference identity.
 - Date: 2026-08-23
 - Amended: 2026-08-30 for the Cludia 1.0 release
 
 ## Context
 
 The proposed workspace and Concludia share statements, roles, truth tokens,
-multi-premise junctors, undermines, undercuts, and recursive counterpoints. The
+identified junctors, undermines, undercuts, and recursive counterpoints. The
 principal difference is topology: Concludia imports a rooted connected
 argument, while inquiry begins with disconnected and isolated statements.
 
@@ -35,8 +36,8 @@ from both the Cludia software version and any future `.arg` syntax version.
 A valid Concludia file must be readable as a workspace. A workspace may be
 disconnected and is promoted to Concludia only through explicit rooted export.
 
-The tool reads and preserves `OR`, direct supports, and all defeat forms even
-though focused v1 authoring creates only multi-premise `AND` junctors.
+The tool preserves `OR`, single-source `AND` and all defeat forms. Focused
+authoring creates only `AND` junctors.
 
 ## Consequences
 

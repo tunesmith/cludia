@@ -31,7 +31,7 @@ communicating arguments through statements, junctors, and counterpoints.
 Borrow:
 
 - entailment-style sufficiency rather than relevance-only support;
-- linked multi-premise junctors;
+- identified junctors with one or more sources;
 - fact/value distinctions and truth tokens;
 - premise undermines and inference undercuts;
 - counterpoints that can themselves be counterpointed;
@@ -158,7 +158,7 @@ is:
 2. a disconnected local workspace;
 3. conversational discovery of candidate statement combinations;
 4. explicit missing-premise reconstruction;
-5. strict multi-premise sufficiency for persisted authoring;
+5. entailment-style sufficiency for persisted authoring;
 6. first-class challenges without scoring;
 7. promotion of a complete rooted structure into Concludia.
 
