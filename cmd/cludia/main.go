@@ -20,10 +20,14 @@ import (
 	"github.com/tunesmith/cludia/internal/workspace"
 )
 
-const outputSchemaVersion = 2
+const (
+	outputSchemaVersion = 2
+	// list, component and root omit the direct_supports array when empty.
+	graphSchemaVersion = 3
+)
 
 var (
-	version             = "v1.2.0"
+	version             = "v1.3.0"
 	errValidationFailed = errors.New("validation failed")
 	launchTUI           = ui.Run
 )

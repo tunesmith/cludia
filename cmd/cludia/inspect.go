@@ -29,7 +29,7 @@ type listOutput struct {
 	State          string                   `json:"state"`
 	Statements     []statementOutput        `json:"statements"`
 	Junctors       []evaluatedJunctor       `json:"junctors"`
-	DirectSupports []argument.DirectSupport `json:"direct_supports"`
+	DirectSupports []argument.DirectSupport `json:"direct_supports,omitempty"`
 	Defeats        []argument.Defeat        `json:"defeats"`
 	Diagnostics    []diagnostic.Diagnostic  `json:"diagnostics"`
 }
@@ -82,9 +82,9 @@ func runList(args []string, stdout, stderr io.Writer) error {
 
 	isolated := query.IsolatedStatementIDs(doc)
 	output := listOutput{
-		SchemaVersion: outputSchemaVersion, Profile: profile, Evaluation: evaluationMeta(evaluated), State: filter,
+		SchemaVersion: graphSchemaVersion, Profile: profile, Evaluation: evaluationMeta(evaluated), State: filter,
 		Statements: []statementOutput{}, Junctors: []evaluatedJunctor{},
-		DirectSupports: []argument.DirectSupport{}, Defeats: []argument.Defeat{}, Diagnostics: diagnostics,
+		Defeats: []argument.Defeat{}, Diagnostics: diagnostics,
 	}
 	for _, statement := range doc.Statements {
 		if filter == "isolated" && !isolated[statement.ID] {
@@ -96,7 +96,7 @@ func runList(args []string, stdout, stderr io.Writer) error {
 		for _, junctor := range doc.Junctors {
 			output.Junctors = append(output.Junctors, evaluatedJunctorFor(junctor, evaluated))
 		}
-		output.DirectSupports = append(output.DirectSupports, doc.DirectSupports...)
+		output.DirectSupports = doc.DirectSupports
 		output.Defeats = append(output.Defeats, doc.Defeats...)
 	}
 	if *jsonOutput {

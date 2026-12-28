@@ -18,12 +18,19 @@ import (
 	"github.com/tunesmith/cludia/internal/validation"
 )
 
+// Keep the optional field local to CLI output. Mutation tokens use the
+// original argument.Document JSON encoding.
+type rootedDocument struct {
+	*argument.Document
+	DirectSupports []argument.DirectSupport `json:"direct_supports,omitempty"`
+}
+
 type rootedOutput struct {
 	SchemaVersion int                     `json:"schema_version"`
 	Profile       validation.Profile      `json:"profile"`
 	Root          string                  `json:"root"`
 	Exportable    bool                    `json:"exportable"`
-	Document      *argument.Document      `json:"document"`
+	Document      rootedDocument          `json:"document"`
 	Stats         statsOutput             `json:"stats"`
 	Evaluation    evaluation.Result       `json:"evaluation"`
 	Diagnostics   []diagnostic.Diagnostic `json:"diagnostics"`
@@ -88,9 +95,10 @@ func runRoot(args []string, stdout, stderr io.Writer) error {
 		rootID = root.ID
 	}
 	output := rootedOutput{
-		SchemaVersion: outputSchemaVersion, Profile: validation.ProfileConcludia,
-		Root: rootID, Exportable: validated.OK(), Document: rooted,
-		Stats: documentStats(rooted), Evaluation: evaluated, Diagnostics: diagnostics,
+		SchemaVersion: graphSchemaVersion, Profile: validation.ProfileConcludia,
+		Root: rootID, Exportable: validated.OK(),
+		Document: rootedDocument{Document: rooted, DirectSupports: rooted.DirectSupports},
+		Stats:    documentStats(rooted), Evaluation: evaluated, Diagnostics: diagnostics,
 	}
 	if *jsonOutput {
 		return writeIndentedJSON(stdout, output)

@@ -24,7 +24,7 @@ func TestListIsolatedFindsDisconnectedExampleStatement(t *testing.T) {
 	if err := json.Unmarshal(stdout.Bytes(), &raw); err != nil {
 		t.Fatalf("decode list JSON: %v", err)
 	}
-	assertExactKeys(t, raw, "schema_version", "profile", "evaluation", "state", "statements", "junctors", "direct_supports", "defeats", "diagnostics")
+	assertExactKeys(t, raw, "schema_version", "profile", "evaluation", "state", "statements", "junctors", "defeats", "diagnostics")
 	var output listOutput
 	if err := json.Unmarshal(stdout.Bytes(), &output); err != nil {
 		t.Fatalf("decode typed list JSON: %v", err)
@@ -35,7 +35,7 @@ func TestListIsolatedFindsDisconnectedExampleStatement(t *testing.T) {
 	if output.Statements[0].EffectiveTruth != argument.TruthTrue || output.Statements[0].TruthSource != evaluation.TruthAsserted {
 		t.Fatalf("isolated evaluation = %#v", output.Statements[0])
 	}
-	if output.Junctors == nil || output.DirectSupports == nil || output.Defeats == nil {
+	if output.Junctors == nil || output.Defeats == nil {
 		t.Fatalf("filtered relation arrays must be empty, not null: %#v", output)
 	}
 }

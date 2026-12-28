@@ -45,7 +45,7 @@ func TestComponentShowsCompleteIslandByJunctor(t *testing.T) {
 	if err := json.Unmarshal(stdout.Bytes(), &raw); err != nil {
 		t.Fatalf("decode component JSON: %v", err)
 	}
-	assertExactKeys(t, raw, "schema_version", "profile", "evaluation", "anchor", "isolated", "statements", "junctors", "direct_supports", "defeats", "diagnostics")
+	assertExactKeys(t, raw, "schema_version", "profile", "evaluation", "anchor", "isolated", "statements", "junctors", "defeats", "diagnostics")
 	var output componentOutput
 	if err := json.Unmarshal(stdout.Bytes(), &output); err != nil {
 		t.Fatalf("decode typed component JSON: %v", err)

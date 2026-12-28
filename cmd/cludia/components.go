@@ -41,7 +41,7 @@ type componentOutput struct {
 	Isolated       bool                     `json:"isolated"`
 	Statements     []evaluatedStatement     `json:"statements"`
 	Junctors       []evaluatedJunctor       `json:"junctors"`
-	DirectSupports []argument.DirectSupport `json:"direct_supports"`
+	DirectSupports []argument.DirectSupport `json:"direct_supports,omitempty"`
 	Defeats        []argument.Defeat        `json:"defeats"`
 	Diagnostics    []diagnostic.Diagnostic  `json:"diagnostics"`
 }
@@ -145,7 +145,7 @@ func runComponent(args []string, stdout, stderr io.Writer) error {
 		return errValidationFailed
 	}
 	output := componentOutput{
-		SchemaVersion: outputSchemaVersion, Profile: profile, Evaluation: evaluationMeta(evaluated),
+		SchemaVersion: graphSchemaVersion, Profile: profile, Evaluation: evaluationMeta(evaluated),
 		Anchor: component.Anchor, Isolated: component.Isolated,
 		Statements: []evaluatedStatement{}, Junctors: []evaluatedJunctor{},
 		DirectSupports: component.DirectSupports, Defeats: component.Defeats,

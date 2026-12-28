@@ -42,7 +42,7 @@ func TestRootJSONReturnsCompleteExportableClosure(t *testing.T) {
 	}
 }
 
-func TestRootJSONUsesEmptyArraysForAbsentRelationTypes(t *testing.T) {
+func TestRootJSONKeepsEmptyDefeatsArray(t *testing.T) {
 	path := componentTestWorkspace(t)
 	var stdout, stderr bytes.Buffer
 	if err := run([]string{"root", path, "L1", "--json"}, &stdout, &stderr); err != nil {
@@ -52,7 +52,7 @@ func TestRootJSONUsesEmptyArraysForAbsentRelationTypes(t *testing.T) {
 	if err := json.Unmarshal(stdout.Bytes(), &output); err != nil {
 		t.Fatal(err)
 	}
-	if output.Document.DirectSupports == nil || output.Document.Defeats == nil {
+	if output.Document.Defeats == nil {
 		t.Fatalf("rooted relation arrays encoded as nil: %#v", output.Document)
 	}
 }

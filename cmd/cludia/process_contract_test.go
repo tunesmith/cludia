@@ -45,6 +45,45 @@ func TestCLIProcessContract(t *testing.T) {
 		}
 	})
 
+	t.Run("graph reads omit only empty direct support arrays", func(t *testing.T) {
+		path := filepath.Join(t.TempDir(), "graph.arg")
+		for _, direct := range []bool{false, true} {
+			source := "argument case \"Case\"\nmeta profile=\"cludia\"\npremise P1 ::T \"One\"\npremise P2 ::T \"Two\"\nlemma L1 \"Result\"\n  <- AND#J1(P1, P2)\n"
+			if direct {
+				source += "  <- AND(P1)\n"
+			}
+			writeProcessFixture(t, path, source)
+			for _, command := range []string{"list", "component", "root"} {
+				args := []string{command, "--json", path}
+				if command != "list" {
+					args = append(args, "L1")
+				}
+				result := runCLIProcess(t, binary, args...)
+				var fields map[string]json.RawMessage
+				if result.exitCode != 0 || len(result.stderr) != 0 || json.Unmarshal(result.stdout, &fields) != nil || string(fields["schema_version"]) != "3" {
+					t.Fatalf("%s: exit=%d stdout=%s stderr=%s", command, result.exitCode, result.stdout, result.stderr)
+				}
+				if command == "root" {
+					var doc map[string]json.RawMessage
+					if err := json.Unmarshal(fields["document"], &doc); err != nil {
+						t.Fatal(err)
+					}
+					fields = doc
+				}
+				raw, present := fields["direct_supports"]
+				if present != direct || string(fields["defeats"]) != "[]" {
+					t.Fatalf("%s: direct=%t, output=%s", command, direct, result.stdout)
+				}
+				if direct {
+					var links []map[string]string
+					if err := json.Unmarshal(raw, &links); err != nil || len(links) != 1 || links[0]["source"] != "P1" || links[0]["target"] != "L1" || links[0]["connector"] != "AND" {
+						t.Fatalf("%s lost a direct support: %s", command, raw)
+					}
+				}
+			}
+		}
+	})
+
 	t.Run("JSON validation failure uses stdout and nonzero exit", func(t *testing.T) {
 		path := filepath.Join(t.TempDir(), "invalid.arg")
 		writeProcessFixture(t, path, "argument invalid \"Invalid\"\npremise P1 ::T \"One\"\nlemma L1 \"Broken\"\n  <- AND(P1, missing)\n")
