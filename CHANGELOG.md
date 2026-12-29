@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.4.1 (2026-12-29)
+
+- Rooted export now preserves a counterpoint of a supported counterpoint
+  along with every supporting inference. Concludia servers through 0.73.4
+  still reject this combination on import. Use a server with the matching
+  validation update.
+- Concludia validation now reports `concludia_value_premise_defeat` for
+  direct challenges to value premises. Challenges to an inference that
+  uses a value remain valid. Local workspace rules, file syntax, JSON
+  schemas and evaluation are unchanged.
+
 ## 1.4.0 (2026-12-28)
 
 - Every `AND` clause now has its own ID, even with one source. Inspect the

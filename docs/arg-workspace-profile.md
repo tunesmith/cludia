@@ -201,7 +201,8 @@ validity.
 | Multiple conclusions | allowed | allowed when one root can be selected |
 | Targetless lemmas | allowed | warning or mutation restriction |
 | Premise targeted by support | focused mutation promotes role | rejected unless promoted |
-| Defeat chains | allowed | allowed |
+| Counterpoint of a supported counterpoint | allowed | allowed |
+| Direct challenge to a value premise | allowed | rejected |
 | Authored T/F on sourced statement | compatibility warning; ignored by evaluation | compatibility warning; ignored by evaluation |
 
 ## Effective truth

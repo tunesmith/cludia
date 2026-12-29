@@ -149,7 +149,7 @@ cludia version
 Or install the tagged source with Go 1.26.4 or newer:
 
 ```bash
-go install github.com/tunesmith/cludia/cmd/cludia@v1.4.0
+go install github.com/tunesmith/cludia/cmd/cludia@v1.4.1
 cludia version
 ```
 
@@ -163,7 +163,7 @@ bin/cludia version
 
 `go install` writes to `GOBIN`, or to `$(go env GOPATH)/bin` when `GOBIN` is
 unset. That directory must be on `PATH`. Checked-in source, tagged Go installs,
-and the Homebrew formula all identify this release as `cludia v1.4.0`.
+and the Homebrew formula all identify this release as `cludia v1.4.1`.
 
 ## Development
 
@@ -423,6 +423,11 @@ defeat chains for a selected non-counterpoint statement, reconciles roles, and
 reports whether the result passes the strict Concludia profile. `export` writes
 that artifact atomically only when strict validation succeeds and refuses to
 overwrite an existing output file.
+
+Cludia 1.4.1 preserves a counterpoint's own reasoning when another
+counterpoint challenges it. Concludia servers through 0.73.4 still
+reject this combination on import. Direct challenges to value premises
+remain local to Cludia. See [interoperability](docs/concludia-interoperability.md).
 
 Local dogfooding workspaces may live under the ignored `personal/` directory so
 private inquiry data is not committed accidentally.

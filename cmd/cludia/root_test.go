@@ -42,6 +42,49 @@ func TestRootJSONReturnsCompleteExportableClosure(t *testing.T) {
 	}
 }
 
+func TestSupportedReplySurvivesRootAndExport(t *testing.T) {
+	dir := t.TempDir()
+	source := filepath.Join(dir, "case.cludia")
+	out := filepath.Join(dir, "case.arg")
+	input := `argument hall "Friday"
+meta profile="cludia"
+premise P1 ::T "The office confirmed."
+premise P2 ::T "The calendar is empty."
+premise P3 ::T "Private events are omitted."
+lemma L1 "The hall is free."
+  <- AND#J1(P1)
+  <- AND#J2(P2)
+undercut CP1 ::U "Some bookings are hidden." -> inference J2:target L1
+  <- AND#J3(P3)
+counterpoint CP2 ::T "The policy changed." -> counterpoint CP1
+`
+	if err := os.WriteFile(source, []byte(input), 0600); err != nil {
+		t.Fatal(err)
+	}
+	var stdout, stderr bytes.Buffer
+	if err := run([]string{"root", "--json", source, "L1"}, &stdout, &stderr); err != nil {
+		t.Fatalf("root: %v %s", err, stderr.String())
+	}
+	var root rootedOutput
+	if err := json.Unmarshal(stdout.Bytes(), &root); err != nil {
+		t.Fatal(err)
+	}
+	if !root.Exportable || root.Document == nil || len(root.Document.Junctors) != 3 || len(root.Document.Defeats) != 2 {
+		t.Fatalf("root: %s", stdout.String())
+	}
+	stdout.Reset()
+	if err := run([]string{"export", source, "--root", "L1", "--output", out}, &stdout, &stderr); err != nil {
+		t.Fatalf("export: %v %s", err, stderr.String())
+	}
+	parsed := argfile.ParseFile(out)
+	if diagnostic.HasErrors(parsed.Diagnostics) || !validation.Validate(parsed.Document, validation.ProfileConcludia).OK() {
+		t.Fatalf("invalid exported argument: %#v", parsed.Diagnostics)
+	}
+	if !reflect.DeepEqual(root.Document.Junctors, parsed.Document.Junctors) || !reflect.DeepEqual(root.Document.Defeats, parsed.Document.Defeats) {
+		t.Fatalf("changed relations: %#v", parsed.Document)
+	}
+}
+
 func TestRootJSONKeepsEmptyDefeatsArray(t *testing.T) {
 	path := componentTestWorkspace(t)
 	var stdout, stderr bytes.Buffer

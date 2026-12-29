@@ -184,7 +184,9 @@ durable rejoinder type.
 
 An undercut MUST identify the junctor and its target. An undermine MUST identify
 the target statement. A counterpoint-scope defeat MUST identify the prior
-counterpoint.
+counterpoint, including one with its own support. The Concludia profile
+MUST permit that reply and restrict premise-scope attacks to factual
+premises. See [ADR 0016](docs/decisions/0016-counterpoint-export.md).
 
 Defeats MUST NOT be represented as scores or probabilities. Cludia MUST
 calculate versioned grounded acceptance and effective truth under ADR 0014.
