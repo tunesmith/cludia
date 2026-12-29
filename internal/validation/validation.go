@@ -221,6 +221,9 @@ func Validate(doc *argument.Document, profile Profile) Result {
 				if sourceExists {
 					validateDefeatEdge(defeat.From, defeat.To, directed, undirected, &result)
 				}
+				if profile == ProfileConcludia && target.Role == argument.RolePremise && target.Kind == argument.KindValue {
+					result.error("concludia_value_premise_defeat", fmt.Sprintf("value premise %q cannot be challenged directly in Concludia", defeat.To), defeat.From)
+				}
 				if profile == ProfileConcludia && incomingSupport[defeat.To] > 0 {
 					result.error("concludia_defeat_target_not_leaf", fmt.Sprintf("defeat target %q must have no incoming support", defeat.To), defeat.From)
 				}
@@ -235,9 +238,6 @@ func Validate(doc *argument.Document, profile Profile) Result {
 				}
 				if sourceExists {
 					validateDefeatEdge(defeat.From, defeat.To, directed, undirected, &result)
-				}
-				if profile == ProfileConcludia && incomingSupport[defeat.To] > 0 {
-					result.error("concludia_defeat_target_not_leaf", fmt.Sprintf("defeat target %q must have no incoming support in the current Concludia profile", defeat.To), defeat.From)
 				}
 			}
 		case argument.DefeatInference:

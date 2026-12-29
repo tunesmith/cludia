@@ -27,7 +27,7 @@ const (
 )
 
 var (
-	version             = "v1.4.0"
+	version             = "v1.4.1"
 	errValidationFailed = errors.New("validation failed")
 	launchTUI           = ui.Run
 )

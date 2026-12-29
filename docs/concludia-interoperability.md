@@ -195,16 +195,23 @@ If Concludia and the new tool evolve separately, a small shared conformance
 corpus is preferable to copying implementation assumptions between Scala and
 Go.
 
-### Current supported-counterpoint validation edge
+### Counterpoints with supporting reasoning
 
-Concludia's current validator permits a counterpoint to have upstream support,
-but a counterpoint targeted by another counterpoint must be a support leaf.
-Consequently, a supported counterpoint that is itself counterpointed is valid
-workspace structure but currently fails the strict Concludia profile. Cludia
-must preserve the structure and report
-`concludia_defeat_target_not_leaf`; it must not drop either the support or the
-recursive counterpoint. Rooted export diagnoses and refuses that combination
-until the Concludia interoperability edge is resolved.
+A counterpoint may have both incoming support and a direct counterpoint
+of its own. Rooted export keeps both, along with the original target of
+each defeat. A counterpoint aimed at a junctor still names that exact
+junctor and result. All relations participate in cycle detection.
+
+Cludia 1.4.1 aligns strict validation with Concludia's editor. Servers
+through Concludia 0.73.4 still reject a direct reply to a supported
+counterpoint at import. Wait for the matching server update before
+importing that shape. Keep the complete argument intact.
+
+The Concludia profile reports `concludia_value_premise_defeat` for a
+direct challenge to a value premise. Use a personal stance in Concludia
+to express disagreement with the value. An objection to the inference
+using that value remains valid. Cludia workspaces retain their existing
+rules. See [ADR 0016](decisions/0016-counterpoint-export.md).
 
 ## Future integration
 

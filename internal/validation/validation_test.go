@@ -118,7 +118,7 @@ func TestDirectedSupportCycleIsRejected(t *testing.T) {
 	assertCode(t, result.Diagnostics, "relation_cycle")
 }
 
-func TestSupportedRecursiveCounterpointIsWorkspaceValidButDiagnosedForConcludia(t *testing.T) {
+func TestConcludiaProfileAcceptsSupportedRecursiveCounterpoint(t *testing.T) {
 	doc := &argument.Document{
 		ID: "supported-counterpoint", Title: "Supported counterpoint",
 		Statements: []argument.Statement{
@@ -137,11 +137,31 @@ func TestSupportedRecursiveCounterpointIsWorkspaceValidButDiagnosedForConcludia(
 	if result := Validate(doc, ProfileCludia); !result.OK() {
 		t.Fatalf("workspace rejected supported recursive counterpoint: %#v", result.Diagnostics)
 	}
-	strict := Validate(doc, ProfileConcludia)
-	if strict.OK() {
-		t.Fatal("current Concludia compatibility edge was not diagnosed")
+	if strict := Validate(doc, ProfileConcludia); !strict.OK() {
+		t.Fatalf("supported counterpoint rejected: %#v", strict.Diagnostics)
 	}
-	assertCode(t, strict.Diagnostics, "concludia_defeat_target_not_leaf")
+	doc.Defeats[1].To = "P1"
+	assertCode(t, Validate(doc, ProfileConcludia).Diagnostics, "defeat_counterpoint_target_role")
+	doc.Defeats[1].To = "CP1"
+	doc.Defeats[0].To = "CP2"
+	doc.Defeats[0].Scope = argument.DefeatCounterpoint
+	assertCode(t, Validate(doc, ProfileConcludia).Diagnostics, "relation_cycle")
+}
+
+func TestOnlyConcludiaDisallowsDirectChallengeToValuePremise(t *testing.T) {
+	value := statement("P1", argument.RolePremise)
+	value.Kind = argument.KindValue
+	doc := &argument.Document{ID: "value", Title: "Value", Statements: []argument.Statement{value, statement("CP1", argument.RoleCounterpoint), statement("C1", argument.RoleConclusion)},
+		Junctors: []argument.Junctor{{ID: "J1", Connector: argument.ConnectorAND, Sources: []string{"P1"}, Target: "C1"}},
+		Defeats:  []argument.Defeat{{From: "CP1", Scope: argument.DefeatPremise, To: "P1"}}}
+	if !Validate(doc, ProfileCludia).OK() {
+		t.Fatal("workspace rejected a local challenge")
+	}
+	assertCode(t, Validate(doc, ProfileConcludia).Diagnostics, "concludia_value_premise_defeat")
+	doc.Defeats[0] = argument.Defeat{From: "CP1", Scope: argument.DefeatInference, JunctorID: "J1", AtTarget: "C1"}
+	if strict := Validate(doc, ProfileConcludia); !strict.OK() {
+		t.Fatalf("valid undercut rejected: %#v", strict.Diagnostics)
+	}
 }
 
 func TestConcludiaProfileAcceptsORSingleSourceAndDefeats(t *testing.T) {
