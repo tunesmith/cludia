@@ -188,7 +188,7 @@ func runDerive(args []string, stdout, stderr io.Writer) error {
 		changes = append(changes, changeOutput{Operation: operation, ElementType: "metadata", ID: argument.NextIDsMetadataKey})
 	}
 	changes = appendProfileMigrationChange(changes, doc)
-	validated, err := validateAndPersistMutation(fs.Arg(0), next, profile, true)
+	validated, err := validateAndPersistMutation(fs.Arg(0), argument.PromotionBaseline(doc, result.RoleChanges), next, profile, true)
 	if err != nil {
 		return err
 	}

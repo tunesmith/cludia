@@ -240,7 +240,7 @@ func createDefeatWithDocument(path string, doc *argument.Document, profile valid
 		}
 		return writeArgumentMutationFailure(stdout, *flags.jsonOutput, profile, err)
 	}
-	validated, err := validateAndPersistMutation(path, next, profile, true)
+	validated, err := validateAndPersistMutation(path, doc, next, profile, true)
 	if err != nil {
 		return err
 	}
@@ -314,7 +314,7 @@ func runRemoveCounterpoint(args []string, stdout, stderr io.Writer) error {
 	if err != nil {
 		return writeArgumentMutationFailure(stdout, *jsonOutput, profile, err)
 	}
-	validated, err := validateAndPersistMutation(fs.Arg(0), next, profile, !*dryRun)
+	validated, err := validateAndPersistMutation(fs.Arg(0), doc, next, profile, !*dryRun)
 	if err != nil {
 		return err
 	}

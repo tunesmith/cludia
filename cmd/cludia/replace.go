@@ -124,7 +124,7 @@ func runReplace(args []string, stdout, stderr io.Writer) error {
 	changes = appendMetadataChange(changes, nextIDsMetadataChange(doc, next))
 	changes = appendProfileMigrationChange(changes, doc)
 
-	validated, err := validateAndPersistMutation(fs.Arg(0), next, profile, applying && result.Applicable)
+	validated, err := validateAndPersistMutation(fs.Arg(0), doc, next, profile, applying && result.Applicable)
 	if err != nil {
 		return err
 	}

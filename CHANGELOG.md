@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.5.0 (2026-12-30)
+
+- Author mutually supporting reasoning when every inference in the loop
+  has independent effective proof. Existing loops remain editable after
+  objections or lost grounds. Dependency cycles through defeats remain invalid.
+- Inspect circular sources, unsupported loops and their downstream effects
+  in evaluation, Ledger and Statement Detail. An undercut of a supported
+  objection’s inference also counts as a reply for grounded acceptance.
+- Check all loops for fresh Concludia journal import on strict validation
+  and export. Root inspection preserves the complete closure. Preview
+  expansions with `add-source --dry-run`.
+- Evaluation advances to schema 2. Read inference `status`, optional
+  `circular_sources` and statement `proof_warning` separately from truth.
+  Graph schema 3, ordinary response and batch schema 2, and file syntax
+  remain unchanged. Older Cludia releases reject cyclic files.
+
 ## 1.4.1 (2026-12-29)
 
 - Rooted export now preserves a counterpoint of a supported counterpoint

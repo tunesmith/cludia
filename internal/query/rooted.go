@@ -27,42 +27,37 @@ func Rooted(doc *argument.Document, reference string) (*argument.Document, error
 	includedStatements := map[string]bool{root.ID: true}
 	includedJunctors := make(map[string]bool)
 	includedDefeats := make(map[int]bool)
-	for changed := true; changed; {
-		changed = false
-		for _, junctor := range doc.Junctors {
-			if !includedStatements[junctor.Target] {
-				continue
-			}
-			if !includedJunctors[junctor.ID] {
-				includedJunctors[junctor.ID] = true
-				changed = true
-			}
-			for _, source := range junctor.Sources {
-				if !includedStatements[source] {
-					includedStatements[source] = true
-					changed = true
-				}
+	// Queue each statement once, including the support of each objection.
+	incoming := map[string][]argument.Junctor{}
+	attacks := map[string][]int{}
+	for _, j := range doc.Junctors {
+		incoming[j.Target] = append(incoming[j.Target], j)
+	}
+	for i, d := range doc.Defeats {
+		target := d.To
+		if d.Scope == argument.DefeatInference {
+			target = d.AtTarget
+		}
+		attacks[target] = append(attacks[target], i)
+	}
+	queue := []string{root.ID}
+	include := func(id string) {
+		if !includedStatements[id] {
+			includedStatements[id] = true
+			queue = append(queue, id)
+		}
+	}
+	for i := 0; i < len(queue); i++ {
+		id := queue[i]
+		for _, j := range incoming[id] {
+			includedJunctors[j.ID] = true
+			for _, src := range j.Sources {
+				include(src)
 			}
 		}
-		for i, defeat := range doc.Defeats {
-			include := false
-			switch defeat.Scope {
-			case argument.DefeatPremise, argument.DefeatCounterpoint:
-				include = includedStatements[defeat.To]
-			case argument.DefeatInference:
-				include = includedJunctors[defeat.JunctorID]
-			}
-			if !include {
-				continue
-			}
-			if !includedDefeats[i] {
-				includedDefeats[i] = true
-				changed = true
-			}
-			if !includedStatements[defeat.From] {
-				includedStatements[defeat.From] = true
-				changed = true
-			}
+		for _, k := range attacks[id] {
+			includedDefeats[k] = true
+			include(doc.Defeats[k].From)
 		}
 	}
 

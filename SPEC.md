@@ -1,4 +1,4 @@
-# Cludia 1.0 Specification
+# Cludia 1.5 Specification
 
 > `Cludia` is the project and repository name, `cludia` is the command-line
 > binary, and `profile="cludia"` is the stable permissive inquiry profile.
@@ -93,7 +93,7 @@ Authored truth MAY be assigned only to an unsourced premise or unsourced
 counterpoint. Statements with incoming support derive their
 effective truth and MUST store `U`. Imported sourced statements carrying `T` or
 `F` remain readable with a compatibility warning until explicit state-bound
-normalization under ADR 0014.
+normalization under ADRs 0014 and 0017.
 
 Statement text SHOULD be atomic and SHOULD avoid embedding multiple premises
 that need separate examination.
@@ -189,16 +189,15 @@ MUST permit that reply and restrict premise-scope attacks to factual
 premises. See [ADR 0016](docs/decisions/0016-counterpoint-export.md).
 
 Defeats MUST NOT be represented as scores or probabilities. Cludia MUST
-calculate versioned grounded acceptance and effective truth under ADR 0014.
+calculate versioned grounded acceptance and effective truth under ADRs 0014 and 0017.
 Accepted undermines force their premise target false; accepted undercuts disable
 only their exact junctor-to-target justification.
 
 When an undercut exposes a missing premise or an obsolete inference, adding the
 missing source, replacing the junctor, or removing it is preferred hygiene. A
 living workspace MAY retain the challenged junctor until that explicit
-mutation. Its presence MUST NOT by itself prevent saving or rooted export;
-export reports structural validity and preserves reachable contestation rather
-than silently adjudicating it.
+mutation. Saving MUST preserve reachable contestation. Rooted export MUST
+also check independent loop grounding under the resulting defeats.
 
 ## 4. Structural invariants
 
@@ -209,8 +208,9 @@ The Cludia profile MUST enforce:
 - statement slugs are unique within their namespace;
 - junctors have exactly one target;
 - `AND` has one or more distinct sources and `OR` has at least two;
-- no self-support or self-defeat relation;
-- no directed cycle through support, junctor, or defeat relationships;
+- no dependency cycle containing any defeat, including inactive attacks,
+  rebutted attacks, self-defeats and attacks on junctors;
+- admission of positive loops under [ADR 0017](docs/decisions/0017-grounded-support-loops.md);
 - traversal is cycle-safe even when reading malformed external input;
 - mutations leave the document parseable and structurally valid under its
   selected profile;
@@ -270,6 +270,24 @@ workspace file:
 - Base-effective `T` counterpoints participate in grounded acceptance;
   counterpoint defeats produce `in`, `out`, or `undecided` labels.
 
+Every proof pass MUST start derived nodes at U. An undercut of a
+counterpoint's justification also counts as a reply for grounded acceptance.
+Freeze defeats from base acceptance before effective evaluation. For each
+true available use, withhold its target as U throughout the proof. AND needs
+every source and OR needs one. Failure means a circular use. Report the
+dependent sources without changing effective truth. Diagnose unsupported
+loops by treating external unknowns as false in a separate pass and finding
+cyclic components still unresolved. Distinguish downstream unresolved
+statements. These diagnostics MUST NOT affect proof or acceptance.
+
+Opening files and Cludia validation MUST allow retained support loops with
+warnings. A mutation MUST check all junctors in each new or expanded support
+SCC against final effective proof. Any added source, new participating
+junctor, target change or connector change qualifies. Each participating
+use MUST be independent. Preview and apply use the same test. Losing a ground
+without expansion MUST remain saveable. Strict Concludia validation and
+rooted export MUST check every loop as new. No local read attests to history.
+
 The compact `!` marker and the `challenged` field on Top and Ledger entries MUST
 mean that grounded defeats changed the statement's truth from its base
 support-propagated value. This effect propagates to downstream targets. A
@@ -318,11 +336,12 @@ section 9.
 - List connected components.
 - Read a complete rooted structure.
 - List non-counterpoint statements with no outgoing support, longest upstream
-  support depth, and challenge state, with optional challenged-only filtering
+  depth between support components, and challenge state, with optional challenged-only filtering
   and document-order offset/limit pagination.
-- Read a complete, stable, topologically ordered support ledger for a selected
+- Read a complete, stable support ledger ordered topologically by SCC for a selected
   non-counterpoint statement, delaying premises toward their first use while
-  using general document order to resolve equivalent choices.
+  using general document order to resolve equivalent choices. Within an SCC
+  use document order with the selected root last.
 - Optionally restrict that ledger at its root to one explicitly selected
   incoming junctor while retaining the complete upstream closure of the
   junctor's sources. The selected junctor MUST target the ledger root; selection
@@ -410,7 +429,7 @@ response schema 2, batch input schema 2, and evaluation schema 1.
 
 CLI response schema version 2 adds calculated effective truth to read surfaces.
 `statement.truth` remains the persisted value. Evaluation results use their own
-schema version 1 and mode `grounded`. Batch input has independent schema version
+schema version 2 and mode `grounded`. Batch input has independent schema version
 2.
 
 Starting with Cludia 1.3.0, graph responses from `list`, `component` and `root`
@@ -717,8 +736,8 @@ V1 is complete when automated tests demonstrate at least:
    reporting the mapping and external-reference warning.
 4. Undermines, undercuts, and counterpoints of counterpoints round-trip and are
    discoverable through JSON.
-5. Directed relation cycles are rejected and malformed cyclic input can still
-   be diagnosed without nontermination.
+5. Independently grounded loops are admitted, later losses remain readable,
+   and defeat feedback and ungrounded expansions are rejected.
 6. A normal Concludia `.arg` containing `OR`, single-source `AND` and defeats can
    be read and rewritten without semantic loss.
 7. Root export includes every upstream justification and attached recursive

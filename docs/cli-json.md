@@ -64,7 +64,25 @@ equivalent is `derive --allow-single-source`.
 Batch input carries its own independent schema version. The current and only
 supported version is 2, the atomic statement, derivation, and defeat
 transaction. Grounded evaluation objects also carry an independent evaluation
-schema version, which is currently 1.
+schema version, which is currently 2.
+
+In grounded evaluation v2, each `evaluation.junctors[]` entry identifies
+`id` and `target`. Its `effective_truth` measures the source group. Its
+`status` is `independent`, `circular`, `defeated`, `unproven` or
+`unsupported_loop`. For a circular use, `circular_sources` lists the true
+sources lost when withholding the target. For example J19 can have truth T,
+status circular and sources lost ["L16"] while L8 remains T. Evaluated
+junctor summaries, Ledger derivations and selected inferences also expose
+status and optional witnesses. Durable `root.document` remains unchanged.
+
+An evaluated statement may have a `proof_warning` of `circular` (at least one
+incoming use), `unsupported_loop` or `depends_on_unsupported_loop`.
+`challenged` still compares base and effective truth. Workspace warnings
+use those codes or `loop_not_independent` for defeated or unproven loop uses.
+Admission failures use `relation_cycle` or `support_self`. A failed fresh
+check can coexist with successful inspection and `root.exportable=false`.
+Graph response envelopes remain schema 3. Read the nested evaluation version
+separately.
 
 `effective_truth` remains `T`, `U`, or `F` in JSON. Human presentation is
 role-aware: premises and counterpoints show those literal values, while lemmas

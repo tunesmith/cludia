@@ -198,7 +198,7 @@ func TestLedgerSelectedInferenceNarrowsRootAndMarksTruthFromOtherRoutes(t *testi
 	if err := json.Unmarshal(raw["selected_inference"], &selectedRaw); err != nil {
 		t.Fatal(err)
 	}
-	assertExactKeys(t, selectedRaw, "junctor", "effective_truth", "disabled_by_undercut", "other_justifications_omitted", "other_routes_affect_truth")
+	assertExactKeys(t, selectedRaw, "status", "junctor", "effective_truth", "disabled_by_undercut", "other_justifications_omitted", "other_routes_affect_truth")
 	var output ledgerOutput
 	if err := json.Unmarshal(stdout.Bytes(), &output); err != nil {
 		t.Fatal(err)

@@ -62,7 +62,7 @@ func runDelete(args []string, stdout, stderr io.Writer) error {
 	if err != nil {
 		return writeArgumentMutationFailure(stdout, *jsonOutput, profile, err)
 	}
-	validated, err := validateAndPersistMutation(fs.Arg(0), next, profile, !*dryRun)
+	validated, err := validateAndPersistMutation(fs.Arg(0), doc, next, profile, !*dryRun)
 	if err != nil {
 		return err
 	}

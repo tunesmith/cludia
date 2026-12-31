@@ -100,7 +100,7 @@ func TestSingleSourceInvalidFilesCannotBeMutated(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "bad.arg")
 	for clause, code := range map[string]string{
 		"AND()": "support_sources_empty", "AND(P1,)": "support_sources_empty", "OR(P1)": "junctor_sources_too_few",
-		"OR#J1(P1)": "junctor_sources_too_few", "AND(P1,first)": "junctor_source_duplicate", "AND(L1)": "support_self",
+		"OR#J1(P1)": "junctor_sources_too_few", "AND(P1,first)": "junctor_source_duplicate",
 		"AND#J1(P1); AND#J1(P1)": "junctor_id_duplicate", "AND(unknown)": "reference_unknown",
 		"AND#J1(P1)\nundercut CP1 ::T \"Invalid\" -> inference J1:target P1":               "defeat_inference_target_mismatch",
 		"AND#J1(P1)\nundercut CP1 ::U \"Circular\" -> inference J1:target L1\n <- AND(L1)": "relation_cycle",

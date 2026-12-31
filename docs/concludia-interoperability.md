@@ -13,6 +13,20 @@ workspace + selected root -> complete rooted structure -> Concludia `.arg`
 
 The whole workspace is not implicitly uploaded or imported.
 
+## Grounded loops and fresh transfer
+
+Cludia 1.5 targets the Concludia journal semantics introduced in 0.74.0
+and checked against 0.74.3. The actor backend rejects positive cycles.
+Opening or saving an existing file preserves even an unsupported loop.
+A schema 3 list or component is a snapshot, without a fresh-import promise.
+Use `root --json` to inspect the complete upstream closure including the
+return path and all attached replies. Check `exportable` before transfer.
+Strict validation and `export` require independent effective proof for
+each participating junctor. A defeated use in a loop blocks fresh admission
+even if its target has another proof. A failure leaves both files untouched.
+No file syntax or graph envelope changes are needed. See
+[ADR 0017](decisions/0017-grounded-support-loops.md).
+
 ## Reading Concludia files
 
 The tool must open an ordinary Concludia `.arg` as a workspace without semantic
@@ -167,7 +181,7 @@ separate negation of `P`.
 Failed export should identify actionable issues such as:
 
 - missing source or target;
-- cycle;
+- defeat feedback or a loop use lacking independent proof;
 - invalid defeat scope or target;
 - premise that requires promotion;
 - isolated element unexpectedly pulled into the closure;

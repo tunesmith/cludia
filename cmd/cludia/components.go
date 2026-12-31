@@ -176,7 +176,7 @@ func writeHumanComponent(w io.Writer, output componentOutput) {
 		fmt.Fprintf(w, "\t%s\t%s\n", formatTruthStatus(statement), statement.Text)
 	}
 	for _, junctor := range output.Junctors {
-		fmt.Fprintf(w, "junctor %s#%s(%s) -> %s\t%s\n", junctor.Connector, junctor.ID, strings.Join(junctor.Sources, ", "), junctor.Target, junctor.EffectiveTruth)
+		fmt.Fprintf(w, "junctor %s#%s(%s) -> %s\t%s\n", junctor.Connector, junctor.ID, strings.Join(junctor.Sources, ", "), junctor.Target, junctor.proofLabel())
 	}
 	for _, defeat := range output.Defeats {
 		fmt.Fprintf(w, "defeat %s\n", formatDefeat(defeat))

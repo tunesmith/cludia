@@ -67,7 +67,7 @@ func runRoot(args []string, stdout, stderr io.Writer) error {
 	if err != nil {
 		return writeMutationFailure(stdout, *jsonOutput, profile, "root_invalid", err.Error(), fs.Arg(1))
 	}
-	validated, err := validateAndPersistMutation("", rooted, validation.ProfileConcludia, false)
+	validated, err := validateAndPersistMutation("", nil, rooted, validation.ProfileConcludia, false)
 	if err != nil {
 		return err
 	}
@@ -136,7 +136,7 @@ func runExport(args []string, stdout, stderr io.Writer) error {
 	if root != nil {
 		rootID = root.ID
 	}
-	validated, err := validateAndPersistMutation("", rooted, validation.ProfileConcludia, false)
+	validated, err := validateAndPersistMutation("", nil, rooted, validation.ProfileConcludia, false)
 	if err != nil {
 		return err
 	}
@@ -209,8 +209,7 @@ func writeHumanRooted(w io.Writer, output rootedOutput) {
 	fmt.Fprintf(w, "statements: %d\njunctors: %d\ndefeats: %d\n",
 		output.Stats.Statements, output.Stats.Junctors, output.Stats.Defeats)
 	for _, statement := range output.Document.Statements {
-		value, _ := output.Evaluation.Statement(statement.ID)
-		formatted := formatTruthStatus(evaluatedStatement{Statement: statement, EffectiveTruth: value.EffectiveTruth, TruthSource: value.TruthSource, Acceptance: value.Acceptance})
+		formatted := formatTruthStatus(evaluatedStatementFor(statement, output.Evaluation))
 		fmt.Fprintf(w, "%s[%s] %s\t%s\t%s\n", statement.Role, statement.Kind, statement.ID, formatted, statement.Text)
 	}
 	for _, junctor := range output.Document.Junctors {

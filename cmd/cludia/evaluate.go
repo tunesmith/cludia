@@ -60,18 +60,24 @@ func runEvaluate(args []string, stdout, stderr io.Writer) error {
 		return writeIndentedJSON(stdout, output)
 	}
 	fmt.Fprintf(stdout, "Evaluation v%d · %s\n", result.SchemaVersion, result.Mode)
-	for _, value := range result.Statements {
-		statement, _ := doc.Statement(value.ID)
+	for i, value := range result.Statements {
+		statement := doc.Statements[i]
 		status := presentation.EffectiveStatementStatus(statement.Role, value.EffectiveTruth)
 		fmt.Fprintf(stdout, "%s\tstored %s\t%s %s\t%s", value.ID, value.StoredTruth, presentation.StatusNoun(statement.Role), status, value.TruthSource)
 		if value.Acceptance != "" {
 			fmt.Fprintf(stdout, "\t%s", value.Acceptance)
 		}
+		if value.ProofWarning != "" {
+			fmt.Fprintf(stdout, "\t%s", value.ProofWarning)
+		}
 		fmt.Fprintln(stdout)
 	}
 	fmt.Fprintln(stdout, "Junctors:")
 	for _, junctor := range result.Junctors {
-		fmt.Fprintf(stdout, "%s\teffective %s\n", junctor.ID, junctor.EffectiveTruth)
+		fmt.Fprintf(stdout, "%s → %s\teffective %s\t%s\n", junctor.ID, junctor.Target, junctor.EffectiveTruth, junctor.Status)
+		if len(junctor.CircularSources) > 0 {
+			fmt.Fprintf(stdout, "  dependent sources %v require %s\n", junctor.CircularSources, junctor.Target)
+		}
 	}
 	return nil
 }

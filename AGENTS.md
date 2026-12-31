@@ -55,6 +55,11 @@ not silently redefine the format or semantics in implementation.
   authoring.
 - Identity guidance must remain use-case neutral; do not assume users maintain
   any fixed number or arrangement of workspace files.
+- Follow ADR 0017 for grounded support. Reject all defeat feedback.
+  Retain existing positive loops with proof warnings. For new or expanded
+  loops check every inference in each affected SCC against final effective
+  proof with its own target withheld. Fresh imports check every loop.
+  Never use proof warnings as the challenge marker.
 - Rooted export must include every upstream justification and attached defeat
   chain, then pass the Concludia validation profile.
 - Do not couple this format to Dagim's `# dagim v1` format.
@@ -91,7 +96,7 @@ Format changes must also run compatibility and round-trip fixtures for:
 - `OR`, anonymous and labeled `AND`, and legacy undercut identity;
 - undermines, undercuts, and recursive counterpoints;
 - rooted Concludia export;
-- cycle and atomic-write failures;
+- grounded loops, retained losses, defeat cycles and atomic-write failures;
 - versioned JSON contract output.
 
 ## Change discipline

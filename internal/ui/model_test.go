@@ -851,3 +851,26 @@ counterpoint CP2 ::T "Reply" -> counterpoint CP1`)
 		t.Fatal(m.View())
 	}
 }
+
+func TestCircularDetailAndLedger(t *testing.T) {
+	parsed := argfile.Parse(`argument loop "Loop"
+premise P1 ::T "Ground"
+lemma L1 "First"
+  <- AND#J1(P1); AND#J2(L2)
+lemma L2 "Second"
+  <- AND#J3(L1)`)
+	m := newModel("", parsed.Document, diskVersion{})
+	m.width, m.height = 120, 30
+	m = m.openDetail("L1")
+	view := m.View()
+	if !strings.Contains(view, "circular via L2 back to L1") || !strings.Contains(view, "⊢") || strings.Contains(view, "L1!") {
+		t.Fatal(view)
+	}
+	_, rows, err := query.LedgerEvaluated(m.doc, "L1", m.evaluation)
+	if err != nil || len(rows) != 3 {
+		t.Fatal(rows, err)
+	}
+	if !strings.Contains(strings.Join(ledgerNotation(rows[2]), " "), "J2(L2) [circular via L2 back to L1]") {
+		t.Fatal(rows)
+	}
+}

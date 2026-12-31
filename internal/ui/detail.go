@@ -7,6 +7,7 @@ import (
 	"fmt"
 
 	"github.com/tunesmith/cludia/internal/argument"
+	"github.com/tunesmith/cludia/internal/presentation"
 	"github.com/tunesmith/cludia/internal/query"
 )
 
@@ -26,10 +27,11 @@ func (m Model) detailLines() []detailLine {
 	}
 	lines := make([]detailLine, 0)
 	relations := query.StatementRelations(m.doc, statement.ID)
+	query.Annotate(relations.IncomingSupport, m.evaluation)
 	if len(relations.IncomingSupport) > 0 {
 		lines = append(lines, detailLine{header: "JUSTIFICATIONS"})
 		for i, support := range relations.IncomingSupport {
-			label := fmt.Sprintf("%d — %s#%s", i+1, support.Connector, support.ID)
+			label := fmt.Sprintf("%d — %s#%s", i+1, support.Connector, support.ID) + presentation.UseWarning(support.Status, support.Target, support.CircularSources)
 			lines = append(lines, detailLine{header: label, indent: 1})
 			for _, source := range support.Sources {
 				lines = appendStatementDetailLine(lines, m.doc, source, 2)

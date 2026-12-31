@@ -30,7 +30,7 @@ func TestGuidanceJSONContractIsUseCaseNeutral(t *testing.T) {
 	if !output.StatementAuthoring.TruthAptRequired || output.StatementAuthoring.QuestionsSupported || output.StatementAuthoring.QuestionAlternative != "conversation or adjacent notes" || output.StatementAuthoring.HypothesesAsUnknownPropositions || output.StatementAuthoring.UnknownTruthFlag != "--truth U" || output.StatementAuthoring.DefaultTruth != "T" || output.StatementAuthoring.ConfidenceSupported {
 		t.Fatalf("statement authoring guidance = %#v", output.StatementAuthoring)
 	}
-	if !output.TruthEvaluation.AuthoredTruthLeafOnly || !output.TruthEvaluation.EffectiveCalculated || output.TruthEvaluation.EffectivePersisted || output.TruthEvaluation.EvaluationVersion != 1 || output.TruthEvaluation.Mode != "grounded" || !output.TruthEvaluation.DefeatsIncluded || output.TruthEvaluation.EvaluateCommand != "evaluate" || output.TruthEvaluation.NormalizeCommand != "normalize-truth" {
+	if !output.TruthEvaluation.AuthoredTruthLeafOnly || !output.TruthEvaluation.EffectiveCalculated || output.TruthEvaluation.EffectivePersisted || output.TruthEvaluation.EvaluationVersion != 2 || output.TruthEvaluation.Mode != "grounded" || !output.TruthEvaluation.DefeatsIncluded || output.TruthEvaluation.EvaluateCommand != "evaluate" || output.TruthEvaluation.NormalizeCommand != "normalize-truth" {
 		t.Fatalf("truth evaluation guidance = %#v", output.TruthEvaluation)
 	}
 	if !output.DefeatAuthoring.ChangesEffectiveTruth || !output.DefeatAuthoring.GroundedAcceptanceApplies || output.DefeatAuthoring.CaveatAutomaticallyDefeats || output.DefeatAuthoring.UndermineWhen == "" || output.DefeatAuthoring.UndercutWhen == "" || output.DefeatAuthoring.CounterpointWhen == "" || len(output.DefeatAuthoring.NonDefeatExamples) != 3 || len(output.DefeatAuthoring.NonDefeatAlternatives) != 3 || output.DefeatAuthoring.InspectionCommand != "evaluate" {
@@ -82,6 +82,7 @@ func TestAuthoringReviewMatchesHumanGuidance(t *testing.T) {
 		"acceptance":       "does not establish independent verification",
 		"attribution":      "preserve the attribution",
 		"facts_and_values": "We should adopt this policy.",
+		"support_loops":    "without its own target",
 		"sufficiency":      "all sources be true while the target is false",
 		"source_necessity": "Every source in a new AND inference must be needed",
 		"single_source":    "derive --allow-single-source",

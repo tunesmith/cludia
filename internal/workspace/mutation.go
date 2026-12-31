@@ -50,7 +50,7 @@ func LoadValidated(path, override string) (*argument.Document, validation.Profil
 	}
 	diagnostics := append([]diagnostic.Diagnostic(nil), parsed.Diagnostics...)
 	if !diagnostic.HasErrors(diagnostics) {
-		diagnostics = append(diagnostics, validation.Validate(parsed.Document, profile).Diagnostics...)
+		diagnostics = append(diagnostics, validation.ValidateEdit(parsed.Document, parsed.Document, profile).Diagnostics...)
 	}
 	if diagnostics == nil {
 		diagnostics = []diagnostic.Diagnostic{}
@@ -65,7 +65,7 @@ func ParseValidated(data []byte, profile validation.Profile) (*argument.Document
 	}
 	diagnostics := append([]diagnostic.Diagnostic(nil), parsed.Diagnostics...)
 	if !diagnostic.HasErrors(diagnostics) {
-		diagnostics = append(diagnostics, validation.Validate(parsed.Document, profile).Diagnostics...)
+		diagnostics = append(diagnostics, validation.ValidateEdit(parsed.Document, parsed.Document, profile).Diagnostics...)
 	}
 	if diagnostics == nil {
 		diagnostics = []diagnostic.Diagnostic{}
@@ -75,8 +75,8 @@ func ParseValidated(data []byte, profile validation.Profile) (*argument.Document
 
 // ValidateAndPersist validates the complete proposed document and, when
 // persist is true, atomically saves it only after validation succeeds.
-func ValidateAndPersist(path string, next *argument.Document, profile validation.Profile, persist bool) (validation.Result, error) {
-	result := validation.Validate(next, profile)
+func ValidateAndPersist(path string, before, next *argument.Document, profile validation.Profile, persist bool) (validation.Result, error) {
+	result := validation.ValidateEdit(before, next, profile)
 	if !result.OK() || !persist {
 		return result, nil
 	}
@@ -89,7 +89,7 @@ func ValidateAndPersist(path string, next *argument.Document, profile validation
 // ValidateAndCreate validates a new workspace document and atomically creates
 // it without overwriting an existing path.
 func ValidateAndCreate(path string, next *argument.Document, profile validation.Profile) (validation.Result, error) {
-	result := validation.Validate(next, profile)
+	result := validation.ValidateEdit(nil, next, profile)
 	if !result.OK() {
 		return result, nil
 	}

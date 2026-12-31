@@ -306,8 +306,17 @@ cludia replace-source case.arg J1 \
 ```
 
 The command preserves the source position, validates the complete result, and
-writes nothing when replacement would create a duplicate, self-support, cycle,
-or other invalid structure.
+writes nothing for duplicate sources, defeat feedback or inadmissible loops.
+
+Before closing a loop, identify a proof of each inference that survives
+withholding its own target. Preview source additions with `add-source
+--dry-run` and related edits together with `add-batch --dry-run`.
+After a challenge, inspect `evaluate --json` and the affected Ledger.
+A circular use can coexist with a proven result. Follow `circular_sources`
+to the missing independent evidence. For `unsupported_loop`, look for
+lost external grounds before revising downstream statements. Keep genuine
+objections visible. Restore support only when warranted, or explicitly
+repair the inference. Run `root --json` again before transfer.
 
 ### 7. Export
 

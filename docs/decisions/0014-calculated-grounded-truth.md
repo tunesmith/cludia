@@ -1,5 +1,6 @@
 # ADR 0014: Calculate grounded effective truth from authored leaves
 
+- Amended by [ADR 0017](0017-grounded-support-loops.md) for grounded support loops.
 - Status: Accepted
 - Amended by [ADR 0015](0015-single-source-inferences.md) for inference identity.
 - Date: 2026-08-30

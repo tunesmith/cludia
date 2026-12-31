@@ -8,9 +8,10 @@ import (
 	"sort"
 
 	"github.com/tunesmith/cludia/internal/argument"
+	"github.com/tunesmith/cludia/internal/topology"
 )
 
-const SchemaVersion = 1
+const SchemaVersion = 2
 
 type Mode string
 
@@ -33,6 +34,7 @@ const (
 )
 
 type StatementResult struct {
+	ProofWarning   Status         `json:"proof_warning,omitempty"`
 	ID             string         `json:"id"`
 	StoredTruth    argument.Truth `json:"stored_truth"`
 	EffectiveTruth argument.Truth `json:"effective_truth"`
@@ -41,8 +43,11 @@ type StatementResult struct {
 }
 
 type JunctorResult struct {
-	ID             string         `json:"id"`
-	EffectiveTruth argument.Truth `json:"effective_truth"`
+	Target          string         `json:"target"`
+	Status          Status         `json:"status"`
+	CircularSources []string       `json:"circular_sources,omitempty"`
+	ID              string         `json:"id"`
+	EffectiveTruth  argument.Truth `json:"effective_truth"`
 }
 
 type InferenceEdge struct {
@@ -93,14 +98,13 @@ type Error struct {
 func (e *Error) Error() string { return e.Message }
 
 func Evaluate(doc *argument.Document) (Result, error) {
-	statements, junctors, err := validateReferences(doc)
-	if err != nil {
+	if err := validateReferences(doc); err != nil {
 		return Result{}, err
 	}
-	baseStatements, _, err := propagate(doc, statements, junctors, nil, nil)
-	if err != nil {
-		return Result{}, err
+	if id := topology.Feedback(doc); id != "" {
+		return Result{}, &Error{Code: "relation_cycle", Message: "dependency cycle through defeat from " + id, Element: id}
 	}
+	baseStatements := build(doc, nil, nil).solve(false, nil, "", solution{}).truth
 	acceptance := groundedAcceptance(doc, baseStatements)
 	undermined := make(map[string]bool)
 	disabled := make(map[InferenceEdge]bool)
@@ -120,11 +124,9 @@ func Evaluate(doc *argument.Document) (Result, error) {
 			acceptedInference = append(acceptedInference, defeat)
 		}
 	}
-	effectiveStatements, effectiveJunctors, err := propagate(doc, statements, junctors, undermined, disabled)
-	if err != nil {
-		return Result{}, err
-	}
-
+	live := build(doc, undermined, disabled)
+	actual := live.solve(false, nil, "", solution{})
+	warnings, uses := live.diagnose(doc, actual, undermined, disabled)
 	result := Result{
 		SchemaVersion: SchemaVersion, Mode: ModeGrounded,
 		Statements: []StatementResult{}, Junctors: []JunctorResult{},
@@ -155,7 +157,7 @@ func Evaluate(doc *argument.Document) (Result, error) {
 		}
 		value := StatementResult{
 			ID: statement.ID, StoredTruth: statement.Truth,
-			EffectiveTruth: effectiveStatements[statement.ID], TruthSource: source,
+			EffectiveTruth: actual.truth[statement.ID], ProofWarning: warnings[statement.ID], TruthSource: source,
 		}
 		if statement.Role == argument.RoleCounterpoint {
 			value.Acceptance = acceptance[statement.ID]
@@ -164,7 +166,7 @@ func Evaluate(doc *argument.Document) (Result, error) {
 		result.statementByID[value.ID] = value
 	}
 	for _, junctor := range doc.Junctors {
-		value := JunctorResult{ID: junctor.ID, EffectiveTruth: effectiveJunctors[junctor.ID]}
+		value := uses[junctor.ID]
 		result.Junctors = append(result.Junctors, value)
 		result.junctorByID[value.ID] = value
 	}
@@ -199,155 +201,51 @@ func Or(values []argument.Truth) argument.Truth {
 	return argument.TruthFalse
 }
 
-func propagate(
-	doc *argument.Document,
-	statements map[string]argument.Statement,
-	junctors map[string]argument.Junctor,
-	undermined map[string]bool,
-	disabled map[InferenceEdge]bool,
-) (map[string]argument.Truth, map[string]argument.Truth, error) {
-	statementTruths := make(map[string]argument.Truth, len(statements))
-	junctorTruths := make(map[string]argument.Truth, len(junctors))
-	incomingJunctors := make(map[string][]string, len(statements))
-	indegree := make(map[string]int, len(statements)+len(junctors))
-	outgoing := make(map[string][]string, len(statements)+len(junctors))
-	statementNode := func(id string) string { return "s:" + id }
-	junctorNode := func(id string) string { return "j:" + id }
-	for _, statement := range doc.Statements {
-		indegree[statementNode(statement.ID)] = 0
-	}
-	for _, junctor := range doc.Junctors {
-		jnode := junctorNode(junctor.ID)
-		indegree[jnode] = 0
-		for _, source := range junctor.Sources {
-			snode := statementNode(source)
-			outgoing[snode] = append(outgoing[snode], jnode)
-			indegree[jnode]++
-		}
-		tnode := statementNode(junctor.Target)
-		outgoing[jnode] = append(outgoing[jnode], tnode)
-		indegree[tnode]++
-		incomingJunctors[junctor.Target] = append(incomingJunctors[junctor.Target], junctor.ID)
-	}
-	queue := make([]string, 0)
-	for _, statement := range doc.Statements {
-		node := statementNode(statement.ID)
-		if indegree[node] == 0 {
-			queue = append(queue, node)
-		}
-	}
-	for _, junctor := range doc.Junctors {
-		node := junctorNode(junctor.ID)
-		if indegree[node] == 0 {
-			queue = append(queue, node)
-		}
-	}
-	processed := 0
-	for len(queue) > 0 {
-		node := queue[0]
-		queue = queue[1:]
-		processed++
-		switch node[:2] {
-		case "s:":
-			id := node[2:]
-			statement := statements[id]
-			if undermined[id] {
-				statementTruths[id] = argument.TruthFalse
-			} else if len(incomingJunctors[id]) == 0 {
-				if statement.Role == argument.RolePremise || statement.Role == argument.RoleCounterpoint {
-					statementTruths[id] = statement.Truth
-				} else {
-					statementTruths[id] = argument.TruthUnknown
-				}
-			} else {
-				inputs := make([]argument.Truth, 0, len(incomingJunctors[id]))
-				for _, junctorID := range incomingJunctors[id] {
-					if !disabled[InferenceEdge{JunctorID: junctorID, AtTarget: id}] {
-						inputs = append(inputs, junctorTruths[junctorID])
-					}
-				}
-				if len(inputs) == 0 {
-					statementTruths[id] = argument.TruthFalse
-				} else {
-					statementTruths[id] = Or(inputs)
-				}
-			}
-		case "j:":
-			id := node[2:]
-			junctor := junctors[id]
-			inputs := make([]argument.Truth, 0, len(junctor.Sources))
-			for _, source := range junctor.Sources {
-				inputs = append(inputs, statementTruths[source])
-			}
-			if len(inputs) == 0 {
-				junctorTruths[id] = argument.TruthUnknown
-			} else if junctor.Connector == argument.ConnectorAND {
-				junctorTruths[id] = And(inputs)
-			} else {
-				junctorTruths[id] = Or(inputs)
-			}
-		}
-		for _, target := range outgoing[node] {
-			indegree[target]--
-			if indegree[target] == 0 {
-				queue = append(queue, target)
-			}
-		}
-	}
-	if processed != len(indegree) {
-		return nil, nil, &Error{Code: "evaluation_support_cycle", Message: "support graph contains a cycle", Element: doc.ID}
-	}
-	return statementTruths, junctorTruths, nil
-}
-
 func groundedAcceptance(doc *argument.Document, baseTruths map[string]argument.Truth) map[string]Acceptance {
 	active := make(map[string]bool)
 	labels := make(map[string]Acceptance)
-	attackers := make(map[string][]string)
-	for _, statement := range doc.Statements {
-		if statement.Role != argument.RoleCounterpoint {
+	// Feedback has been rejected. Process active replies once, from
+	// unattacked counterpoints toward their targets.
+	pending := map[string]int{}
+	targets := map[string][]string{}
+	for _, s := range doc.Statements {
+		if s.Role != argument.RoleCounterpoint {
 			continue
 		}
-		active[statement.ID] = baseTruths[statement.ID] == argument.TruthTrue
-		if active[statement.ID] {
-			labels[statement.ID] = AcceptanceUndecided
-		} else {
-			labels[statement.ID] = AcceptanceOut
+		active[s.ID] = baseTruths[s.ID] == argument.TruthTrue
+		labels[s.ID] = AcceptanceOut
+		if active[s.ID] {
+			labels[s.ID] = AcceptanceIn
 		}
 	}
-	for _, defeat := range doc.Defeats {
-		if defeat.Scope == argument.DefeatCounterpoint && active[defeat.From] && active[defeat.To] {
-			attackers[defeat.To] = append(attackers[defeat.To], defeat.From)
+	for _, d := range doc.Defeats {
+		target := d.To
+		// An attack on the proof of an objection also rebuts that objection.
+		if d.Scope == argument.DefeatInference {
+			target = d.AtTarget
+		}
+		if active[d.From] && active[target] {
+			targets[d.From] = append(targets[d.From], target)
+			pending[target]++
 		}
 	}
-	for changed := true; changed; {
-		changed = false
-		next := make(map[string]Acceptance, len(labels))
-		for id, label := range labels {
-			next[id] = label
+	var ready []string
+	for id, on := range active {
+		if on && pending[id] == 0 {
+			ready = append(ready, id)
 		}
-		for _, statement := range doc.Statements {
-			id := statement.ID
-			if statement.Role != argument.RoleCounterpoint || !active[id] {
-				continue
+	}
+	for i := 0; i < len(ready); i++ {
+		id := ready[i]
+		for _, target := range targets[id] {
+			if labels[id] == AcceptanceIn {
+				labels[target] = AcceptanceOut
 			}
-			allOut, anyIn := true, false
-			for _, attacker := range attackers[id] {
-				allOut = allOut && labels[attacker] == AcceptanceOut
-				anyIn = anyIn || labels[attacker] == AcceptanceIn
-			}
-			value := AcceptanceUndecided
-			if allOut {
-				value = AcceptanceIn
-			} else if anyIn {
-				value = AcceptanceOut
-			}
-			if value != labels[id] {
-				next[id] = value
-				changed = true
+			pending[target]--
+			if pending[target] == 0 {
+				ready = append(ready, target)
 			}
 		}
-		labels = next
 	}
 	return labels
 }
@@ -360,31 +258,32 @@ func incomingSupport(doc *argument.Document) map[string]int {
 	return result
 }
 
-func validateReferences(doc *argument.Document) (map[string]argument.Statement, map[string]argument.Junctor, error) {
+func validateReferences(doc *argument.Document) error {
 	if doc == nil {
-		return nil, nil, &Error{Code: "evaluation_document_nil", Message: "document is nil"}
+		return &Error{Code: "evaluation_document_nil", Message: "document is nil"}
 	}
 	statements := make(map[string]argument.Statement, len(doc.Statements))
 	for _, statement := range doc.Statements {
 		if _, exists := statements[statement.ID]; exists {
-			return nil, nil, &Error{Code: "evaluation_statement_duplicate", Message: fmt.Sprintf("duplicate statement id %q", statement.ID), Element: statement.ID}
+			return &Error{Code: "evaluation_statement_duplicate", Message: fmt.Sprintf("duplicate statement id %q", statement.ID), Element: statement.ID}
 		}
 		statements[statement.ID] = statement
 	}
 	junctors := make(map[string]argument.Junctor, len(doc.Junctors))
 	for _, junctor := range doc.Junctors {
-		if _, exists := junctors[junctor.ID]; exists {
-			return nil, nil, &Error{Code: "evaluation_junctor_duplicate", Message: fmt.Sprintf("duplicate junctor id %q", junctor.ID), Element: junctor.ID}
+		_, collision := statements[junctor.ID]
+		if _, exists := junctors[junctor.ID]; exists || collision {
+			return &Error{Code: "evaluation_junctor_duplicate", Message: fmt.Sprintf("duplicate junctor id %q", junctor.ID), Element: junctor.ID}
 		}
 		if _, exists := statements[junctor.Target]; !exists {
-			return nil, nil, &Error{Code: "evaluation_target_unknown", Message: fmt.Sprintf("junctor target %q does not exist", junctor.Target), Element: junctor.ID}
+			return &Error{Code: "evaluation_target_unknown", Message: fmt.Sprintf("junctor target %q does not exist", junctor.Target), Element: junctor.ID}
 		}
 		for _, source := range junctor.Sources {
 			if _, exists := statements[source]; !exists {
-				return nil, nil, &Error{Code: "evaluation_source_unknown", Message: fmt.Sprintf("junctor source %q does not exist", source), Element: junctor.ID}
+				return &Error{Code: "evaluation_source_unknown", Message: fmt.Sprintf("junctor source %q does not exist", source), Element: junctor.ID}
 			}
 		}
 		junctors[junctor.ID] = junctor
 	}
-	return statements, junctors, nil
+	return nil
 }

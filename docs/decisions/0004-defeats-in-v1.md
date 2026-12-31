@@ -1,5 +1,6 @@
 # ADR 0004: Include undermines, undercuts, and recursive counterpoints in v1
 
+- Amended by [ADR 0017](0017-grounded-support-loops.md) for grounded support loops.
 - Status: Accepted
 - Date: 2026-08-23
 - Amended: 2026-08-24 (retention of contested junctors)

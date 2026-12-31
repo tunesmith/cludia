@@ -27,7 +27,7 @@ const (
 )
 
 var (
-	version             = "v1.4.1"
+	version             = "v1.5.0"
 	errValidationFailed = errors.New("validation failed")
 	launchTUI           = ui.Run
 )
@@ -349,7 +349,7 @@ func writeTopLevelUsage(w io.Writer) {
 	fmt.Fprintln(w, "  cludia search [--json] FILE QUERY")
 	fmt.Fprintln(w, "  cludia top [--challenged] [--limit N] [--offset N] [--json] FILE")
 	fmt.Fprintln(w, "  cludia ledger [--inference JUNCTOR] [--json] FILE STATEMENT")
-	fmt.Fprintln(w, "  cludia add-source [--json] FILE JUNCTOR --source STATEMENT")
+	fmt.Fprintln(w, "  cludia add-source [--json] [--dry-run] FILE JUNCTOR --source STATEMENT")
 	fmt.Fprintln(w, "  cludia remove-source [--dry-run] [--json] FILE JUNCTOR --source STATEMENT")
 	fmt.Fprintln(w, "  cludia replace-source [--dry-run] [--json] FILE JUNCTOR --from STATEMENT --to STATEMENT")
 	fmt.Fprintln(w, "  cludia remove-junctor [--dry-run] [--json] FILE JUNCTOR")

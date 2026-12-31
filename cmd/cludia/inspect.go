@@ -145,6 +145,8 @@ func runShow(args []string, stdout, stderr io.Writer) error {
 		output.Statement = &view
 		if *withRelations {
 			relations := query.StatementRelations(doc, statement.ID)
+			query.Annotate(relations.IncomingSupport, evaluated)
+			query.Annotate(relations.OutgoingSupport, evaluated)
 			output.Relations = &relations
 		}
 	} else if found && resolved.Type == argument.ElementJunctor {
@@ -183,7 +185,7 @@ func writeHumanList(w io.Writer, output listOutput) {
 		fmt.Fprintf(w, "\t%s\t%s%s\n", formatTruthStatus(statement.evaluatedStatement), statement.Text, marker)
 	}
 	for _, junctor := range output.Junctors {
-		fmt.Fprintf(w, "%s#%s(%s) -> %s\t%s\n", junctor.Connector, junctor.ID, strings.Join(junctor.Sources, ", "), junctor.Target, junctor.EffectiveTruth)
+		fmt.Fprintf(w, "%s#%s(%s) -> %s\t%s\n", junctor.Connector, junctor.ID, strings.Join(junctor.Sources, ", "), junctor.Target, junctor.proofLabel())
 	}
 	for _, defeat := range output.Defeats {
 		fmt.Fprintln(w, formatDefeat(defeat))
@@ -207,7 +209,7 @@ func writeHumanShow(w io.Writer, output showOutput) {
 		fmt.Fprintf(w, "isolated: %t\n", statement.Isolated)
 	} else if output.Junctor != nil {
 		junctor := output.Junctor
-		fmt.Fprintf(w, "%s#%s(%s) -> %s\teffective %s\n", junctor.Connector, junctor.ID, strings.Join(junctor.Sources, ", "), junctor.Target, junctor.EffectiveTruth)
+		fmt.Fprintf(w, "%s#%s(%s) -> %s\teffective %s\n", junctor.Connector, junctor.ID, strings.Join(junctor.Sources, ", "), junctor.Target, junctor.proofLabel())
 	}
 	if output.Relations != nil {
 		writeHumanRelations(w, *output.Relations)

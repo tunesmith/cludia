@@ -68,7 +68,7 @@ func runEdit(args []string, stdout, stderr io.Writer) error {
 	if err != nil {
 		return writeArgumentMutationFailure(stdout, *jsonOutput, profile, err)
 	}
-	validated, err := validateAndPersistMutation(fs.Arg(0), next, profile, result.Changed)
+	validated, err := validateAndPersistMutation(fs.Arg(0), doc, next, profile, result.Changed)
 	if err != nil {
 		return err
 	}

@@ -5,11 +5,13 @@ package validation
 
 import (
 	"fmt"
-	"sort"
+	"slices"
 	"strings"
 
 	"github.com/tunesmith/cludia/internal/argument"
 	"github.com/tunesmith/cludia/internal/diagnostic"
+	"github.com/tunesmith/cludia/internal/evaluation"
+	"github.com/tunesmith/cludia/internal/topology"
 )
 
 type Profile string
@@ -28,7 +30,17 @@ func (r Result) OK() bool {
 	return !diagnostic.HasErrors(r.Diagnostics)
 }
 
+// Validate checks retained Cludia state or eligibility for a new Concludia import.
 func Validate(doc *argument.Document, profile Profile) Result {
+	if profile == ProfileConcludia {
+		return ValidateEdit(nil, doc, profile)
+	}
+	return ValidateEdit(doc, doc, profile)
+}
+
+// ValidateEdit compares complete snapshots. A nil baseline means fresh admission.
+// Using the same snapshot for both checks retained state without claiming history.
+func ValidateEdit(before, doc *argument.Document, profile Profile) Result {
 	result := Result{Profile: profile, Diagnostics: []diagnostic.Diagnostic{}}
 	if profile != ProfileCludia && profile != ProfileConcludia {
 		result.error("profile_unknown", fmt.Sprintf("unknown validation profile %q", profile), "")
@@ -64,7 +76,6 @@ func Validate(doc *argument.Document, profile Profile) Result {
 	allIDs := make(map[string]string, len(doc.Statements)+len(doc.Junctors))
 	incomingSupport := make(map[string]int, len(doc.Statements))
 	supportSources := make(map[string]bool, len(doc.Statements))
-	directed := make(map[string][]string)
 	undirected := make(map[string]map[string]bool, len(doc.Statements))
 
 	for _, statement := range doc.Statements {
@@ -145,7 +156,6 @@ func Validate(doc *argument.Document, profile Profile) Result {
 			incomingSupport[junctor.Target]++
 		}
 		seenSources := make(map[string]bool, len(junctor.Sources))
-		junctorNode := "junctor:" + junctor.ID
 		for _, source := range junctor.Sources {
 			if seenSources[source] {
 				result.error("junctor_source_duplicate", fmt.Sprintf("source %q appears more than once", source), junctor.ID)
@@ -155,17 +165,10 @@ func Validate(doc *argument.Document, profile Profile) Result {
 				result.error("junctor_source_unknown", fmt.Sprintf("junctor source %q does not exist", source), junctor.ID)
 				continue
 			}
-			if source == junctor.Target {
-				result.error("support_self", "a statement cannot support itself", junctor.ID)
-			}
 			supportSources[source] = true
-			addDirected(directed, "statement:"+source, junctorNode)
 			if _, targetExists := statementByID[junctor.Target]; targetExists {
 				addUndirected(undirected, source, junctor.Target)
 			}
-		}
-		if _, exists := statementByID[junctor.Target]; exists {
-			addDirected(directed, junctorNode, "statement:"+junctor.Target)
 		}
 	}
 
@@ -219,7 +222,7 @@ func Validate(doc *argument.Document, profile Profile) Result {
 					result.error("defeat_premise_target_role", "premise-scope defeat must target a premise", defeat.From)
 				}
 				if sourceExists {
-					validateDefeatEdge(defeat.From, defeat.To, directed, undirected, &result)
+					validateDefeatEdge(defeat.From, defeat.To, undirected, &result)
 				}
 				if profile == ProfileConcludia && target.Role == argument.RolePremise && target.Kind == argument.KindValue {
 					result.error("concludia_value_premise_defeat", fmt.Sprintf("value premise %q cannot be challenged directly in Concludia", defeat.To), defeat.From)
@@ -237,7 +240,7 @@ func Validate(doc *argument.Document, profile Profile) Result {
 					result.error("defeat_counterpoint_target_role", "counterpoint-scope defeat must target a counterpoint", defeat.From)
 				}
 				if sourceExists {
-					validateDefeatEdge(defeat.From, defeat.To, directed, undirected, &result)
+					validateDefeatEdge(defeat.From, defeat.To, undirected, &result)
 				}
 			}
 		case argument.DefeatInference:
@@ -258,30 +261,27 @@ func Validate(doc *argument.Document, profile Profile) Result {
 			if exists && junctor.Target != defeat.AtTarget {
 				result.error("defeat_inference_target_mismatch", fmt.Sprintf("inference defeat target %q does not match junctor target %q", defeat.AtTarget, junctor.Target), defeat.From)
 			}
-			if sourceExists && exists {
-				addDirected(directed, "statement:"+defeat.From, "junctor:"+defeat.JunctorID)
-			}
 		default:
 			result.error("defeat_scope_invalid", fmt.Sprintf("invalid defeat scope %q", defeat.Scope), defeat.From)
 		}
 	}
 
-	if cycle := findCycle(directed); len(cycle) > 0 {
-		result.error("relation_cycle", "directed relation cycle: "+strings.Join(cycle, " -> "), cycle[0])
+	if id := topology.Feedback(doc); id != "" {
+		result.error("relation_cycle", "dependency cycle through defeat from "+id, id)
+	} else if result.OK() {
+		checkLoops(before, doc, &result)
 	}
-
 	if profile == ProfileConcludia {
 		validateConcludia(doc, statementByID, incomingSupport, supportSources, undirected, &result)
 	}
 	return result
 }
 
-func validateDefeatEdge(from, to string, directed map[string][]string, undirected map[string]map[string]bool, result *Result) {
+func validateDefeatEdge(from, to string, undirected map[string]map[string]bool, result *Result) {
 	if from == to {
 		result.error("defeat_self", "a counterpoint cannot defeat itself", from)
 		return
 	}
-	addDirected(directed, "statement:"+from, "statement:"+to)
 	addUndirected(undirected, from, to)
 }
 
@@ -345,13 +345,6 @@ func validateConcludia(doc *argument.Document, statements map[string]argument.St
 	}
 }
 
-func addDirected(graph map[string][]string, from, to string) {
-	graph[from] = append(graph[from], to)
-	if _, exists := graph[to]; !exists {
-		graph[to] = nil
-	}
-}
-
 func addUndirected(graph map[string]map[string]bool, left, right string) {
 	if graph[left] == nil {
 		graph[left] = make(map[string]bool)
@@ -363,56 +356,81 @@ func addUndirected(graph map[string]map[string]bool, left, right string) {
 	graph[right][left] = true
 }
 
-func findCycle(graph map[string][]string) []string {
-	const (
-		unseen = iota
-		visiting
-		done
-	)
-	state := make(map[string]int, len(graph))
-	stack := make([]string, 0, len(graph))
-	stackIndex := make(map[string]int, len(graph))
-	var cycle []string
-	var visit func(string) bool
-	visit = func(node string) bool {
-		state[node] = visiting
-		stackIndex[node] = len(stack)
-		stack = append(stack, node)
-		for _, next := range graph[node] {
-			switch state[next] {
-			case unseen:
-				if visit(next) {
-					return true
-				}
-			case visiting:
-				start := stackIndex[next]
-				cycle = append(append([]string(nil), stack[start:]...), next)
-				return true
-			}
-		}
-		stack = stack[:len(stack)-1]
-		delete(stackIndex, node)
-		state[node] = done
-		return false
-	}
-	nodes := make([]string, 0, len(graph))
-	for node := range graph {
-		nodes = append(nodes, node)
-		sort.Strings(graph[node])
-	}
-	sort.Strings(nodes)
-	for _, node := range nodes {
-		if state[node] == unseen && visit(node) {
-			return cycle
-		}
-	}
-	return nil
-}
-
 func (r *Result) error(code, message, element string) {
 	r.Diagnostics = append(r.Diagnostics, diagnostic.Diagnostic{Code: code, Message: message, Severity: diagnostic.SeverityError, Element: element})
 }
 
 func (r *Result) warning(code, message, element string) {
 	r.Diagnostics = append(r.Diagnostics, diagnostic.Diagnostic{Code: code, Message: message, Severity: diagnostic.SeverityWarning, Element: element})
+}
+
+// A new internal link can merge components. Check every participating
+// inference in the resulting region, including unchanged return paths.
+func checkLoops(before, doc *argument.Document, r *Result) {
+	loops := topology.Support(doc).Loops()
+	if len(loops) == 0 {
+		return
+	}
+	old := map[string]argument.Junctor{}
+	if before != nil {
+		for _, j := range before.Junctors {
+			old[j.ID] = j
+		}
+	}
+	expanded := map[int]bool{}
+	for _, j := range doc.Junctors {
+		i, ok := loops[j.ID]
+		if !ok {
+			continue
+		}
+		prev := old[j.ID]
+		if prev.Target != j.Target || prev.Connector != j.Connector {
+			expanded[i] = true
+			continue
+		}
+		for _, src := range j.Sources {
+			if !slices.Contains(prev.Sources, src) {
+				expanded[i] = true
+				break
+			}
+		}
+	}
+	proof, err := evaluation.Evaluate(doc)
+	if err != nil {
+		r.error("evaluation_failed", err.Error(), doc.ID)
+		return
+	}
+	for _, j := range doc.Junctors {
+		i, ok := loops[j.ID]
+		if !ok {
+			continue
+		}
+		use, _ := proof.Junctor(j.ID)
+		if use.Status == evaluation.Independent {
+			continue
+		}
+		msg := fmt.Sprintf("%s → %s is %s", j.ID, j.Target, use.Status)
+		if len(use.CircularSources) > 0 {
+			msg += " via " + strings.Join(use.CircularSources, ", ")
+		}
+		msg += ". Establish the required sources without " + j.Target + " before creating or expanding this loop or importing it anew."
+		if expanded[i] {
+			code := "relation_cycle"
+			if slices.Contains(j.Sources, j.Target) {
+				code = "support_self"
+			}
+			r.error(code, msg, j.ID)
+		} else {
+			code := string(use.Status)
+			if use.Status == evaluation.Unproven || use.Status == evaluation.Defeated {
+				code = "loop_not_independent"
+			}
+			r.warning(code, msg, j.ID)
+		}
+	}
+	for _, s := range proof.Statements {
+		if s.ProofWarning == evaluation.Downstream {
+			r.warning(string(s.ProofWarning), s.ID+" depends on an unsupported loop", s.ID)
+		}
+	}
 }
