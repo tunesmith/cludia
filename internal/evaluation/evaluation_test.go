@@ -144,7 +144,7 @@ func TestSupportedCounterpointUsesDerivedTruthForAcceptance(t *testing.T) {
 	assertStatementTruth(t, result, "P4", argument.TruthFalse, TruthAsserted)
 }
 
-func TestGroundedMutualCounterpointsRemainUndecided(t *testing.T) {
+func TestRejectMutualCounterpoints(t *testing.T) {
 	doc := truthDocument()
 	doc.Statements = append(doc.Statements,
 		statement("CP1", argument.RoleCounterpoint, argument.TruthTrue),
@@ -154,21 +154,21 @@ func TestGroundedMutualCounterpointsRemainUndecided(t *testing.T) {
 		{From: "CP1", Scope: argument.DefeatCounterpoint, To: "CP2"},
 		{From: "CP2", Scope: argument.DefeatCounterpoint, To: "CP1"},
 	}
-	result, err := Evaluate(doc)
+	if _, err := Evaluate(doc); err == nil {
+		t.Fatal("accepted reply cycle")
+	}
+}
+
+func TestUnknownPrerequisiteIsNotAnUnsupportedLoop(t *testing.T) {
+	doc := truthDocument()
+	doc.Junctors = append(doc.Junctors, argument.Junctor{ID: "J2", Connector: argument.ConnectorAND, Sources: []string{"L1", "P3"}, Target: "P1"})
+	r, err := Evaluate(doc)
 	if err != nil {
 		t.Fatal(err)
 	}
-	assertAcceptance(t, result, "CP1", AcceptanceUndecided)
-	assertAcceptance(t, result, "CP2", AcceptanceUndecided)
-}
-
-func TestEvaluationRejectsSupportCycleWithoutLooping(t *testing.T) {
-	doc := truthDocument()
-	doc.Junctors = append(doc.Junctors, argument.Junctor{ID: "J2", Connector: argument.ConnectorAND, Sources: []string{"L1", "P3"}, Target: "P1"})
-	_, err := Evaluate(doc)
-	evaluationErr, ok := err.(*Error)
-	if !ok || evaluationErr.Code != "evaluation_support_cycle" {
-		t.Fatalf("error = %#v", err)
+	assertStatementTruth(t, r, "P1", argument.TruthUnknown, TruthDerived)
+	if j, _ := r.Junctor("J2"); j.Status != Unproven {
+		t.Fatal(j)
 	}
 }
 

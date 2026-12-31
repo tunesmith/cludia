@@ -1,5 +1,6 @@
 # ADR 0010: Use one durable statement order with proof-local ledgers
 
+- Amended by [ADR 0017](0017-grounded-support-loops.md) for grounded support loops.
 - Status: Accepted
 - Date: 2026-08-28
 - Supersedes: ADR 0008's strict read-only TUI boundary

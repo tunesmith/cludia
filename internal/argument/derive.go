@@ -238,3 +238,16 @@ func rewriteStatementID(doc *Document, previousID, currentID string) bool {
 	}
 	return rootUpdated
 }
+
+// PromotionBaseline expresses the original links in the new ID space.
+// A role-only rewrite of a source is not a new input to a retained loop.
+func PromotionBaseline(doc *Document, changes []StatementRoleChange) *Document {
+	if len(changes) == 0 {
+		return doc
+	}
+	before := doc.Clone()
+	for _, change := range changes {
+		rewriteStatementID(before, change.PreviousID, change.CurrentID)
+	}
+	return before
+}

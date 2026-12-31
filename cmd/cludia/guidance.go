@@ -8,6 +8,8 @@ import (
 	"flag"
 	"fmt"
 	"io"
+
+	"github.com/tunesmith/cludia/internal/evaluation"
 )
 
 type guidanceOutput struct {
@@ -223,6 +225,7 @@ func guidance() guidanceOutput {
 			{"acceptance", "An authored T records acceptance. It does not establish independent verification."},
 			{"attribution", "Distinguish a report from the event it describes. If only the report is established, preserve the attribution."},
 			{"facts_and_values", "Use fact for a decision such as “The board adopted this policy.” Use value to state a judgment directly, such as “We should adopt this policy.” When deriving a recommendation, make the underlying value explicit alongside the relevant facts."},
+			{"support_loops", "Before closing or expanding a support loop, prove every participating inference without its own target. Inspect evaluate for circular sources and unsupported loops. Preserve later objections, restore independent grounds or repair the inference, then check root before fresh export. Never close a dependency through a defeat."},
 			{"sufficiency", "For each AND inference, could all sources be true while the target is false? If so, narrow the target or justify the missing premise before relying on it."},
 			{"source_necessity", "Every source in a new AND inference must be needed. For each source, ask whether the others alone still establish the target. If so, leave that source out. Keep mere corroboration separate."},
 			{"single_source", "Use one source sparingly, only when it suffices alone or to represent an author's inference faithfully. Use derive --allow-single-source or set allow_single_source to true on that batch derivation. Never hide a missing bridge, add filler or take a temporary shortcut. Each inference has its own ID. Adding sources is allowed, but removal must leave at least two."},
@@ -232,7 +235,7 @@ func guidance() guidanceOutput {
 		TruthEvaluation: truthEvaluationGuidance{
 			AuthoredTruthLeafOnly: true, ManualRoles: []string{"premise", "counterpoint"},
 			EffectiveCalculated: true, EffectivePersisted: false,
-			EvaluationVersion: 1, Mode: "grounded", DefeatsIncluded: true,
+			EvaluationVersion: evaluation.SchemaVersion, Mode: "grounded", DefeatsIncluded: true,
 			EvaluateCommand: "evaluate", NormalizeCommand: "normalize-truth",
 		},
 		DefeatAuthoring: defeatAuthoringGuidance{

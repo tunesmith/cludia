@@ -10,6 +10,7 @@ import (
 	"github.com/charmbracelet/lipgloss"
 	"github.com/charmbracelet/x/ansi"
 	"github.com/rivo/uniseg"
+	"github.com/tunesmith/cludia/internal/evaluation"
 	"github.com/tunesmith/cludia/internal/presentation"
 	"github.com/tunesmith/cludia/internal/query"
 )
@@ -151,6 +152,9 @@ func (m Model) renderedDetailBody() ([]string, int, int) {
 		header += statementHeadStyle.Render("  " + strings.ToUpper(string(value.Acceptance)))
 	}
 	body := []string{header}
+	if value.ProofWarning == evaluation.Downstream {
+		body = append(body, string(value.ProofWarning))
+	}
 	for _, line := range wrapWords(statement.Text, width) {
 		body = append(body, line)
 	}
@@ -167,7 +171,9 @@ func (m Model) renderedDetailBody() ([]string, int, int) {
 	for _, line := range detailLines {
 		indent := strings.Repeat("  ", line.indent)
 		if line.header != "" {
-			body = append(body, indent+mutedStyle.Render(line.header))
+			for _, part := range wrapWords(line.header, maxInt(1, width-len(indent))) {
+				body = append(body, indent+mutedStyle.Render(part))
+			}
 			continue
 		}
 		selected := line.selectable && selectableIndex == m.detailCursor
@@ -248,12 +254,12 @@ func renderTopItem(item query.TopItem, width, labelWidth int, selected bool) []s
 			header += "  depth " + depth
 		}
 		lines = append(lines, header)
-		for _, text := range wrapWords(item.Statement.Text, maxInt(1, width-4)) {
+		for _, text := range wrapWords(item.Statement.Text+presentation.UseWarning(item.ProofWarning, "", nil), maxInt(1, width-4)) {
 			lines = append(lines, "    "+text)
 		}
 	} else {
 		textWidth := maxInt(20, width-2-labelWidth-2-statusWidth-2-5-2)
-		wrapped := wrapWords(item.Statement.Text, textWidth)
+		wrapped := wrapWords(item.Statement.Text+presentation.UseWarning(item.ProofWarning, "", nil), textWidth)
 		for i, text := range wrapped {
 			if i == 0 {
 				lines = append(lines, marker+pad(label, labelWidth)+"  "+center(renderRowStatus(status, item.Challenged, selected), statusWidth)+"  "+pad(depth, 5)+"  "+text)
@@ -326,6 +332,9 @@ func renderLedgerItem(row query.LedgerRow, width, labelWidth int, selected bool)
 
 func ledgerNotation(row query.LedgerRow) []string {
 	result := make([]string, 0, len(row.Derivations))
+	if row.ProofWarning == evaluation.Downstream {
+		result = append(result, string(row.ProofWarning))
+	}
 	for _, support := range row.Derivations {
 		value := presentation.Inference(support)
 		result = append(result, value)

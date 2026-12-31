@@ -72,5 +72,18 @@ func StatusNoun(role argument.Role) string {
 
 // Inference includes the ID so even identical alternatives are distinguishable.
 func Inference(support query.Support) string {
-	return fmt.Sprintf("%s#%s(%s)", support.Connector, support.ID, strings.Join(support.Sources, ", "))
+	return fmt.Sprintf("%s#%s(%s)", support.Connector, support.ID, strings.Join(support.Sources, ", ")) + UseWarning(support.Status, support.Target, support.CircularSources)
+}
+
+// UseWarning is separate from the defeat-induced truth change marker.
+func UseWarning(status evaluation.Status, target string, sources []string) string {
+	switch status {
+	case evaluation.Circular:
+		return " [circular via " + strings.Join(sources, ", ") + " back to " + target + "]"
+	case evaluation.Defeated:
+		return " [defeated]"
+	case evaluation.Unsupported, evaluation.Downstream:
+		return " [" + string(status) + "]"
+	}
+	return ""
 }

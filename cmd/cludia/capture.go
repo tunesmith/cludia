@@ -130,7 +130,7 @@ func runAdd(args []string, stdout, stderr io.Writer) error {
 	if err != nil {
 		return writeArgumentMutationFailure(stdout, *jsonOutput, profile, err)
 	}
-	validated, err := validateAndPersistMutation(fs.Arg(0), next, profile, true)
+	validated, err := validateAndPersistMutation(fs.Arg(0), doc, next, profile, true)
 	if err != nil {
 		return err
 	}

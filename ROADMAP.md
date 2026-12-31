@@ -5,6 +5,10 @@ shared mutation architecture, stable IDs, and rooted Concludia export. Future
 work is driven by concrete dogfood needs rather than by a fixed feature
 schedule.
 
+Cludia 1.5 adds grounded support loops and per-inference diagnostics.
+Measure exclusion costs on real inquiries with many independent entry points
+before considering batched proof checks.
+
 ## Explanation through dogfooding
 
 Existing reads provide Statement Detail, complete and selected Ledgers, rooted

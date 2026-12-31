@@ -64,7 +64,7 @@ func moveTopStatement(path, statementID, anchorID string, placement argument.Mov
 		if err != nil {
 			return topMoveResultMsg{doc: doc, version: check.version, err: err}
 		}
-		validated, err := workspace.ValidateAndPersist(path, next, validation.ProfileCludia, move.Changed)
+		validated, err := workspace.ValidateAndPersist(path, doc, next, validation.ProfileCludia, move.Changed)
 		if err != nil {
 			return topMoveResultMsg{doc: doc, version: check.version, err: err}
 		}

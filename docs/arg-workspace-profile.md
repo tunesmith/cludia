@@ -185,16 +185,16 @@ progress, including after a repaired replacement junctor has been added.
 If the author concludes that the challenged inference is missing a premise or
 is obsolete, repairing or removing it is preferred hygiene. Until that explicit
 mutation, the challenged junctor remains valid workspace structure. Its
-presence does not by itself prevent saving or rooted Concludia export, which
-preserves reachable defeats and reports structural rather than semantic
-validity.
+presence does not prevent saving. Fresh export preserves reachable defeats
+and checks their effects on loop independence.
 
 ## Validation profiles
 
 | Rule | Cludia | Concludia |
 |---|---:|---:|
 | Valid references and unique IDs | required | required |
-| Cycle-free directed relations | required | required |
+| No dependency cycle through a defeat | required | required |
+| Independent effective proof for loop uses | new and expanded SCCs | every SCC on fresh validation or export |
 | Isolated statements | allowed | rejected |
 | Multiple disconnected components | allowed | rejected |
 | No conclusion | allowed | draft warning or rejection by importing context |
@@ -205,13 +205,18 @@ validity.
 | Direct challenge to a value premise | allowed | rejected |
 | Authored T/F on sourced statement | compatibility warning; ignored by evaluation | compatibility warning; ignored by evaluation |
 
+Opening either profile treats positive cycles as retained state. Ordinary
+saves compare with the loaded graph. Check the full resulting loop when
+adding or replacing a source, including in a batch. Losing grounds alone
+requires no repair to save. See [ADR 0017](decisions/0017-grounded-support-loops.md).
+
 ## Effective truth
 
 Effective truth is a calculated overlay rather than serialized cache state.
 Cludia evaluates strong three-valued `AND`/`OR`, disjunction across alternative
 justifications, and grounded counterpoint acceptance.
 Accepted undermines force premise targets false; accepted undercuts disable the
-identified inference edge. Evaluation outputs declare schema version 1 and mode
+identified inference edge. Evaluation outputs declare schema version 2 and mode
 `grounded`.
 
 Human presentation is role-aware and follows Concludia: premises and

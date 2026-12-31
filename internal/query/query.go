@@ -3,14 +3,27 @@
 
 package query
 
-import "github.com/tunesmith/cludia/internal/argument"
+import (
+	"github.com/tunesmith/cludia/internal/argument"
+	"github.com/tunesmith/cludia/internal/evaluation"
+)
+
+func Annotate(supports []Support, r evaluation.Result) {
+	for i, j := range supports {
+		v, _ := r.Junctor(j.ID)
+		supports[i].Status = v.Status
+		supports[i].CircularSources = v.CircularSources
+	}
+}
 
 type Support struct {
-	Type      string             `json:"type"`
-	ID        string             `json:"id"`
-	Connector argument.Connector `json:"connector"`
-	Sources   []string           `json:"sources"`
-	Target    string             `json:"target"`
+	Status          evaluation.Status  `json:"status,omitempty"`
+	CircularSources []string           `json:"circular_sources,omitempty"`
+	Type            string             `json:"type"`
+	ID              string             `json:"id"`
+	Connector       argument.Connector `json:"connector"`
+	Sources         []string           `json:"sources"`
+	Target          string             `json:"target"`
 }
 
 type Relations struct {

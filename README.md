@@ -45,7 +45,7 @@ Human CLI text, flags, and JSON response shapes may evolve during 1.x.
 Incompatible JSON changes receive a schema-version bump and release-note
 disclosure. Graph results from `list`, `component` and `root` use schema 3
 and put every inference in `junctors`. Other CLI responses and batch input
-use schema 2. Evaluation uses schema 1.
+use schema 2. Evaluation uses schema 2.
 
 Concludia 0.72.0 accepts schema 3 for imports and label comparison.
 Use explicit inference labels for interchange. Earlier Cludia versions
@@ -149,7 +149,7 @@ cludia version
 Or install the tagged source with Go 1.26.4 or newer:
 
 ```bash
-go install github.com/tunesmith/cludia/cmd/cludia@v1.4.1
+go install github.com/tunesmith/cludia/cmd/cludia@v1.5.0
 cludia version
 ```
 
@@ -162,8 +162,22 @@ bin/cludia version
 ```
 
 `go install` writes to `GOBIN`, or to `$(go env GOPATH)/bin` when `GOBIN` is
-unset. That directory must be on `PATH`. Checked-in source, tagged Go installs,
-and the Homebrew formula all identify this release as `cludia v1.4.1`.
+unset. That directory must be on `PATH`. The checked-in candidate reports `cludia v1.5.0`.
+
+## When a proof returns to an earlier result
+
+Suppose A and B are equivalent and each already has its own independent
+proof. You can record A → B and B → A. If an objection defeats B’s original
+proof, A still establishes B. The use of B to prove A now depends on A
+itself. Ledger shows both as `⊢` and marks that returning inference
+`circular`. If A loses its ground too, both show `◇` and `unsupported_loop`.
+
+Use `cludia evaluate --json FILE` for witnesses and `cludia root --json FILE ID`
+for fresh export eligibility. Existing arguments remain editable. New or
+expanded loops require every participating inference to stand without its
+own target. Dependencies through defeats are always rejected. Use the
+Concludia journal backend (0.74.0 or later) for grounded loops.
+See [the decision and worked example](docs/decisions/0017-grounded-support-loops.md).
 
 ## Development
 
@@ -264,9 +278,9 @@ the statement's base propagated truth. It accepts
 `--challenged`, `--limit`, and `--offset` for ordered summary reads; these do not
 alter `root`, whose contract remains the complete rooted structure. `ledger`
 shows the complete support derivation to a selected statement in stable,
-proof-local topological order: every source precedes its target, while premises
-are delayed toward their first use and document order resolves equivalent
-choices. Their human output preserves full statement text and their versioned
+proof-local order. Sources precede targets across strongly connected groups.
+Within a group, rows follow document order with the requested root last.
+Depth counts links between groups. Search can reach a loop with no Top row. Their human output preserves full statement text and their versioned
 JSON is the shared read model for agents and the TUI.
 
 `ledger --inference J1` narrows only the selected root statement to that exact
@@ -424,7 +438,7 @@ reports whether the result passes the strict Concludia profile. `export` writes
 that artifact atomically only when strict validation succeeds and refuses to
 overwrite an existing output file.
 
-Cludia 1.4.1 preserves a counterpoint's own reasoning when another
+Cludia preserves a counterpoint's own reasoning when another
 counterpoint challenges it. Concludia servers through 0.73.4 still
 reject this combination on import. Direct challenges to value premises
 remain local to Cludia. See [interoperability](docs/concludia-interoperability.md).

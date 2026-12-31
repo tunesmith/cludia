@@ -160,7 +160,7 @@ func applyBatch(path string, dryRun, jsonOutput bool, doc *argument.Document, pr
 	if err != nil {
 		return writeArgumentMutationFailure(stdout, jsonOutput, profile, err)
 	}
-	validated, err := validateAndPersistMutation(path, next, profile, !dryRun)
+	validated, err := validateAndPersistMutation(path, argument.PromotionBaseline(doc, result.RoleChanges), next, profile, !dryRun)
 	if err != nil {
 		return err
 	}

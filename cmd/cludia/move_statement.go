@@ -71,7 +71,7 @@ func runMoveStatement(args []string, stdout, stderr io.Writer) error {
 		}
 		return err
 	}
-	validated, err := validateAndPersistMutation(fs.Arg(0), next, profile, move.Changed)
+	validated, err := validateAndPersistMutation(fs.Arg(0), doc, next, profile, move.Changed)
 	if err != nil {
 		return err
 	}

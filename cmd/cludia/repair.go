@@ -33,6 +33,7 @@ func runAddSource(args []string, stdout, stderr io.Writer) error {
 	fs := flag.NewFlagSet("add-source", flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	jsonOutput := fs.Bool("json", false, "output versioned JSON")
+	dryRun := fs.Bool("dry-run", false, "validate and report without saving")
 	sourceRef := fs.String("source", "", "statement id or slug to append as a source")
 	fs.Usage = func() { writeAddSourceUsage(fs.Output()) }
 	if err := fs.Parse(flagsFirst(args, map[string]bool{"source": true})); err != nil {
@@ -45,7 +46,7 @@ func runAddSource(args []string, stdout, stderr io.Writer) error {
 		fs.Usage()
 		return fmt.Errorf("add-source expects a file and junctor and requires --source")
 	}
-	return mutateJunctorSource(fs.Arg(0), fs.Arg(1), *sourceRef, true, false, *jsonOutput, stdout)
+	return mutateJunctorSource(fs.Arg(0), fs.Arg(1), *sourceRef, true, *dryRun, *jsonOutput, stdout)
 }
 
 func runRemoveSource(args []string, stdout, stderr io.Writer) error {
@@ -109,7 +110,7 @@ func mutateJunctorSource(path, junctorID, sourceRef string, add, dryRun, jsonOut
 	if err != nil {
 		return writeArgumentMutationFailure(stdout, jsonOutput, profile, err)
 	}
-	validated, err := validateAndPersistMutation(path, next, profile, !dryRun)
+	validated, err := validateAndPersistMutation(path, doc, next, profile, !dryRun)
 	if err != nil {
 		return err
 	}
@@ -156,7 +157,7 @@ func replaceJunctorSource(path, junctorID, fromRef, toRef string, dryRun, jsonOu
 	if err != nil {
 		return writeArgumentMutationFailure(stdout, jsonOutput, profile, err)
 	}
-	validated, err := validateAndPersistMutation(path, next, profile, !dryRun)
+	validated, err := validateAndPersistMutation(path, doc, next, profile, !dryRun)
 	if err != nil {
 		return err
 	}
@@ -209,7 +210,7 @@ func runRemoveJunctor(args []string, stdout, stderr io.Writer) error {
 	if err != nil {
 		return writeArgumentMutationFailure(stdout, *jsonOutput, profile, err)
 	}
-	validated, err := validateAndPersistMutation(fs.Arg(0), next, profile, !*dryRun)
+	validated, err := validateAndPersistMutation(fs.Arg(0), doc, next, profile, !*dryRun)
 	if err != nil {
 		return err
 	}
@@ -270,7 +271,7 @@ func writeJunctorMutation(w io.Writer, jsonOutput bool, output junctorMutationOu
 }
 
 func writeAddSourceUsage(w io.Writer) {
-	fmt.Fprintln(w, "Usage: cludia add-source [--json] FILE JUNCTOR --source STATEMENT")
+	fmt.Fprintln(w, "Usage: cludia add-source [--json] [--dry-run] FILE JUNCTOR --source STATEMENT")
 	fmt.Fprintln(w, "Append an existing statement to an AND junctor after validating the complete workspace.")
 }
 

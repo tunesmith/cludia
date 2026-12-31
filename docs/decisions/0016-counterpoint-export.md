@@ -1,5 +1,6 @@
 # ADR 0016 · Validate exported defeats by target role
 
+- Amended by [ADR 0017](0017-grounded-support-loops.md) for grounded support loops.
 - Status: Accepted
 - Date: 2026-12-29
 - Refines ADRs 0002, 0004 and 0014

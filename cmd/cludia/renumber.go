@@ -72,7 +72,8 @@ func runRenumber(args []string, stdout, stderr io.Writer) error {
 	if applying && strings.TrimSpace(*applyToken) != result.PlanToken {
 		return writeMutationFailure(stdout, *jsonOutput, profile, "renumber_plan_stale", "renumber plan token does not match the current workspace; run --dry-run again", doc.ID)
 	}
-	validated, err := validateAndPersistMutation(fs.Arg(0), next, profile, applying)
+	// Renumber rewrites every identity bijectively without adding links.
+	validated, err := validateAndPersistMutation(fs.Arg(0), next, next, profile, applying)
 	if err != nil {
 		return err
 	}

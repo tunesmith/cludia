@@ -43,6 +43,7 @@ type evaluationMetadata struct {
 }
 
 type evaluatedStatement struct {
+	ProofWarning evaluation.Status `json:"proof_warning,omitempty"`
 	argument.Statement
 	EffectiveTruth argument.Truth         `json:"effective_truth"`
 	TruthSource    evaluation.TruthSource `json:"truth_source"`
@@ -50,6 +51,8 @@ type evaluatedStatement struct {
 }
 
 type evaluatedJunctor struct {
+	Status          evaluation.Status `json:"status"`
+	CircularSources []string          `json:"circular_sources,omitempty"`
 	argument.Junctor
 	EffectiveTruth argument.Truth `json:"effective_truth"`
 }
@@ -61,7 +64,7 @@ func evaluationMeta(result evaluation.Result) evaluationMetadata {
 func evaluatedStatementFor(statement argument.Statement, result evaluation.Result) evaluatedStatement {
 	value, _ := result.Statement(statement.ID)
 	return evaluatedStatement{
-		Statement: statement, EffectiveTruth: value.EffectiveTruth,
+		ProofWarning: value.ProofWarning, Statement: statement, EffectiveTruth: value.EffectiveTruth,
 		TruthSource: value.TruthSource, Acceptance: value.Acceptance,
 	}
 }
@@ -70,7 +73,14 @@ func evaluatedJunctorFor(junctor argument.Junctor, result evaluation.Result) eva
 	value, _ := result.Junctor(junctor.ID)
 	copy := junctor
 	copy.Sources = append([]string(nil), junctor.Sources...)
-	return evaluatedJunctor{Junctor: copy, EffectiveTruth: value.EffectiveTruth}
+	return evaluatedJunctor{Status: value.Status, CircularSources: value.CircularSources, Junctor: copy, EffectiveTruth: value.EffectiveTruth}
+}
+
+func (j evaluatedJunctor) proofLabel() string {
+	if note := presentation.UseWarning(j.Status, j.Target, j.CircularSources); note != "" {
+		return string(j.EffectiveTruth) + note
+	}
+	return string(j.EffectiveTruth) + " " + string(j.Status)
 }
 
 func formatTruthStatus(statement evaluatedStatement) string {
@@ -264,8 +274,8 @@ func appendProfileMigrationChange(changes []changeOutput, before *argument.Docum
 	return append(changes, changeOutput{Operation: "updated", ElementType: "metadata", ID: "profile"})
 }
 
-func validateAndPersistMutation(path string, next *argument.Document, profile validation.Profile, persist bool) (validation.Result, error) {
-	return workspace.ValidateAndPersist(path, next, profile, persist)
+func validateAndPersistMutation(path string, before, next *argument.Document, profile validation.Profile, persist bool) (validation.Result, error) {
+	return workspace.ValidateAndPersist(path, before, next, profile, persist)
 }
 
 func validateAndCreateMutation(path string, next *argument.Document, profile validation.Profile) (validation.Result, error) {

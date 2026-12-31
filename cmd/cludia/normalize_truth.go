@@ -64,7 +64,7 @@ func runNormalizeTruth(args []string, stdout, stderr io.Writer) error {
 	if applying && strings.TrimSpace(*applyToken) != result.PlanToken {
 		return writeMutationFailure(stdout, *jsonOutput, profile, "normalize_truth_plan_stale", "normalization plan token does not match the current workspace; run --dry-run again", doc.ID)
 	}
-	validated, err := validateAndPersistMutation(fs.Arg(0), next, profile, applying && result.Changed)
+	validated, err := validateAndPersistMutation(fs.Arg(0), doc, next, profile, applying && result.Changed)
 	if err != nil {
 		return err
 	}

@@ -14,6 +14,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/tunesmith/cludia/internal/diagnostic"
+	"github.com/tunesmith/cludia/internal/evaluation"
 	"github.com/tunesmith/cludia/internal/presentation"
 	"github.com/tunesmith/cludia/internal/query"
 	"github.com/tunesmith/cludia/internal/validation"
@@ -181,7 +182,7 @@ func writeHumanTop(w io.Writer, output topOutput, width int) {
 			if item.Depth > 0 {
 				depth = fmt.Sprintf("  depth %d", item.Depth)
 			}
-			fmt.Fprintf(w, "%s  %s%s\n%s\n\n", label, status, depth, item.Statement.Text)
+			fmt.Fprintf(w, "%s  %s%s\n%s\n\n", label, status, depth, item.Statement.Text+presentation.UseWarning(item.ProofWarning, "", nil))
 		}
 		return
 	}
@@ -191,7 +192,7 @@ func writeHumanTop(w io.Writer, output topOutput, width int) {
 	statementWidth := maxInt(24, width-labelWidth-statusWidth-depthWidth-6)
 	fmt.Fprintf(w, "%s  %s  %s  %s\n", padText("LABEL", labelWidth), centerText(presentation.StatementStatusHeader, statusWidth), padText("DEPTH", depthWidth), "STATEMENT")
 	for _, item := range output.Statements {
-		lines := wrapFullText(item.Statement.Text, statementWidth)
+		lines := wrapFullText(item.Statement.Text+presentation.UseWarning(item.ProofWarning, "", nil), statementWidth)
 		depth := ""
 		if item.Depth > 0 {
 			depth = strconv.Itoa(item.Depth)
@@ -257,10 +258,13 @@ func writeHumanLedger(w io.Writer, output ledgerOutput, width int) {
 
 func ledgerDerivations(output ledgerOutput, row query.LedgerRow) []string {
 	result := make([]string, 0, len(row.Derivations))
+	if row.ProofWarning == evaluation.Downstream {
+		result = append(result, string(row.ProofWarning))
+	}
 	for _, support := range row.Derivations {
 		value := presentation.Inference(support)
 		if output.SelectedInference != nil && output.SelectedInference.DisabledByUndercut && row.Statement.ID == output.Root && support.ID == output.SelectedInference.Junctor.ID {
-			value += " [undercut]"
+			value = strings.TrimSuffix(value, " [defeated]") + " [undercut]"
 		}
 		result = append(result, value)
 	}

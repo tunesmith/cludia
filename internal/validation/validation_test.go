@@ -98,7 +98,7 @@ func TestSourcedAuthoredTruthWarnsWithoutInvalidatingImportedWorkspace(t *testin
 	assertCode(t, result.Diagnostics, "nonleaf_authored_truth_ignored")
 }
 
-func TestDirectedSupportCycleIsRejected(t *testing.T) {
+func TestRetainedLoopAndFreshAdmission(t *testing.T) {
 	doc := &argument.Document{
 		ID: "cycle", Title: "Cycle",
 		Statements: []argument.Statement{
@@ -111,11 +111,19 @@ func TestDirectedSupportCycleIsRejected(t *testing.T) {
 			{ID: "J2", Connector: argument.ConnectorAND, Sources: []string{"L1", "P2"}, Target: "P1"},
 		},
 	}
-	result := Validate(doc, ProfileCludia)
-	if result.OK() {
-		t.Fatal("cycle unexpectedly validated")
+	if !Validate(doc, ProfileCludia).OK() {
+		t.Fatal("retained loop rejected")
 	}
-	assertCode(t, result.Diagnostics, "relation_cycle")
+	assertCode(t, ValidateEdit(nil, doc, ProfileCludia).Diagnostics, "relation_cycle")
+	doc.Statements[0].Role = argument.RoleLemma
+	doc.Statements[0].Truth = argument.TruthUnknown
+	doc.Statements[1].Truth = argument.TruthTrue
+	for _, id := range []string{"L1", "P1"} {
+		doc.Junctors = append(doc.Junctors, argument.Junctor{ID: "G" + id, Connector: argument.ConnectorAND, Sources: []string{"P2"}, Target: id})
+	}
+	if r := Validate(doc, ProfileConcludia); !r.OK() {
+		t.Fatal(r)
+	}
 }
 
 func TestConcludiaProfileAcceptsSupportedRecursiveCounterpoint(t *testing.T) {
@@ -201,4 +209,71 @@ func assertCode(t *testing.T, diagnostics []diagnostic.Diagnostic, code string) 
 		}
 	}
 	t.Fatalf("diagnostic %q not found in %#v", code, diagnostics)
+}
+
+func TestExpandedAndMergedLoops(t *testing.T) {
+	d := &argument.Document{ID: "proof", Title: "Proof", Statements: []argument.Statement{statement("P", argument.RolePremise), statement("Q", argument.RolePremise)}}
+	add := func(id, src, dst string) {
+		d.Junctors = append(d.Junctors, argument.Junctor{ID: id, Target: dst, Sources: []string{src}, Connector: argument.ConnectorAND})
+	}
+	for _, id := range []string{"A", "B", "C", "D"} {
+		d.Statements = append(d.Statements, statement(id, argument.RoleLemma))
+		add("G"+id, "P", id)
+	}
+	add("AB", "A", "B")
+	add("BA", "B", "A")
+	add("CD", "C", "D")
+	add("DC", "D", "C")
+	if r := ValidateEdit(nil, d, ProfileCludia); !r.OK() {
+		t.Fatal(r)
+	}
+	before := d.Clone()
+	d.Junctors = d.Junctors[1:] // B can no longer be withheld to prove A.
+	if r := ValidateEdit(before, d, ProfileCludia); !r.OK() {
+		t.Fatal(r)
+	}
+	before = d.Clone()
+	add("BC", "B", "C")
+	if r := ValidateEdit(before, d, ProfileCludia); !r.OK() {
+		t.Fatal(r)
+	}
+	before = d.Clone()
+	// DB is independent but the old AB return path still depends on B.
+	add("DB", "D", "B")
+	r := ValidateEdit(before, d, ProfileCludia)
+	if r.OK() || r.Diagnostics[0].Element != "AB" {
+		t.Fatal(r)
+	}
+	d = before.Clone()
+	d.Junctors[3].Sources = append(d.Junctors[3].Sources, "Q")
+	if ValidateEdit(before, d, ProfileCludia).OK() {
+		t.Fatal("allowed external source expansion")
+	}
+	d = before.Clone()
+	d.Junctors[5].Sources = append(d.Junctors[5].Sources, "Q")
+	if r := ValidateEdit(before, d, ProfileCludia); !r.OK() {
+		t.Fatal(r)
+	}
+	before = d.Clone()
+	add("restore", "Q", "A")
+	if r := ValidateEdit(before, d, ProfileCludia); !r.OK() {
+		t.Fatal(r)
+	}
+	add("DB", "D", "B")
+	if r := ValidateEdit(before, d, ProfileCludia); !r.OK() {
+		t.Fatal(r)
+	}
+}
+
+func TestDefeatFeedbackRejected(t *testing.T) {
+	d := &argument.Document{ID: "loop", Title: "Loop", Statements: []argument.Statement{statement("P", argument.RolePremise), statement("L", argument.RoleLemma), statement("CP", argument.RoleCounterpoint), statement("R", argument.RoleCounterpoint)},
+		Junctors: []argument.Junctor{{ID: "J", Target: "L", Sources: []string{"P"}, Connector: argument.ConnectorAND}, {ID: "K", Target: "CP", Sources: []string{"L"}, Connector: argument.ConnectorAND}},
+		Defeats:  []argument.Defeat{{Scope: argument.DefeatInference, From: "CP", JunctorID: "J", AtTarget: "L"}, {Scope: argument.DefeatCounterpoint, From: "R", To: "CP"}}}
+	d.Statements[2].Truth = argument.TruthUnknown
+	for _, truth := range []argument.Truth{argument.TruthTrue, argument.TruthFalse} {
+		d.Statements[0].Truth = truth
+		for _, profile := range []Profile{ProfileCludia, ProfileConcludia} {
+			assertCode(t, Validate(d, profile).Diagnostics, "relation_cycle")
+		}
+	}
 }
