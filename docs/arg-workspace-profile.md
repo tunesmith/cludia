@@ -54,13 +54,13 @@ new tool may still open it in workspace mode without rewriting the file.
 Focused Cludia authoring records exact next numeric IDs in one metadata value:
 
 ```text
-meta profile="cludia", cludia-next-ids="v1;P=2;L=1;C=1;CP=1;J=1"
+meta profile="cludia", cludia-next-ids="v1;P=2;L=1;C=1;CP=1;E=1"
 ```
 
-The fifth counter can also be spelled `E`, as in
-`v1;P=2;L=1;C=2;CP=2;E=50`. Both spellings use v1. Supplying both keys,
+The fifth counter can also be spelled `J`, as in
+`v1;P=2;L=1;C=2;CP=2;J=50`. Both spellings use v1. Supplying both keys,
 even with equal values, is invalid. Preserve the key on save. New files
-and metadata-free imports default to J. Cludia 1.5.0 rejects E metadata.
+use E. Metadata-free imports retain J until explicit conversion. Cludia 1.5.0 rejects E metadata.
 
 The five namespaces advance independently. Deletion leaves gaps and does not
 lower these values. Existing files without the field remain compatible and
@@ -74,6 +74,31 @@ statement and inference IDs. With `E=50`, E7 and J42, allocate E50. With
 `J=50` and E60, warn and allocate J61. A supplied ID must match the entire
 expected ID. Anonymous clause numbering follows
 [ADR 0018](decisions/0018-ergo-labels.md).
+
+### Conversion history
+
+Only workspaces containing surviving J-to-E conversions use the v2
+counter. They require Cludia 1.7.0 or later. Cludia 1.6.0
+rejects the counter, including on renumber and rooted export.
+
+```text
+meta profile="cludia", cludia-next-ids="v2;P=2;L=1;C=2;CP=2;E=50;renames=J42:E42,J7:E7"
+```
+
+Use the five counters with E, followed by a nonempty comma-separated
+list of explicit `J<number>:E<number>` pairs in the quoted value.
+Writers sort by original ID lexicographically. Suffixes must be equal,
+positive canonical decimals with a representable successor. Each source
+must be unique and retired. Each destination must be a distinct live
+inference. Reject malformed, duplicate, conflicting or dangling entries
+with `next_ids_invalid`. A stale numeric counter still advances safely.
+A missing map conveys no correspondence.
+
+`convert-ergo` adds pairs only for canonical J inferences actually
+converted, including resolved historical clauses. Keep them across edits,
+prune on removal and drop each pair whose inference ID changes during
+renumbering. Return to v1 when the last pair goes away. Rooted export
+omits this entire metadata value. See [ADR 0019](decisions/0019-ergo-writer.md).
 
 ## Statements
 
@@ -142,14 +167,14 @@ Focused authoring creates:
 
 ```text
 lemma[fact] L1:crossed-wall "The intruder crossed the garden wall."
-  <- AND#J1(P1, P2, P3)
+  <- AND#E1(P1, P2, P3)
 ```
 
 The clause asserts that the conjunction of all listed sources is sufficient
 for the target.
 
 Focused authoring creates only `AND`. Each clause has distinct sources and
-one target. `AND(P1)` and `AND#J7(P1)` each declare a separate inference.
+one target. `AND(P1)` and `AND#E7(P1)` each declare a separate inference.
 Use `derive --allow-single-source` or a batch derivation with
 `"allow_single_source": true` only when one statement suffices or faithfully
 represents the author's reasoning. Make missing bridges explicit. Adding
@@ -172,7 +197,7 @@ undermine CP1:rain-erased-prints ::T "Weather records show rain erased the retur
 ### Undercut an inference
 
 ```text
-undercut CP2:vehicle-pickup ::T "The gate log records a vehicle beside the wall during the relevant interval." -> inference J1:target L1
+undercut CP2:vehicle-pickup ::T "The gate log records a vehicle beside the wall during the relevant interval." -> inference E1:target L1
 ```
 
 ### Counterpoint of a counterpoint

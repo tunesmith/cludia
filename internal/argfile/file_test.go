@@ -94,3 +94,20 @@ func minimalDocument() *argument.Document {
 		}},
 	}
 }
+
+func TestConditionalSaveLeavesConcurrentEditIntact(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "workspace.arg")
+	if err := os.WriteFile(path, []byte("concurrent edit"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if err := SaveAtomicIfUnchanged(path, minimalDocument(), []byte("reviewed")); err != ErrFileChanged {
+		t.Fatal(err)
+	}
+	if data, err := os.ReadFile(path); err != nil || string(data) != "concurrent edit" {
+		t.Fatal(string(data), err)
+	}
+	if entries, err := os.ReadDir(dir); err != nil || len(entries) != 1 {
+		t.Fatal(entries, err)
+	}
+}

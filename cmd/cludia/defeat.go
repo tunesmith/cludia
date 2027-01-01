@@ -105,7 +105,7 @@ func runChallenge(args []string, stdout, stderr io.Writer) error {
 	fs := flag.NewFlagSet("challenge", flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	flags := addDefeatFlags(fs)
-	inferenceRef := fs.String("inference", "", "incoming junctor to challenge when the element has multiple justifications")
+	inferenceRef := fs.String("inference", "", "incoming inference to challenge when the element has multiple justifications")
 	fs.Usage = func() { writeChallengeUsage(fs.Output()) }
 	valueFlags := map[string]bool{
 		"text": true, "id": true, "slug": true, "truth": true, "kind": true, "inference": true,
@@ -189,7 +189,7 @@ func challengeDerivedStatement(path string, statement *argument.Statement, infer
 	for _, junctor := range incoming {
 		ids = append(ids, junctor.ID)
 	}
-	message := fmt.Sprintf("statement %s has multiple incoming junctors (%s); rerun with --inference JUNCTOR", statement.ID, strings.Join(ids, ", "))
+	message := fmt.Sprintf("statement %s has multiple incoming inferences (%s); rerun with --inference INFERENCE", statement.ID, strings.Join(ids, ", "))
 	return writeMutationFailure(stdout, *flags.jsonOutput, profile, "challenge_inference_ambiguous", message, statement.ID)
 }
 
@@ -371,15 +371,15 @@ func writeUndermineUsage(w io.Writer) {
 }
 
 func writeUndercutUsage(w io.Writer) {
-	fmt.Fprintln(w, "Usage: cludia undercut [--json] FILE JUNCTOR --text TEXT")
-	fmt.Fprintln(w, "Add a case-specific counterpoint showing why the junctor's sources do not suffice for its exact target.")
+	fmt.Fprintln(w, "Usage: cludia undercut [--json] FILE INFERENCE --text TEXT")
+	fmt.Fprintln(w, "Add a case-specific counterpoint showing why the inference's sources do not suffice for its exact target.")
 }
 
 func writeChallengeUsage(w io.Writer) {
-	fmt.Fprintln(w, "Usage: cludia challenge [--json] FILE ELEMENT --text TEXT [--inference JUNCTOR]")
-	fmt.Fprintln(w, "Challenge a premise, counterpoint, junctor, or a derived statement's selected incoming junctor without changing defeat semantics.")
+	fmt.Fprintln(w, "Usage: cludia challenge [--json] FILE ELEMENT --text TEXT [--inference INFERENCE]")
+	fmt.Fprintln(w, "Challenge a premise, counterpoint, inference, or a derived statement's selected incoming inference without changing defeat semantics.")
 	fmt.Fprintln(w, "Bare possibility, unsupported rival explanation, absence of direct proof, or residual uncertainty is not by itself a defeat.")
-	fmt.Fprintln(w, "A derived statement with multiple incoming junctors requires --inference..")
+	fmt.Fprintln(w, "A derived statement with multiple incoming inferences requires --inference.")
 }
 
 func writeCounterpointUsage(w io.Writer) {

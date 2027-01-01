@@ -6,6 +6,8 @@ package argument
 import (
 	"crypto/sha256"
 	"fmt"
+	"maps"
+	"slices"
 	"strings"
 )
 
@@ -22,6 +24,7 @@ type JunctorIDMapping struct {
 }
 
 type RenumberResult struct {
+	LostRenames         []JunctorIDMapping
 	StatementIDs        []StatementIDMapping
 	JunctorIDs          []JunctorIDMapping
 	RootMetadataUpdated bool
@@ -99,6 +102,16 @@ func RenumberDocument(doc *Document) (*Document, RenumberResult, error) {
 		C: statementCounters[RoleConclusion], CP: statementCounters[RoleCounterpoint],
 		J: len(next.Junctors) + 1, ergo: before.ergo,
 	}
+	// Membership alone is insufficient when two IDs trade places.
+	after.history = maps.Clone(before.history)
+	var lost []JunctorIDMapping
+	for _, from := range slices.Sorted(maps.Keys(before.history)) {
+		to := before.history[from]
+		if junctorMap[to] != to {
+			delete(after.history, from)
+			lost = append(lost, JunctorIDMapping{PreviousID: from, CurrentID: to})
+		}
+	}
 	SetNextIDs(next, after)
 	token, err := renumberToken(doc, statementMappings, junctorMappings)
 	if err != nil {
@@ -107,7 +120,7 @@ func RenumberDocument(doc *Document) (*Document, RenumberResult, error) {
 	return next, RenumberResult{
 		StatementIDs: statementMappings, JunctorIDs: junctorMappings,
 		RootMetadataUpdated: rootUpdated, NextIDsBefore: before, NextIDsAfter: after,
-		IDsChanged: idsChanged, PlanToken: token,
+		LostRenames: lost, IDsChanged: idsChanged, PlanToken: token,
 	}, nil
 }
 

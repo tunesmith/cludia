@@ -1,0 +1,58 @@
+{
+  "schema_version": 2,
+  "action": "convert-ergo",
+  "dry_run": true,
+  "changed": true,
+  "profile": "cludia",
+  "document": {
+    "id": "ergo",
+    "title": "Ergo identity check"
+  },
+  "proposed_renames": {
+    "J42": "E42",
+    "J7": "E7"
+  },
+  "inferenceRenames": {
+    "J42": "E42",
+    "J7": "E7"
+  },
+  "next_ids_before": "v1;P=2;L=1;C=2;CP=2;J=50",
+  "next_ids_after": "v2;P=2;L=1;C=2;CP=2;E=50;renames=J42:E42,J7:E7",
+  "plan_token": "e19cf8078de8c133fb09da43f6009bf16924162398b0899c4d218337b90b3600",
+  "changes": [
+    {
+      "operation": "renamed",
+      "element_type": "junctor",
+      "id": "E42"
+    },
+    {
+      "operation": "renamed",
+      "element_type": "junctor",
+      "id": "E7"
+    },
+    {
+      "operation": "updated",
+      "element_type": "defeat",
+      "id": "CP1"
+    },
+    {
+      "operation": "updated",
+      "element_type": "metadata",
+      "id": "cludia-next-ids"
+    }
+  ],
+  "diagnostics": [
+    {
+      "code": "external_id_references_unchecked",
+      "message": "Review external references. Authored text and other files are unchanged.",
+      "severity": "warning",
+      "element": "ergo"
+    },
+    {
+      "code": "ergo_history_requires_v2",
+      "message": "Conversion history requires a Cludia build supporting v2 counters. Cludia 1.6.0 cannot open this workspace.",
+      "severity": "warning",
+      "element": "ergo"
+    }
+  ]
+}

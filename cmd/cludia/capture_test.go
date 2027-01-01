@@ -66,7 +66,7 @@ func TestInitAndAddCreateValidWorkspace(t *testing.T) {
 	if graphVersion, ok := parsed.Document.MetadataValue("version"); ok {
 		t.Fatalf("new workspace unexpectedly contains graph artifact version %q", graphVersion)
 	}
-	if value, _ := parsed.Document.MetadataValue(argument.NextIDsMetadataKey); value != "v1;P=3;L=1;C=1;CP=1;J=1" {
+	if value, _ := parsed.Document.MetadataValue(argument.NextIDsMetadataKey); value != "v1;P=3;L=1;C=1;CP=1;E=1" {
 		t.Fatalf("next-id metadata = %q", value)
 	}
 }

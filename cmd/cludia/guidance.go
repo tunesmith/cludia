@@ -94,7 +94,7 @@ type slugGuidance struct {
 	ExternalScopeWarning bool     `json:"external_scope_warning"`
 }
 
-const inferenceIdentityGuidance = "Use the exact inference ID returned by Cludia. E means Ergo. E7 and J7 are distinct even with identical sources and target. Preserve symbolic labels."
+const inferenceIdentityGuidance = "Use the exact inference ID returned by Cludia. E means Ergo and is the default for new workspaces. Keep recorded prefixes and use J for metadata-free files until reviewed convert-ergo. Its JSON inferenceRenames map includes surviving history. Never infer pairs from suffixes. Review history loss before renumbering. E7 and J7 are distinct even with identical sources and target. Preserve symbolic labels."
 
 type scriptedAuthoringGuidance struct {
 	InferenceIdentity                     string `json:"inference_identity"`
@@ -194,7 +194,7 @@ func runGuidance(args []string, stdout, stderr io.Writer) error {
 	fmt.Fprintln(stdout, "- Text edits require --same-proposition; Cludia does not verify semantic equivalence.")
 	fmt.Fprintln(stdout, "- Truth- and kind-only edits do not require --same-proposition.")
 	fmt.Fprintln(stdout, "- Slugs are optional mutable aliases with one current value and no retained alias history.")
-	fmt.Fprintln(stdout, "- Focused authoring uses monotonic P/L/C/CP and inference IDs. E and J share one counter. New workspaces use J. Ordinary mutations preserve deletion gaps.")
+	fmt.Fprintln(stdout, "- Focused authoring uses monotonic P/L/C/CP and inference IDs. E and J share one counter. New workspaces use E. Ordinary mutations preserve deletion gaps.")
 	fmt.Fprintln(stdout, "- "+inferenceIdentityGuidance)
 	fmt.Fprintln(stdout, "- Promoting an existing premise to a lemma retires its P ID, assigns the next L ID, rewrites modeled references, and reports previous_id/current_id plus an external-reference warning.")
 	fmt.Fprintln(stdout, "- Scripted capture must not predict generated IDs across mutations; omit --id and read statement.id from each successful add --json result.")

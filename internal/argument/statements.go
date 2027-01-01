@@ -78,6 +78,7 @@ func InitializeDocument(options InitializeOptions) (*Document, Statement, error)
 		Junctors:   []Junctor{},
 		Defeats:    []Defeat{},
 	}
+	SetNextIDs(doc, DefaultNextIDs())
 	next, statement, err := addStatement(doc, options.Statement)
 	return next, statement, err
 }

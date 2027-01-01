@@ -76,9 +76,49 @@ The legacy and Ergo samples describe a prefix-only change *when the source
 mapping establishes that correspondence*. A matching suffix alone cannot
 establish it. In the distinct sample, E7 and J7 both exist and only J7
 is defeated. A proposed J7 to E7 conversion there must report both IDs
-before writing. Preserve prose, symbolic names and prior receipts. D87
-provides no implicit aliases or conversion. D89 must carry the shared
-counter forward including gaps. See [ADR 0018](decisions/0018-ergo-labels.md).
+before writing. Preserve prose, symbolic names and prior receipts. D89
+preserves gaps and establishes correspondence only through reviewed
+conversion. See [ADR 0019](decisions/0019-ergo-writer.md).
+
+### Synchronizing an existing import
+
+Use Concludia **0.76.0 or later** for D88 import and label comparison.
+D86 enabled DSL reading and Cludia 1.6.0 (D87) enabled both file generations.
+D89 changes the local writer independently of D90 server label migration.
+For a new graph use the schema 3 snapshot unchanged.
+
+For an existing destination, keep its graph and original source namespace.
+Read `inferenceRenames` from `convert-ergo FILE --dry-run --json` on the
+converted workspace. Check that `changed` is false. The complete map
+survives ordinary saves in the v2 counter. It is absent from portable DSL.
+Use the same workspace revision for the receipt and graph. For list and
+component take incoming IDs from `junctors[].id`, for root from
+`document.junctors[].id`.
+Intersect the actual conversion pairs with the exact incoming inference
+IDs in this slice and the original J identities verified at that destination.
+For example, send this field beside `graphId` and `cludia` on incremental
+preview, apply, retries and later comparisons, including label preview.
+
+```json
+{"inferenceRenames":{"J42":"E42","J7":"E7"}}
+```
+
+Omit newly authored E IDs and rows absent at either end. Stop on uncertain
+identity. A default-source J key may have been a DSL position, even with
+a saved mapping. Check independent import records and native JSON. When
+required, supply verified native `bindings` keyed by incoming E IDs.
+Cludia cannot derive those bindings. Check `previousLocalId`, `localId`,
+`serverId` and scoped objections. A pure conversion must add no reasoning
+and leave reviews intact. Incremental import alone leaves display labels
+alone. Use a separate reviewed native label operation. Finish pending
+requests before changing writers and retain original inputs for retries.
+
+D90 should check the converted fixtures against the same native identities.
+D95 should rehearse rollback on copies, including source mappings, reviews,
+Views, links, historical notices and collision exceptions. Treat explicit
+renumbering as a separate reconciliation. Concludia accepts canonical E/J
+inference numbers below 2147483647 for JSON import. Portable DSL supports
+a broader set of labels.
 
 ## Single-source interchange
 
@@ -89,12 +129,12 @@ inference. In particular, these are two independent claims.
 argument example "Forecast"
 premise P1 ::T "Rain and wind are forecast."
 conclusion C1 "Rain is forecast."
-  <- AND#J7(P1)
-  <- AND#J8(P1)
-undercut CP1 ::T "The first reading uses an expired forecast." -> inference J7:target C1
+  <- AND#E7(P1)
+  <- AND#E8(P1)
+undercut CP1 ::T "The first reading uses an expired forecast." -> inference E7:target C1
 ```
 
-Only J7 is undercut. Use explicit labels across edits and products.
+Only E7 is undercut. Use explicit labels across edits and products.
 Concludia assigns internal IDs by clause position. Cludia preserves earlier
 local numbering and writes explicit labels on export. For a warning about
 ambiguous historical numbering, inspect the target and label the intended

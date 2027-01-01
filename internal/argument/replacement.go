@@ -183,7 +183,7 @@ func ReplaceStatement(doc *Document, options ReplacementOptions) (*Document, Rep
 		result.OldDeleted = true
 	}
 	if deletionAllocator != nil && (len(removeSet) > 0 || result.OldDeleted) {
-		deletionAllocator.Persist(next)
+		deletionAllocator.persistRemoval(next, removeSet)
 	}
 	result.Applicable = len(result.Blockers) == 0
 	if !result.Applicable {

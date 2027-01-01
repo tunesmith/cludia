@@ -42,21 +42,21 @@ func TestSingleSourceAuthorRepairAndRemoval(t *testing.T) {
 	singleSourceCommand(t, path, "derive_sources_too_few", "derive", path, "--source", "P1", "--target-text", "One")
 	singleSourceCommand(t, path, "", "derive", path, "--source", "P1", "--target-text", "One", "--allow-single-source")
 	singleSourceCommand(t, path, "", "challenge", path, "L1", "--text", "Exception")
-	singleSourceCommand(t, path, "junctor_sources_too_few", "remove-source", path, "J1", "--source", "P1")
-	singleSourceCommand(t, path, "junctor_has_undercuts", "remove-junctor", path, "J1")
+	singleSourceCommand(t, path, "junctor_sources_too_few", "remove-source", path, "E1", "--source", "P1")
+	singleSourceCommand(t, path, "junctor_has_undercuts", "remove-junctor", path, "E1")
 	singleSourceCommand(t, path, "statement_has_defeats", "delete", path, "P1")
-	singleSourceCommand(t, path, "", "replace-source", path, "J1", "--from", "P1", "--to", "P2")
-	singleSourceCommand(t, path, "", "add-source", path, "J1", "--source", "P1")
-	singleSourceCommand(t, path, "junctor_sources_too_few", "remove-source", path, "J1", "--source", "P2")
+	singleSourceCommand(t, path, "", "replace-source", path, "E1", "--from", "P1", "--to", "P2")
+	singleSourceCommand(t, path, "", "add-source", path, "E1", "--source", "P1")
+	singleSourceCommand(t, path, "junctor_sources_too_few", "remove-source", path, "E1", "--source", "P2")
 	singleSourceCommand(t, path, "relation_cycle", "derive", path, "--allow-single-source", "--source", "L1", "--target", "P1")
 	doc := argfile.Load(path).Document
-	if got := doc.Junctors[0]; got.ID != "J1" || strings.Join(got.Sources, ",") != "P2,P1" || doc.Defeats[0].JunctorID != "J1" {
+	if got := doc.Junctors[0]; got.ID != "E1" || strings.Join(got.Sources, ",") != "P2,P1" || doc.Defeats[0].JunctorID != "E1" {
 		t.Fatal(doc)
 	}
 	singleSourceCommand(t, path, "", "remove-counterpoint", path, "CP1")
-	singleSourceCommand(t, path, "", "remove-junctor", path, "J1")
+	singleSourceCommand(t, path, "", "remove-junctor", path, "E1")
 	singleSourceCommand(t, path, "", "derive", path, "--allow-single-source", "--source", "P2", "--target", "L1")
-	if got := argfile.Load(path).Document.Junctors[0].ID; got != "J2" {
+	if got := argfile.Load(path).Document.Junctors[0].ID; got != "E2" {
 		t.Fatal(got)
 	}
 }
@@ -75,14 +75,14 @@ func TestBatchSingleSourceOptInAndScopedDefeat(t *testing.T) {
 	writeProcessFixture(t, input, strings.Replace(batch, "false", "true", 1))
 	singleSourceCommand(t, path, "", "add-batch", path, "--input", input)
 	singleSourceCommand(t, path, "challenge_inference_ambiguous", "challenge", path, "L1", "--text", "Which?")
-	for _, id := range []string{"J1", "J2"} {
+	for _, id := range []string{"E1", "E2"} {
 		var ledger ledgerOutput
 		data := singleSourceCommand(t, path, "", "ledger", path, "L1", "--inference", id)
 		if err := json.Unmarshal(data, &ledger); err != nil {
 			t.Fatal(err)
 		}
 		selected := ledger.SelectedInference
-		if selected == nil || selected.Junctor.ID != id || selected.DisabledByUndercut != (id == "J2") || selected.OtherRoutesAffectTruth != (id == "J2") || len(ledger.Rows) != 2 || ledger.Rows[1].EffectiveTruth != argument.TruthTrue {
+		if selected == nil || selected.Junctor.ID != id || selected.DisabledByUndercut != (id == "E2") || selected.OtherRoutesAffectTruth != (id == "E2") || len(ledger.Rows) != 2 || ledger.Rows[1].EffectiveTruth != argument.TruthTrue {
 			t.Fatal(string(data))
 		}
 	}
@@ -91,7 +91,7 @@ func TestBatchSingleSourceOptInAndScopedDefeat(t *testing.T) {
 	output := filepath.Join(t.TempDir(), "root.arg")
 	singleSourceCommand(t, path, "", "export", path, "--root", "L1", "--output", output)
 	doc := argfile.Load(output).Document
-	if len(doc.Statements) != 5 || len(doc.Junctors) != 2 || len(doc.Defeats) != 3 || doc.Defeats[0].JunctorID != "J2" || doc.Defeats[2].To != "CP2" {
+	if len(doc.Statements) != 5 || len(doc.Junctors) != 2 || len(doc.Defeats) != 3 || doc.Defeats[0].JunctorID != "E2" || doc.Defeats[2].To != "CP2" {
 		t.Fatal(doc)
 	}
 }

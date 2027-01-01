@@ -1,0 +1,21 @@
+{
+  "schema_version": 2,
+  "action": "convert-ergo",
+  "dry_run": true,
+  "changed": false,
+  "profile": "cludia",
+  "document": {
+    "id": "ergo",
+    "title": "Ergo identity check"
+  },
+  "proposed_renames": {},
+  "inferenceRenames": {
+    "J42": "E42",
+    "J7": "E7"
+  },
+  "next_ids_before": "v2;P=2;L=1;C=2;CP=2;E=50;renames=J42:E42,J7:E7",
+  "next_ids_after": "v2;P=2;L=1;C=2;CP=2;E=50;renames=J42:E42,J7:E7",
+  "plan_token": "6fed7497021fd80c2b15575cc7ac72df49e010971db5388cca9b522fa66fb521",
+  "changes": [],
+  "diagnostics": []
+}

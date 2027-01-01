@@ -228,7 +228,7 @@ func TestAddBatchV2AuthorsStatementsRelationsAndDefeatsAtomically(t *testing.T) 
 	if got := dryRun.Statements[0]; got.Key != "target" || got.Statement.ID != "L1" || got.Statement.Role != argument.RoleLemma || got.Statement.Truth != argument.TruthUnknown {
 		t.Fatalf("final target mapping = %#v", got)
 	}
-	if got := dryRun.Derivations[0]; got.Key != "needle-inference" || got.Junctor.ID != "J1" || got.Junctor.Target != "L1" {
+	if got := dryRun.Derivations[0]; got.Key != "needle-inference" || got.Junctor.ID != "E1" || got.Junctor.Target != "L1" {
 		t.Fatalf("derivation mapping = %#v", got)
 	}
 	if len(dryRun.RoleChanges) != 0 || len(dryRun.TruthChanges) != 0 {
@@ -254,7 +254,7 @@ func TestAddBatchV2AuthorsStatementsRelationsAndDefeatsAtomically(t *testing.T) 
 	if _, ok := parsed.Document.Statement("P3"); ok {
 		t.Fatal("batch consumed a transient premise ID for the derived target")
 	}
-	if value, _ := parsed.Document.MetadataValue(argument.NextIDsMetadataKey); value != "v1;P=3;L=2;C=1;CP=3;J=2" {
+	if value, _ := parsed.Document.MetadataValue(argument.NextIDsMetadataKey); value != "v1;P=3;L=2;C=1;CP=3;E=2" {
 		t.Fatalf("allocator state = %q", value)
 	}
 	evaluated, err := evaluation.Evaluate(parsed.Document)
@@ -351,7 +351,7 @@ func TestAddBatchWarnsForOversizedDerivation(t *testing.T) {
 		t.Fatalf("batch: %v\nstderr: %s", err, stderr.String())
 	}
 	var output batchAuthorOutput
-	if err := json.Unmarshal(stdout.Bytes(), &output); err != nil || len(output.Diagnostics) != 1 || output.Diagnostics[0].Code != "concludia_junctor_sources_many" || output.Diagnostics[0].Element != "J1" {
+	if err := json.Unmarshal(stdout.Bytes(), &output); err != nil || len(output.Diagnostics) != 1 || output.Diagnostics[0].Code != "concludia_junctor_sources_many" || output.Diagnostics[0].Element != "E1" {
 		t.Fatalf("batch diagnostics = %#v, err %v", output.Diagnostics, err)
 	}
 	if len(output.Derivations) != 1 || len(output.Derivations[0].Junctor.Sources) != 4 {

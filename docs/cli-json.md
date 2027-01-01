@@ -79,7 +79,7 @@ In grounded evaluation v2, each `evaluation.junctors[]` entry identifies
 `id` and `target`. Its `effective_truth` measures the source group. Its
 `status` is `independent`, `circular`, `defeated`, `unproven` or
 `unsupported_loop`. For a circular use, `circular_sources` lists the true
-sources lost when withholding the target. For example J19 can have truth T,
+sources lost when withholding the target. For example E19 can have truth T,
 status circular and sources lost ["L16"] while L8 remains T. Evaluated
 junctor summaries, Ledger derivations and selected inferences also expose
 status and optional witnesses. Durable `root.document` remains unchanged.
@@ -164,3 +164,36 @@ retry only by obtaining a fresh plan when the prior outcome is unknown.
 | JSON validation/domain failure | Nonzero | One failure object | Empty | None |
 | Stale JSON apply token | Nonzero | One failure object | Empty | None |
 | Usage or flag failure | Nonzero | Empty | Human usage/error | None |
+
+## Ergo conversion
+
+New workspaces use E. Historical files without a counter use J, and
+recorded prefixes govern allocation and renumbering. Run
+`convert-ergo FILE --dry-run --json`, inspect the full result, then run
+`convert-ergo FILE --apply-token TOKEN --json` with its `plan_token`.
+The schema 2 receipt has `schema_version`, `action` (`convert-ergo`),
+`dry_run`, `changed`, `profile`, `document`, `plan_token`, `changes`,
+`diagnostics` and the following fields.
+
+- `next_ids_before` and `next_ids_after` are effective v1 or v2 metadata
+  strings including the prefix. A counter-only switch counts as a change.
+- `proposed_renames` maps just the J IDs converted by this operation.
+  A repeat returns `{}` here, including in the apply receipt.
+- `inferenceRenames` is the complete surviving original-to-current map
+  after the proposed or applied operation. For synchronization use an
+  applied receipt or a fresh no-change preview. The empty map is `{}`.
+  Keep this field separate from the schema 3 graph.
+  Filter it as described in [interoperability](concludia-interoperability.md).
+
+`ergo_id_collision` identifies each blocked source and names its occupied
+destination. `ergo_plan_stale` requires another preview. Neither returns
+an applicable token. A no-op has `changed: false` and `changes: []`.
+See the [repeat receipt](../testdata/ergo/converted.repeat.json).
+`ergo_history_requires_v2` warns when the workspace first requires the
+new reader. `ergo_serialization_failed` blocks a lossy round trip.
+On `ergo_save_failed`, inspect the workspace before retrying.
+
+Renumber preview and apply report one `ergo_history_removed` warning
+per lost pair. Its `element` is the pre-renumber E ID. Join against
+the preceding conversion map for the historical J ID. An unchanged
+inference keeps its pair even if statement IDs change.

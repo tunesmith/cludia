@@ -38,14 +38,14 @@ func TestAllDefeatScopesCanBeAuthored(t *testing.T) {
 
 	stdout.Reset()
 	stderr.Reset()
-	if err := run([]string{"undercut", path, "J1", "--text", "The sources do not suffice", "--json"}, &stdout, &stderr); err != nil {
+	if err := run([]string{"undercut", path, "E1", "--text", "The sources do not suffice", "--json"}, &stdout, &stderr); err != nil {
 		t.Fatalf("undercut: %v", err)
 	}
 	var undercut defeatMutationOutput
 	if err := json.Unmarshal(stdout.Bytes(), &undercut); err != nil {
 		t.Fatal(err)
 	}
-	if undercut.Counterpoint.ID != "CP2" || undercut.Defeat.Scope != argument.DefeatInference || undercut.Defeat.JunctorID != "J1" || undercut.Defeat.AtTarget != "L1" {
+	if undercut.Counterpoint.ID != "CP2" || undercut.Defeat.Scope != argument.DefeatInference || undercut.Defeat.JunctorID != "E1" || undercut.Defeat.AtTarget != "L1" {
 		t.Fatalf("undercut output = %#v", undercut)
 	}
 
@@ -77,9 +77,9 @@ func TestChallengeRoutesPremiseDerivedStatementCounterpointAndJunctor(t *testing
 		wantJunctor string
 	}{
 		{target: "P1", text: "Challenge the premise", wantScope: argument.DefeatPremise, wantTo: "P1"},
-		{target: "L1", text: "Challenge its only derivation", wantScope: argument.DefeatInference, wantJunctor: "J1"},
+		{target: "L1", text: "Challenge its only derivation", wantScope: argument.DefeatInference, wantJunctor: "E1"},
 		{target: "CP1", text: "Challenge the counterpoint", wantScope: argument.DefeatCounterpoint, wantTo: "CP1"},
-		{target: "J1", text: "Challenge the junctor directly", wantScope: argument.DefeatInference, wantJunctor: "J1"},
+		{target: "E1", text: "Challenge the junctor directly", wantScope: argument.DefeatInference, wantJunctor: "E1"},
 	}
 	for index, tt := range tests {
 		var stdout, stderr bytes.Buffer
@@ -131,7 +131,7 @@ func TestChallengeDerivedStatementRequiresExplicitAmbiguousInference(t *testing.
 	if err := json.Unmarshal(stdout.Bytes(), &failure); err != nil {
 		t.Fatal(err)
 	}
-	if len(failure.Diagnostics) != 1 || failure.Diagnostics[0].Code != "challenge_inference_ambiguous" || !strings.Contains(failure.Diagnostics[0].Message, "J1, J2") || !strings.Contains(failure.Diagnostics[0].Message, "--inference") {
+	if len(failure.Diagnostics) != 1 || failure.Diagnostics[0].Code != "challenge_inference_ambiguous" || !strings.Contains(failure.Diagnostics[0].Message, "E1, E2") || !strings.Contains(failure.Diagnostics[0].Message, "--inference") {
 		t.Fatalf("ambiguous challenge diagnostics = %#v", failure.Diagnostics)
 	}
 	after, err := os.ReadFile(path)
@@ -141,14 +141,14 @@ func TestChallengeDerivedStatementRequiresExplicitAmbiguousInference(t *testing.
 
 	stdout.Reset()
 	stderr.Reset()
-	if err := run([]string{"challenge", path, "L1", "--inference", "J2", "--text", "Selected challenge", "--json"}, &stdout, &stderr); err != nil {
+	if err := run([]string{"challenge", path, "L1", "--inference", "E2", "--text", "Selected challenge", "--json"}, &stdout, &stderr); err != nil {
 		t.Fatalf("selected challenge: %v\nstderr: %s", err, stderr.String())
 	}
 	var output defeatMutationOutput
 	if err := json.Unmarshal(stdout.Bytes(), &output); err != nil {
 		t.Fatal(err)
 	}
-	if output.Defeat.JunctorID != "J2" || output.Defeat.AtTarget != "L1" {
+	if output.Defeat.JunctorID != "E2" || output.Defeat.AtTarget != "L1" {
 		t.Fatalf("selected challenge output = %#v", output)
 	}
 }
@@ -164,7 +164,7 @@ func TestChallengeDoesNotGuessAcrossSingleAndMultiSourceInferences(t *testing.T)
 	if err := json.Unmarshal(stdout.Bytes(), &failure); err != nil {
 		t.Fatal(err)
 	}
-	if len(failure.Diagnostics) != 1 || failure.Diagnostics[0].Code != "challenge_inference_ambiguous" || !strings.Contains(failure.Diagnostics[0].Message, "J3, J4") || !strings.Contains(failure.Diagnostics[0].Message, "--inference JUNCTOR") {
+	if len(failure.Diagnostics) != 1 || failure.Diagnostics[0].Code != "challenge_inference_ambiguous" || !strings.Contains(failure.Diagnostics[0].Message, "J3, J4") || !strings.Contains(failure.Diagnostics[0].Message, "--inference INFERENCE") {
 		t.Fatalf("single-source diagnostics = %#v", failure.Diagnostics)
 	}
 }
@@ -276,7 +276,7 @@ func TestRemoveCounterpointRequiresLeafFirstAndSupportsDryRun(t *testing.T) {
 func TestRemovingUndercutAllowsJunctorRemoval(t *testing.T) {
 	path := repairWorkspace(t)
 	var stdout, stderr bytes.Buffer
-	if err := run([]string{"undercut", path, "J1", "--text", "Challenge"}, &stdout, &stderr); err != nil {
+	if err := run([]string{"undercut", path, "E1", "--text", "Challenge"}, &stdout, &stderr); err != nil {
 		t.Fatal(err)
 	}
 	stdout.Reset()
@@ -286,7 +286,7 @@ func TestRemovingUndercutAllowsJunctorRemoval(t *testing.T) {
 	}
 	stdout.Reset()
 	stderr.Reset()
-	if err := run([]string{"remove-junctor", path, "J1"}, &stdout, &stderr); err != nil {
+	if err := run([]string{"remove-junctor", path, "E1"}, &stdout, &stderr); err != nil {
 		t.Fatalf("remove junctor after undercut: %v", err)
 	}
 }

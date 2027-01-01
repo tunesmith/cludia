@@ -36,9 +36,9 @@ func TestGroundedLoopLifecycle(t *testing.T) {
 	call("add-batch", "--input", input, "--dry-run")
 	call("add-batch", "--input", input)
 	d := argfile.Load(path).Document
-	j, _ := d.Junctor("J3")
+	j, _ := d.Junctor("E3")
 	a := j.Target
-	j, _ = d.Junctor("J4")
+	j, _ = d.Junctor("E4")
 	b := j.Target
 	check := func(want evaluation.Status, truth argument.Truth, exportable bool) {
 		t.Helper()
@@ -62,7 +62,7 @@ func TestGroundedLoopLifecycle(t *testing.T) {
 		}
 		found := false
 		for _, j := range row.Derivations {
-			if j.ID == "J2" {
+			if j.ID == "E2" {
 				found = j.Status == want && (want != evaluation.Circular || strings.Join(j.CircularSources, ",") == b)
 			}
 		}
@@ -71,15 +71,15 @@ func TestGroundedLoopLifecycle(t *testing.T) {
 		}
 	}
 	check(evaluation.Independent, argument.TruthTrue, true)
-	call("undercut", "J4", "--text", "Exception to the second ground")
+	call("undercut", "E4", "--text", "Exception to the second ground")
 	check(evaluation.Circular, argument.TruthTrue, false)
 	var human bytes.Buffer
 	if err := run([]string{"ledger", path, a}, &human, &human); err != nil || !strings.Contains(human.String(), "circular") {
 		t.Fatal(err, human.String())
 	}
-	singleSourceCommand(t, path, "relation_cycle", "add-source", path, "J1", "--source", "P1", "--dry-run")
-	singleSourceCommand(t, path, "relation_cycle", "add-source", path, "J1", "--source", "P1")
-	call("undercut", "J3", "--text", "Exception to the first ground")
+	singleSourceCommand(t, path, "relation_cycle", "add-source", path, "E1", "--source", "P1", "--dry-run")
+	singleSourceCommand(t, path, "relation_cycle", "add-source", path, "E1", "--source", "P1")
+	call("undercut", "E3", "--text", "Exception to the first ground")
 	check(evaluation.Unsupported, argument.TruthUnknown, false)
 	call("validate")
 	out := filepath.Join(t.TempDir(), "root.arg")

@@ -250,5 +250,5 @@ func writeListUsage(w io.Writer) {
 
 func writeShowUsage(w io.Writer) {
 	fmt.Fprintln(w, "Usage: cludia show [--relations] [--json] FILE ELEMENT")
-	fmt.Fprintln(w, "Show a statement or junctor by id or statement slug.")
+	fmt.Fprintln(w, "Show a statement or inference by id or statement slug.")
 }

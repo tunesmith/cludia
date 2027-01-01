@@ -72,7 +72,7 @@ func runEvaluate(args []string, stdout, stderr io.Writer) error {
 		}
 		fmt.Fprintln(stdout)
 	}
-	fmt.Fprintln(stdout, "Junctors:")
+	fmt.Fprintln(stdout, "Inferences:")
 	for _, junctor := range result.Junctors {
 		fmt.Fprintf(stdout, "%s → %s\teffective %s\t%s\n", junctor.ID, junctor.Target, junctor.EffectiveTruth, junctor.Status)
 		if len(junctor.CircularSources) > 0 {

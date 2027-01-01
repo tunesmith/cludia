@@ -61,7 +61,7 @@ func TestCheckedInVersionOutput(t *testing.T) {
 		if err := run(args, &stdout, &stderr); err != nil {
 			t.Fatalf("%v: %v", args, err)
 		}
-		if stdout.String() != "cludia v1.6.0\n" || stderr.Len() != 0 {
+		if stdout.String() != "cludia v1.7.0\n" || stderr.Len() != 0 {
 			t.Fatalf("%v: stdout=%q stderr=%q", args, stdout.String(), stderr.String())
 		}
 	}
@@ -118,7 +118,7 @@ func TestHelpCommandShowsSubcommandUsage(t *testing.T) {
 	if err := run([]string{"help", "challenge"}, &stdout, &stderr); err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(stdout.String(), "--inference JUNCTOR") {
+	if !strings.Contains(stdout.String(), "--inference INFERENCE") {
 		t.Fatalf("challenge help = %q", stdout.String())
 	}
 }

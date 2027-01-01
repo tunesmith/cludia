@@ -40,7 +40,7 @@ func TestDeriveCreatesLemmaAndANDJunctor(t *testing.T) {
 	if output.Target.ID != "L1" || output.Target.Role != argument.RoleLemma || output.Target.Kind != argument.KindValue {
 		t.Fatalf("target = %#v", output.Target)
 	}
-	if output.Junctor.ID != "J1" || output.Junctor.Connector != argument.ConnectorAND || output.Junctor.Target != "L1" {
+	if output.Junctor.ID != "E1" || output.Junctor.Connector != argument.ConnectorAND || output.Junctor.Target != "L1" {
 		t.Fatalf("junctor = %#v", output.Junctor)
 	}
 	if len(output.Junctor.Sources) != 2 || output.Junctor.Sources[0] != "P1" || output.Junctor.Sources[1] != "P2" {
@@ -75,7 +75,7 @@ func TestDeriveWarnsWhenNewJunctorExceedsPreferredSourceCount(t *testing.T) {
 	if err := json.Unmarshal(stdout.Bytes(), &output); err != nil {
 		t.Fatal(err)
 	}
-	if len(output.Diagnostics) != 1 || output.Diagnostics[0].Code != "concludia_junctor_sources_many" || output.Diagnostics[0].Element != "J1" || output.Diagnostics[0].Severity != diagnostic.SeverityWarning {
+	if len(output.Diagnostics) != 1 || output.Diagnostics[0].Code != "concludia_junctor_sources_many" || output.Diagnostics[0].Element != "E1" || output.Diagnostics[0].Severity != diagnostic.SeverityWarning {
 		t.Fatalf("diagnostics = %#v", output.Diagnostics)
 	}
 	if len(output.Junctor.Sources) != 4 {
@@ -176,7 +176,7 @@ func TestDerivePromotionRewritesExistingReferencesAndRootMetadata(t *testing.T) 
 		t.Fatalf("promotion output = %#v", output)
 	}
 	saved := argfile.ParseFile(path).Document
-	existing, exists := saved.Junctor("J1")
+	existing, exists := saved.Junctor("E1")
 	if !exists || existing.Sources[0] != "L2" {
 		t.Fatalf("existing reference was not rewritten: %#v, exists %t", existing, exists)
 	}
@@ -253,7 +253,7 @@ func TestFailedExplicitDeriveDoesNotConsumeTargetOrJunctorIDs(t *testing.T) {
 	var stdout, stderr bytes.Buffer
 	err = run([]string{
 		"derive", path, "--source", "P1", "--source", "P2",
-		"--target-text", "Rejected", "--target-id", "L1", "--junctor-id", "J2", "--json",
+		"--target-text", "Rejected", "--target-id", "L1", "--junctor-id", "E2", "--json",
 	}, &stdout, &stderr)
 	if !errors.Is(err, errValidationFailed) {
 		t.Fatalf("derive error = %v", err)
@@ -274,7 +274,7 @@ func TestFailedExplicitDeriveDoesNotConsumeTargetOrJunctorIDs(t *testing.T) {
 		t.Fatalf("derive after failure: %v", err)
 	}
 	var output deriveOutput
-	if err := json.Unmarshal(stdout.Bytes(), &output); err != nil || output.Target.ID != "L1" || output.Junctor.ID != "J1" {
+	if err := json.Unmarshal(stdout.Bytes(), &output); err != nil || output.Target.ID != "L1" || output.Junctor.ID != "E1" {
 		t.Fatalf("derive after failure = %#v, decode %v", output, err)
 	}
 }

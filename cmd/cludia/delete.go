@@ -101,7 +101,7 @@ func runDelete(args []string, stdout, stderr io.Writer) error {
 		return writeIndentedJSON(stdout, output)
 	}
 	fmt.Fprintf(stdout, "Deleted statement %s:%s\n", result.Statement.ID, result.Statement.Slug)
-	fmt.Fprintf(stdout, "removed: %d junctors\n", len(result.JunctorsRemoved))
+	fmt.Fprintf(stdout, "removed: %d inferences\n", len(result.JunctorsRemoved))
 	fmt.Fprintf(stdout, "components: %d -> %d\n", output.ComponentsBefore, output.ComponentsAfter)
 	if len(newlyIsolated) > 0 {
 		fmt.Fprintf(stdout, "newly isolated: %s\n", strings.Join(newlyIsolated, ", "))

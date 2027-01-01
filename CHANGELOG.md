@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.7.0 (2027-01-01)
+
+- New workspaces allocate E (Ergo) inference IDs. Existing J counters
+  and metadata-free files retain J allocation. Cludia 1.6.0 reads E.
+- Preview and apply `convert-ergo` to move numbered J inferences and
+  their objections to E without compaction. Occupied IDs block conversion.
+  Synchronization requires Concludia 0.76.0 or later. Graph schema 3,
+  batch schema 2 and evaluation schema 2 are unchanged.
+- Workspaces with live conversion pairs require this release. The v2
+  counter prevents Cludia 1.6.0 from rewriting or exporting stale history.
+  Repeat previews expose surviving `inferenceRenames` separately from
+  `proposed_renames`. Deletion prunes history. Renumbering warns on lost
+  pairs. E-native workspaces stay on v1.
+
 ## 1.6.0 (2027-01-01)
 
 - Read v1 `E` (Ergo) and historical `J` inference counters. Keep the recorded

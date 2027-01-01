@@ -53,7 +53,7 @@ func TestDeleteIsolatedStatementDryRunAndMutation(t *testing.T) {
 func TestDeleteRequiresAttachedUndercutRemovalFirst(t *testing.T) {
 	path := repairWorkspace(t)
 	var stdout, stderr bytes.Buffer
-	if err := run([]string{"undercut", path, "J1", "--text", "Challenge"}, &stdout, &stderr); err != nil {
+	if err := run([]string{"undercut", path, "E1", "--text", "Challenge"}, &stdout, &stderr); err != nil {
 		t.Fatal(err)
 	}
 	stdout.Reset()
@@ -83,7 +83,7 @@ func TestDeleteRequiresAttachedUndercutRemovalFirst(t *testing.T) {
 	if err := json.Unmarshal(stdout.Bytes(), &output); err != nil {
 		t.Fatal(err)
 	}
-	if len(output.JunctorsRemoved) != 1 || output.JunctorsRemoved[0].ID != "J1" || len(output.DefeatsRemoved) != 0 || len(output.NewlyIsolated) == 0 {
+	if len(output.JunctorsRemoved) != 1 || output.JunctorsRemoved[0].ID != "E1" || len(output.DefeatsRemoved) != 0 || len(output.NewlyIsolated) == 0 {
 		t.Fatalf("incident removal plan = %#v", output)
 	}
 	stdout.Reset()

@@ -168,7 +168,7 @@ cludia list case.arg --state isolated --json
 cludia show case.arg footprints-at-wall --relations --json
 cludia component case.arg footprints-at-wall --json
 cludia top case.arg --challenged --limit 20 --offset 0 --json
-cludia ledger case.arg finding --inference J12 --json
+cludia ledger case.arg finding --inference E12 --json
 ```
 
 The default ledger includes every incoming justification at its root. When the
@@ -259,7 +259,7 @@ such speculative material in conversation or an adjacent note. If a real,
 case-specific objection remains:
 
 ```bash
-cludia undercut case.arg J1 \
+cludia undercut case.arg E1 \
   --text "The gate log records a vehicle beside the wall during the relevant interval." \
   --json
 ```
@@ -270,14 +270,14 @@ junctor and its undercut may remain while that work is in progress, or even
 alongside a repaired replacement until the author explicitly removes it. This
 is valid living-workspace state, not a save or export error.
 
-For example, suppose `J1(P1, P2) -> C1` is undercut because a bridge premise is
+For example, suppose `E1(P1, P2) -> C1` is undercut because a bridge premise is
 missing. A repair can proceed in either of two explicit ways:
 
-- add the bridge premise to `J1`, changing the sufficiency claim; or
-- create `J2(P1, P2, P3) -> C1`, then remove `J1` when its history is no longer
+- add the bridge premise to `E1`, changing the sufficiency claim; or
+- create `E2(P1, P2, P3) -> C1`, then remove `E1` when its history is no longer
   useful in the active workspace.
 
-Until removal, `J1` still means that its sources were authored as sufficient;
+Until removal, `E1` still means that its sources were authored as sufficient;
 the undercut records that this claim is contested or presently rejected. The
 tool preserves both claims and does not decide which one is semantically right.
 
@@ -289,7 +289,7 @@ caller must select one explicitly:
 
 ```bash
 cludia challenge case.arg crossed-wall \
-  --inference J1 \
+  --inference E1 \
   --text "The sources leave another physically possible exit." \
   --json
 ```
@@ -299,7 +299,7 @@ atomic operation rather than temporarily adding a third source and then
 removing the old one:
 
 ```bash
-cludia replace-source case.arg J1 \
+cludia replace-source case.arg E1 \
   --from wrong-source \
   --to corrected-source \
   --dry-run --json
@@ -361,8 +361,8 @@ reviewed:
 
 ```bash
 cludia replace case.arg old-finding --with corrected-finding \
-  --retarget-source J7 \
-  --remove-justification J3 \
+  --retarget-source E7 \
+  --remove-justification E3 \
   --delete-old --dry-run --json
 ```
 

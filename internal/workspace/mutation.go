@@ -44,6 +44,10 @@ func canonicalizeLegacyProfile(doc *argument.Document) {
 
 func LoadValidated(path, override string) (*argument.Document, validation.Profile, []diagnostic.Diagnostic) {
 	parsed := argfile.Load(path)
+	return validateParsed(parsed, override)
+}
+
+func validateParsed(parsed argfile.ParseResult, override string) (*argument.Document, validation.Profile, []diagnostic.Diagnostic) {
 	profile := SelectedProfile(parsed.Document, override)
 	if profile == validation.ProfileCludia {
 		canonicalizeLegacyProfile(parsed.Document)

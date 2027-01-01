@@ -19,6 +19,7 @@ import (
 	"github.com/tunesmith/cludia/internal/argfile"
 	"github.com/tunesmith/cludia/internal/argument"
 	"github.com/tunesmith/cludia/internal/query"
+	"github.com/tunesmith/cludia/internal/workspace"
 )
 
 func TestTopViewWrapsFullTextMarksChallengesAndNavigates(t *testing.T) {
@@ -886,5 +887,35 @@ func TestErgoDetailScopesUndercutByFullID(t *testing.T) {
 		if !ok || !strings.Contains(first, "AND#"+doc.Junctors[0].ID) || strings.Contains(first, "UNDERCUTS") || !strings.Contains(second, "UNDERCUTS") || !strings.Contains(second, "CP1") {
 			t.Fatal(view)
 		}
+	}
+}
+
+func TestErgoReloadAndTopReorder(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "case.arg")
+	doc := testUIDocument()
+	if err := argfile.SaveAtomic(path, doc); err != nil {
+		t.Fatal(err)
+	}
+	m := newModel(path, doc, readDisk(path).version)
+	m.width, m.height = 120, 40
+	preview, err := workspace.ConvertErgo(path, "")
+	if err != nil || preview.Token == "" {
+		t.Fatal(preview, err)
+	}
+	if _, err := workspace.ConvertErgo(path, preview.Token); err != nil {
+		t.Fatal(err)
+	}
+	m = m.refreshFromDisk(readDisk(path))
+	if view := m.openDetail("L2").View(); !strings.Contains(view, "AND#E3") || !strings.Contains(view, "UNDERCUTS") {
+		t.Fatal(view)
+	}
+	updated, cmd := updateWithKey(m, "J")
+	if cmd == nil {
+		t.Fatal(updated.message)
+	}
+	m = applyTeaCmd(updated, cmd)
+	reloaded := argfile.Load(path).Document
+	if query.Top(reloaded)[0].Statement.ID != "P5" || argument.NextJunctorID(reloaded) != "E5" || reloaded.Defeats[2].JunctorID != "E3" || !reflect.DeepEqual(reloaded.Metadata, preview.After.Metadata) {
+		t.Fatal(reloaded, m.message)
 	}
 }

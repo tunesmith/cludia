@@ -5,6 +5,9 @@
 - Partial supersession: ADR 0011 permits monotonic role-driven reidentification
   when a focused derivation promotes a premise to a lemma.
 
+- ADRs 0018 and [0019](0019-ergo-writer.md) refine J allocation and
+  renumbering to use the workspace prefix, initially E for new files.
+
 ## Context
 
 ADR 0007 made statement IDs durable proposition-record identities during

@@ -109,7 +109,7 @@ func runLedger(args []string, stdout, stderr io.Writer) error {
 	fs := flag.NewFlagSet("ledger", flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	jsonOutput := fs.Bool("json", false, "output versioned JSON")
-	inferenceID := fs.String("inference", "", "show only the root branch through this incoming junctor ID")
+	inferenceID := fs.String("inference", "", "show only the root branch through this incoming inference ID")
 	fs.Usage = func() { writeLedgerUsage(fs.Output()) }
 	if err := fs.Parse(flagsFirst(args, map[string]bool{"inference": true})); err != nil {
 		if errors.Is(err, flag.ErrHelp) {
@@ -412,6 +412,6 @@ func writeTopUsage(w io.Writer) {
 }
 
 func writeLedgerUsage(w io.Writer) {
-	fmt.Fprintln(w, "Usage: cludia ledger [--inference JUNCTOR] [--json] FILE STATEMENT")
+	fmt.Fprintln(w, "Usage: cludia ledger [--inference INFERENCE] [--json] FILE STATEMENT")
 	fmt.Fprintln(w, "Show the complete support derivation to a statement, optionally selecting one incoming root junctor.")
 }

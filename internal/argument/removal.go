@@ -69,7 +69,8 @@ func DeleteStatement(doc *Document, reference string) (*Document, DeleteStatemen
 		return nil, DeleteStatementResult{}, mutationError("document_nil", "document is nil", "")
 	}
 	next := doc.Clone()
-	if err := EnsureNextIDs(next); err != nil {
+	allocator, err := NewIDAllocator(next)
+	if err != nil {
 		return nil, DeleteStatementResult{}, err
 	}
 	statement, ok := next.Statement(strings.TrimSpace(reference))
@@ -100,6 +101,7 @@ func DeleteStatement(doc *Document, reference string) (*Document, DeleteStatemen
 		}
 	}
 	next.Junctors = junctors
+	allocator.persistRemoval(next, removedJunctorIDs)
 	statements := make([]Statement, 0, len(next.Statements)-1)
 	for _, candidate := range next.Statements {
 		if candidate.ID != statement.ID {
