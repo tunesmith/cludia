@@ -215,6 +215,6 @@ func writeReplaceUsage(w io.Writer) {
 	fmt.Fprintln(w, "Usage:")
 	fmt.Fprintln(w, "  cludia replace [--json] FILE OLD --with NEW [choices] --dry-run")
 	fmt.Fprintln(w, "  cludia replace [--json] FILE OLD --with NEW [same choices] --apply-token TOKEN")
-	fmt.Fprintln(w, "Choices: --retarget-source JUNCTOR (repeatable), --remove-justification JUNCTOR (repeatable), --retarget-root, --delete-old")
+	fmt.Fprintln(w, "Choices: --retarget-source INFERENCE (repeatable), --remove-justification INFERENCE (repeatable), --retarget-root, --delete-old")
 	fmt.Fprintln(w, "Plan and apply an explicit, state-bound material statement replacement without automatic retarget-all semantics.")
 }

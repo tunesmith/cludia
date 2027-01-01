@@ -87,6 +87,12 @@ func runRenumber(args []string, stdout, stderr io.Writer) error {
 	if diagnostics == nil {
 		diagnostics = []diagnostic.Diagnostic{}
 	}
+	for _, pair := range result.LostRenames {
+		diagnostics = append(diagnostics, diagnostic.Diagnostic{
+			Code: "ergo_history_removed", Severity: diagnostic.SeverityWarning, Element: pair.CurrentID,
+			Message: fmt.Sprintf("Renumbering removes conversion history %s -> %s. Reconcile external identities before synchronizing.", pair.PreviousID, pair.CurrentID),
+		})
+	}
 	if result.IDsChanged {
 		diagnostics = append(diagnostics, diagnostic.Diagnostic{
 			Code:     "external_id_references_unchecked",
@@ -151,7 +157,7 @@ func writeRenumber(w io.Writer, jsonOutput bool, output renumberOutput) error {
 		}
 		fmt.Fprintln(w)
 	}
-	fmt.Fprintln(w, "Junctors:")
+	fmt.Fprintln(w, "Inferences:")
 	for _, mapping := range output.JunctorIDs {
 		fmt.Fprintf(w, "  %s -> %s\n", mapping.PreviousID, mapping.CurrentID)
 	}

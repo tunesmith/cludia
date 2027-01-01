@@ -256,7 +256,7 @@ func writeJunctorMutation(w io.Writer, jsonOutput bool, output junctorMutationOu
 	case "replace-source":
 		fmt.Fprintf(w, "Replaced source %s with %s in %s\n", output.SourceRemoved, output.SourceAdded, output.PreviousJunctor.ID)
 	case "remove-junctor":
-		fmt.Fprintf(w, "Removed junctor %s\n", output.PreviousJunctor.ID)
+		fmt.Fprintf(w, "Removed inference %s\n", output.PreviousJunctor.ID)
 	}
 	if output.DryRun {
 		fmt.Fprintln(w, "dry-run: no file changes written")
@@ -271,21 +271,21 @@ func writeJunctorMutation(w io.Writer, jsonOutput bool, output junctorMutationOu
 }
 
 func writeAddSourceUsage(w io.Writer) {
-	fmt.Fprintln(w, "Usage: cludia add-source [--json] [--dry-run] FILE JUNCTOR --source STATEMENT")
-	fmt.Fprintln(w, "Append an existing statement to an AND junctor after validating the complete workspace.")
+	fmt.Fprintln(w, "Usage: cludia add-source [--json] [--dry-run] FILE INFERENCE --source STATEMENT")
+	fmt.Fprintln(w, "Append an existing statement to an AND inference after validating the complete workspace.")
 }
 
 func writeRemoveSourceUsage(w io.Writer) {
-	fmt.Fprintln(w, "Usage: cludia remove-source [--dry-run] [--json] FILE JUNCTOR --source STATEMENT")
+	fmt.Fprintln(w, "Usage: cludia remove-source [--dry-run] [--json] FILE INFERENCE --source STATEMENT")
 	fmt.Fprintln(w, "Remove a source when at least two distinct sources remain valid.")
 }
 
 func writeReplaceSourceUsage(w io.Writer) {
-	fmt.Fprintln(w, "Usage: cludia replace-source [--dry-run] [--json] FILE JUNCTOR --from STATEMENT --to STATEMENT")
-	fmt.Fprintln(w, "Replace one source in place within an AND junctor after validating the complete workspace.")
+	fmt.Fprintln(w, "Usage: cludia replace-source [--dry-run] [--json] FILE INFERENCE --from STATEMENT --to STATEMENT")
+	fmt.Fprintln(w, "Replace one source in place within an AND inference after validating the complete workspace.")
 }
 
 func writeRemoveJunctorUsage(w io.Writer) {
-	fmt.Fprintln(w, "Usage: cludia remove-junctor [--dry-run] [--json] FILE JUNCTOR")
-	fmt.Fprintln(w, "Remove an AND or OR junctor unless an inference undercut still targets it.")
+	fmt.Fprintln(w, "Usage: cludia remove-junctor [--dry-run] [--json] FILE INFERENCE")
+	fmt.Fprintln(w, "Remove an AND or OR inference unless an inference undercut still targets it.")
 }

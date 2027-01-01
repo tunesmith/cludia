@@ -111,7 +111,8 @@ func RemoveJunctor(doc *Document, reference string) (*Document, RemoveJunctorRes
 		return nil, RemoveJunctorResult{}, mutationError("document_nil", "document is nil", "")
 	}
 	next := doc.Clone()
-	if err := EnsureNextIDs(next); err != nil {
+	allocator, err := NewIDAllocator(next)
+	if err != nil {
 		return nil, RemoveJunctorResult{}, err
 	}
 	junctor, ok := next.Junctor(strings.TrimSpace(reference))
@@ -131,6 +132,7 @@ func RemoveJunctor(doc *Document, reference string) (*Document, RemoveJunctorRes
 		}
 	}
 	next.Junctors = junctors
+	allocator.persistRemoval(next, map[string]bool{previous.ID: true})
 	return next, RemoveJunctorResult{Previous: previous}, nil
 }
 

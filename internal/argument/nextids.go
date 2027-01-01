@@ -5,7 +5,9 @@ package argument
 
 import (
 	"fmt"
+	"maps"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -21,12 +23,13 @@ type NextIDs struct {
 	C  int `json:"C"`
 	CP int `json:"CP"`
 	// Schema 2 renumber receipts retain J for the single inference counter.
-	J    int `json:"J"`
-	ergo bool
+	J       int `json:"J"`
+	ergo    bool
+	history map[string]string // explicit live J-to-E pairs, omitted from schema 2 counter objects
 }
 
 func DefaultNextIDs() NextIDs {
-	return NextIDs{P: 1, L: 1, C: 1, CP: 1, J: 1}
+	return NextIDs{P: 1, L: 1, C: 1, CP: 1, J: 1, ergo: true}
 }
 
 func (ids NextIDs) inferencePrefix() string {
@@ -37,15 +40,41 @@ func (ids NextIDs) inferencePrefix() string {
 }
 
 func (ids NextIDs) MetadataValue() string {
-	return fmt.Sprintf("v1;P=%d;L=%d;C=%d;CP=%d;%s=%d", ids.P, ids.L, ids.C, ids.CP, ids.inferencePrefix(), ids.J)
+	counters := fmt.Sprintf("P=%d;L=%d;C=%d;CP=%d;%s=%d", ids.P, ids.L, ids.C, ids.CP, ids.inferencePrefix(), ids.J)
+	if len(ids.history) == 0 {
+		return "v1;" + counters
+	}
+	pairs := make([]string, 0, len(ids.history))
+	for _, from := range slices.Sorted(maps.Keys(ids.history)) {
+		pairs = append(pairs, from+":"+ids.history[from])
+	}
+	return "v2;" + counters + ";renames=" + strings.Join(pairs, ",")
 }
 
 func ParseNextIDs(value string) (NextIDs, error) {
 	parts := strings.Split(value, ";")
-	if len(parts) != 6 || parts[0] != "v1" {
-		return NextIDs{}, fmt.Errorf("%s must use v1 with P, L, C, CP, and exactly one of J or E", NextIDsMetadataKey)
-	}
 	result := NextIDs{}
+	if len(parts) == 7 && parts[0] == "v2" {
+		raw, ok := strings.CutPrefix(parts[6], "renames=")
+		if !ok || raw == "" {
+			return NextIDs{}, fmt.Errorf("%s v2 requires explicit inference renames", NextIDsMetadataKey)
+		}
+		result.history = make(map[string]string)
+		for pair := range strings.SplitSeq(raw, ",") {
+			from, to, ok := strings.Cut(pair, ":")
+			if !ok || !isNumberedJ(from) || to != "E"+from[1:] || result.history[from] != "" {
+				return NextIDs{}, fmt.Errorf("invalid or duplicate inference rename %q", pair)
+			}
+			n, err := strconv.Atoi(from[1:])
+			if err != nil || n == int(^uint(0)>>1) {
+				return NextIDs{}, fmt.Errorf("inference rename %q exceeds the supported numeric range", pair)
+			}
+			result.history[from] = to
+		}
+		parts = parts[:6]
+	} else if len(parts) != 6 || parts[0] != "v1" {
+		return NextIDs{}, fmt.Errorf("%s requires v1 counters or v2 E counters with inference renames", NextIDsMetadataKey)
+	}
 	seen := map[string]bool{}
 	for _, part := range parts[1:] {
 		name, raw, ok := strings.Cut(part, "=")
@@ -76,6 +105,9 @@ func ParseNextIDs(value string) (NextIDs, error) {
 	if len(seen) != 5 || result.P == 0 || result.L == 0 || result.C == 0 || result.CP == 0 || result.J == 0 {
 		return NextIDs{}, fmt.Errorf("%s must define P, L, C, CP, and one inference counter (J or E) exactly once", NextIDsMetadataKey)
 	}
+	if len(result.history) > 0 && !result.ergo {
+		return NextIDs{}, fmt.Errorf("%s v2 requires an E counter", NextIDsMetadataKey)
+	}
 	return result, nil
 }
 
@@ -96,6 +128,8 @@ func AnonymousSingleAllocator(doc *Document) (*IDAllocator, error) {
 
 func inspectNextIDs(doc *Document, anonymous bool) (stored, observed, effective NextIDs, present bool, stale []string, err error) {
 	stored = DefaultNextIDs()
+	// Missing metadata means a historical file, even if it contains E labels.
+	stored.ergo = false
 	metadataCount := 0
 	if doc != nil {
 		for _, entry := range doc.Metadata {
@@ -110,6 +144,11 @@ func inspectNextIDs(doc *Document, anonymous bool) (stored, observed, effective 
 	}
 	if metadataCount > 1 {
 		return NextIDs{}, observed, NextIDs{}, true, nil, fmt.Errorf("%s metadata appears more than once", NextIDsMetadataKey)
+	}
+	if len(stored.history) > 0 {
+		if err := validateErgoHistory(doc, stored.history); err != nil {
+			return stored, observed, effective, true, nil, err
+		}
 	}
 	present = metadataCount == 1
 	observed, err = observedNextIDs(doc, anonymous && !stored.ergo)
@@ -221,7 +260,7 @@ func CanonicalStatementID(role Role, number int) (string, bool) {
 	return fmt.Sprintf("%s%d", namespace, number), true
 }
 
-func CanonicalJunctorID(number int) string {
+func LegacyJunctorID(number int) string {
 	return fmt.Sprintf("J%d", number)
 }
 

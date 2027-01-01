@@ -3,6 +3,9 @@
 - Accepted 2027-01-01 for Cludia 1.6.0 (D87)
 - Refines ADRs 0009, 0012 and 0015
 
+- [ADR 0019](0019-ergo-writer.md) replaces the new-workspace default
+  and defines explicit conversion. Historical reads remain unchanged.
+
 ## Context
 
 Cludia 1.5.0 already reads E7 as a symbolic name. A file may contain

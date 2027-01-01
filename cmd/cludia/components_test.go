@@ -38,7 +38,7 @@ func TestComponentsListsDeterministicSummaries(t *testing.T) {
 func TestComponentShowsCompleteIslandByJunctor(t *testing.T) {
 	path := componentTestWorkspace(t)
 	var stdout, stderr bytes.Buffer
-	if err := run([]string{"component", "--json", path, "J1"}, &stdout, &stderr); err != nil {
+	if err := run([]string{"component", "--json", path, "E1"}, &stdout, &stderr); err != nil {
 		t.Fatalf("component: %v\nstderr: %s", err, stderr.String())
 	}
 	var raw map[string]json.RawMessage

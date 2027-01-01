@@ -118,7 +118,7 @@ func runComponent(args []string, stdout, stderr io.Writer) error {
 	}
 	if fs.NArg() != 2 {
 		fs.Usage()
-		return fmt.Errorf("component expects a file and statement id, slug, or junctor id")
+		return fmt.Errorf("component expects a file and statement id, slug, or inference id")
 	}
 	doc, profile, diagnostics := loadValidated(fs.Arg(0))
 	if diagnostic.HasErrors(diagnostics) {
@@ -176,7 +176,7 @@ func writeHumanComponent(w io.Writer, output componentOutput) {
 		fmt.Fprintf(w, "\t%s\t%s\n", formatTruthStatus(statement), statement.Text)
 	}
 	for _, junctor := range output.Junctors {
-		fmt.Fprintf(w, "junctor %s#%s(%s) -> %s\t%s\n", junctor.Connector, junctor.ID, strings.Join(junctor.Sources, ", "), junctor.Target, junctor.proofLabel())
+		fmt.Fprintf(w, "inference %s#%s(%s) -> %s\t%s\n", junctor.Connector, junctor.ID, strings.Join(junctor.Sources, ", "), junctor.Target, junctor.proofLabel())
 	}
 	for _, defeat := range output.Defeats {
 		fmt.Fprintf(w, "defeat %s\n", formatDefeat(defeat))
@@ -200,5 +200,5 @@ func plural(count int, singular, plural string) string {
 
 func writeComponentUsage(w io.Writer) {
 	fmt.Fprintln(w, "Usage: cludia component [--json] FILE ELEMENT")
-	fmt.Fprintln(w, "Show the complete component containing a statement, slug, or junctor.")
+	fmt.Fprintln(w, "Show the complete component containing a statement, slug, or inference.")
 }

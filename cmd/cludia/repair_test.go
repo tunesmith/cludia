@@ -17,7 +17,7 @@ import (
 func TestAddSourceUpdatesANDJunctor(t *testing.T) {
 	path := repairWorkspace(t)
 	var stdout, stderr bytes.Buffer
-	if err := run([]string{"add-source", path, "J1", "--source", "P3", "--json"}, &stdout, &stderr); err != nil {
+	if err := run([]string{"add-source", path, "E1", "--source", "P3", "--json"}, &stdout, &stderr); err != nil {
 		t.Fatalf("add-source: %v\nstderr: %s", err, stderr.String())
 	}
 	var raw map[string]json.RawMessage
@@ -41,7 +41,7 @@ func TestAddSourceUpdatesANDJunctor(t *testing.T) {
 func TestAddSourceWarnsOnlyWhenCrossingPreferredSourceCount(t *testing.T) {
 	path := repairWorkspace(t)
 	var stdout, stderr bytes.Buffer
-	if err := run([]string{"add-source", path, "J1", "--source", "P3", "--json"}, &stdout, &stderr); err != nil {
+	if err := run([]string{"add-source", path, "E1", "--source", "P3", "--json"}, &stdout, &stderr); err != nil {
 		t.Fatal(err)
 	}
 	var output junctorMutationOutput
@@ -57,15 +57,15 @@ func TestAddSourceWarnsOnlyWhenCrossingPreferredSourceCount(t *testing.T) {
 	}
 	stdout.Reset()
 	stderr.Reset()
-	if err := run([]string{"add-source", path, "J1", "--source", "P4", "--json"}, &stdout, &stderr); err != nil {
+	if err := run([]string{"add-source", path, "E1", "--source", "P4", "--json"}, &stdout, &stderr); err != nil {
 		t.Fatal(err)
 	}
-	if err := json.Unmarshal(stdout.Bytes(), &output); err != nil || len(output.Diagnostics) != 1 || output.Diagnostics[0].Code != "concludia_junctor_sources_many" || output.Diagnostics[0].Element != "J1" {
+	if err := json.Unmarshal(stdout.Bytes(), &output); err != nil || len(output.Diagnostics) != 1 || output.Diagnostics[0].Code != "concludia_junctor_sources_many" || output.Diagnostics[0].Element != "E1" {
 		t.Fatalf("threshold output = %#v, err %v", output, err)
 	}
 	stdout.Reset()
 	stderr.Reset()
-	if err := run([]string{"add-source", path, "J1", "--source", "P5", "--json"}, &stdout, &stderr); err != nil {
+	if err := run([]string{"add-source", path, "E1", "--source", "P5", "--json"}, &stdout, &stderr); err != nil {
 		t.Fatal(err)
 	}
 	if err := json.Unmarshal(stdout.Bytes(), &output); err != nil || len(output.Diagnostics) != 0 {
@@ -80,7 +80,7 @@ func TestAddSourceCycleFailureLeavesWorkspaceUnchanged(t *testing.T) {
 		t.Fatal(err)
 	}
 	var stdout, stderr bytes.Buffer
-	err = run([]string{"add-source", path, "J1", "--source", "L1", "--json"}, &stdout, &stderr)
+	err = run([]string{"add-source", path, "E1", "--source", "L1", "--json"}, &stdout, &stderr)
 	if !errors.Is(err, errValidationFailed) {
 		t.Fatalf("add-source error = %v", err)
 	}
@@ -93,7 +93,7 @@ func TestAddSourceCycleFailureLeavesWorkspaceUnchanged(t *testing.T) {
 func TestRemoveSourceDryRunAndMutation(t *testing.T) {
 	path := repairWorkspace(t)
 	var stdout, stderr bytes.Buffer
-	if err := run([]string{"add-source", path, "J1", "--source", "P3"}, &stdout, &stderr); err != nil {
+	if err := run([]string{"add-source", path, "E1", "--source", "P3"}, &stdout, &stderr); err != nil {
 		t.Fatal(err)
 	}
 	before, err := os.ReadFile(path)
@@ -102,7 +102,7 @@ func TestRemoveSourceDryRunAndMutation(t *testing.T) {
 	}
 	stdout.Reset()
 	stderr.Reset()
-	if err := run([]string{"remove-source", "--json", path, "J1", "--source", "P2", "--dry-run"}, &stdout, &stderr); err != nil {
+	if err := run([]string{"remove-source", "--json", path, "E1", "--source", "P2", "--dry-run"}, &stdout, &stderr); err != nil {
 		t.Fatalf("remove-source dry-run: %v", err)
 	}
 	var dryRun junctorMutationOutput
@@ -118,7 +118,7 @@ func TestRemoveSourceDryRunAndMutation(t *testing.T) {
 	}
 	stdout.Reset()
 	stderr.Reset()
-	if err := run([]string{"remove-source", path, "J1", "--source", "P2", "--json"}, &stdout, &stderr); err != nil {
+	if err := run([]string{"remove-source", path, "E1", "--source", "P2", "--json"}, &stdout, &stderr); err != nil {
 		t.Fatalf("remove-source: %v", err)
 	}
 	parsed := argfile.ParseFile(path)
@@ -134,7 +134,7 @@ func TestRemoveSourceRejectsSingleSourceRemainder(t *testing.T) {
 		t.Fatal(err)
 	}
 	var stdout, stderr bytes.Buffer
-	err = run([]string{"remove-source", path, "J1", "--source", "P2", "--json"}, &stdout, &stderr)
+	err = run([]string{"remove-source", path, "E1", "--source", "P2", "--json"}, &stdout, &stderr)
 	if !errors.Is(err, errValidationFailed) {
 		t.Fatalf("remove-source error = %v", err)
 	}
@@ -151,7 +151,7 @@ func TestReplaceSourceDryRunAndMutation(t *testing.T) {
 		t.Fatal(err)
 	}
 	var stdout, stderr bytes.Buffer
-	if err := run([]string{"replace-source", "--json", path, "J1", "--from", "P2", "--to", "P3", "--dry-run"}, &stdout, &stderr); err != nil {
+	if err := run([]string{"replace-source", "--json", path, "E1", "--from", "P2", "--to", "P3", "--dry-run"}, &stdout, &stderr); err != nil {
 		t.Fatalf("replace-source dry-run: %v\nstderr: %s", err, stderr.String())
 	}
 	var raw map[string]json.RawMessage
@@ -175,7 +175,7 @@ func TestReplaceSourceDryRunAndMutation(t *testing.T) {
 	}
 	stdout.Reset()
 	stderr.Reset()
-	if err := run([]string{"replace-source", path, "J1", "--from", "P2", "--to", "P3", "--json"}, &stdout, &stderr); err != nil {
+	if err := run([]string{"replace-source", path, "E1", "--from", "P2", "--to", "P3", "--json"}, &stdout, &stderr); err != nil {
 		t.Fatalf("replace-source: %v\nstderr: %s", err, stderr.String())
 	}
 	parsed := argfile.ParseFile(path)
@@ -203,7 +203,7 @@ func TestReplaceSourceFailuresLeaveWorkspaceUnchanged(t *testing.T) {
 				t.Fatal(err)
 			}
 			var stdout, stderr bytes.Buffer
-			err = run([]string{"replace-source", path, "J1", "--from", tt.from, "--to", tt.to, "--json"}, &stdout, &stderr)
+			err = run([]string{"replace-source", path, "E1", "--from", tt.from, "--to", tt.to, "--json"}, &stdout, &stderr)
 			if !errors.Is(err, errValidationFailed) {
 				t.Fatalf("replace-source error = %v", err)
 			}
@@ -229,7 +229,7 @@ func TestReplaceSourceCycleFailureLeavesWorkspaceUnchanged(t *testing.T) {
 		t.Fatal(err)
 	}
 	var stdout, stderr bytes.Buffer
-	err = run([]string{"replace-source", path, "J1", "--from", "P2", "--to", "L1", "--json"}, &stdout, &stderr)
+	err = run([]string{"replace-source", path, "E1", "--from", "P2", "--to", "L1", "--json"}, &stdout, &stderr)
 	if !errors.Is(err, errValidationFailed) {
 		t.Fatalf("replace-source error = %v", err)
 	}
@@ -251,7 +251,7 @@ func TestReplaceSourceRefusesORJunctorWithoutWriting(t *testing.T) {
 		t.Fatal(err)
 	}
 	var stdout, stderr bytes.Buffer
-	err = run([]string{"replace-source", path, "J1", "--from", "P2", "--to", "P3", "--json"}, &stdout, &stderr)
+	err = run([]string{"replace-source", path, "E1", "--from", "P2", "--to", "P3", "--json"}, &stdout, &stderr)
 	if !errors.Is(err, errValidationFailed) {
 		t.Fatalf("replace-source error = %v", err)
 	}
@@ -271,7 +271,7 @@ func TestReplaceSourceRefusesORJunctorWithoutWriting(t *testing.T) {
 func TestRemoveJunctorDryRunAndMutation(t *testing.T) {
 	path := repairWorkspace(t)
 	var stdout, stderr bytes.Buffer
-	if err := run([]string{"remove-junctor", path, "J1", "--dry-run", "--json"}, &stdout, &stderr); err != nil {
+	if err := run([]string{"remove-junctor", path, "E1", "--dry-run", "--json"}, &stdout, &stderr); err != nil {
 		t.Fatalf("remove-junctor dry-run: %v", err)
 	}
 	var raw map[string]json.RawMessage
@@ -280,7 +280,7 @@ func TestRemoveJunctorDryRunAndMutation(t *testing.T) {
 	}
 	assertExactKeys(t, raw, "schema_version", "action", "dry_run", "profile", "document", "previous_junctor", "changes", "diagnostics")
 	var output junctorMutationOutput
-	if err := json.Unmarshal(stdout.Bytes(), &output); err != nil || !output.DryRun || output.PreviousJunctor.ID != "J1" {
+	if err := json.Unmarshal(stdout.Bytes(), &output); err != nil || !output.DryRun || output.PreviousJunctor.ID != "E1" {
 		t.Fatalf("dry-run output = %#v, err %v", output, err)
 	}
 	if parsed := argfile.ParseFile(path); len(parsed.Document.Junctors) != 1 {
@@ -288,7 +288,7 @@ func TestRemoveJunctorDryRunAndMutation(t *testing.T) {
 	}
 	stdout.Reset()
 	stderr.Reset()
-	if err := run([]string{"remove-junctor", "--json", path, "J1"}, &stdout, &stderr); err != nil {
+	if err := run([]string{"remove-junctor", "--json", path, "E1"}, &stdout, &stderr); err != nil {
 		t.Fatalf("remove-junctor: %v", err)
 	}
 	if parsed := argfile.ParseFile(path); len(parsed.Document.Junctors) != 0 {
@@ -302,7 +302,7 @@ func TestRemoveJunctorDryRunAndMutation(t *testing.T) {
 		t.Fatalf("derive after junctor deletion: %v", err)
 	}
 	var derived deriveOutput
-	if err := json.Unmarshal(stdout.Bytes(), &derived); err != nil || derived.Junctor.ID != "J2" {
+	if err := json.Unmarshal(stdout.Bytes(), &derived); err != nil || derived.Junctor.ID != "E2" {
 		t.Fatalf("post-deletion junctor = %#v, decode %v", derived.Junctor, err)
 	}
 }

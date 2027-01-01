@@ -9,6 +9,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 
@@ -60,7 +61,7 @@ func TestRenumberDryRunAndApplyRewriteCompleteWorkspace(t *testing.T) {
 	if len(plan.JunctorIDs) != 3 || plan.JunctorIDs[0].PreviousID != "old-j" || plan.JunctorIDs[0].CurrentID != "J1" || plan.JunctorIDs[2].PreviousID != "J9" || plan.JunctorIDs[2].CurrentID != "J3" {
 		t.Fatalf("junctor mappings = %#v", plan.JunctorIDs)
 	}
-	if plan.NextIDsAfter != (argument.NextIDs{P: 3, L: 2, C: 2, CP: 4, J: 4}) {
+	if !reflect.DeepEqual(plan.NextIDsAfter, argument.NextIDs{P: 3, L: 2, C: 2, CP: 4, J: 4}) {
 		t.Fatalf("next ids after = %#v", plan.NextIDsAfter)
 	}
 	assertDiagnostic(t, plan.Diagnostics, "external_id_references_unchecked")
@@ -174,7 +175,7 @@ func TestRenumberHumanOutputContainsCompleteMappingAndToken(t *testing.T) {
 	if err := run([]string{"renumber", path, "--dry-run"}, &stdout, &stderr); err != nil {
 		t.Fatal(err)
 	}
-	for _, want := range []string{"Renumber plan", "Statements:", "old-p -> P1", "Junctors:", "old-j -> J1", "plan token:", "dry-run: no file changes written"} {
+	for _, want := range []string{"Renumber plan", "Statements:", "old-p -> P1", "Inferences:", "old-j -> J1", "plan token:", "dry-run: no file changes written"} {
 		if !strings.Contains(stdout.String(), want) {
 			t.Fatalf("human output missing %q:\n%s", want, stdout.String())
 		}

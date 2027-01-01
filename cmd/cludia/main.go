@@ -27,7 +27,7 @@ const (
 )
 
 var (
-	version             = "v1.6.0"
+	version             = "v1.7.0"
 	errValidationFailed = errors.New("validation failed")
 	launchTUI           = ui.Run
 )
@@ -118,6 +118,8 @@ func run(args []string, stdout, stderr io.Writer) error {
 		return runDelete(args[1:], stdout, stderr)
 	case "replace":
 		return runReplace(args[1:], stdout, stderr)
+	case "convert-ergo":
+		return runConvertErgo(args[1:], stdout, stderr)
 	case "renumber":
 		return runRenumber(args[1:], stdout, stderr)
 	case "normalize-truth":
@@ -213,6 +215,8 @@ func writeCommandUsage(w io.Writer, command string) bool {
 		writeDeleteUsage(w)
 	case "replace":
 		writeReplaceUsage(w)
+	case "convert-ergo":
+		writeConvertErgoUsage(w)
 	case "renumber":
 		writeRenumberUsage(w)
 	case "normalize-truth":
@@ -319,7 +323,7 @@ func writeHumanValidation(w io.Writer, output validateOutput) {
 		fmt.Fprintf(w, "document: %s — %s\n", output.Document.ID, output.Document.Title)
 	}
 	fmt.Fprintf(w, "statements: %d\n", output.Stats.Statements)
-	fmt.Fprintf(w, "junctors: %d\n", output.Stats.Junctors)
+	fmt.Fprintf(w, "inferences: %d\n", output.Stats.Junctors)
 	fmt.Fprintf(w, "defeats: %d\n", output.Stats.Defeats)
 	for _, item := range output.Diagnostics {
 		location := ""
@@ -348,18 +352,19 @@ func writeTopLevelUsage(w io.Writer) {
 	fmt.Fprintln(w, "  cludia component [--json] FILE ELEMENT")
 	fmt.Fprintln(w, "  cludia search [--json] FILE QUERY")
 	fmt.Fprintln(w, "  cludia top [--challenged] [--limit N] [--offset N] [--json] FILE")
-	fmt.Fprintln(w, "  cludia ledger [--inference JUNCTOR] [--json] FILE STATEMENT")
-	fmt.Fprintln(w, "  cludia add-source [--json] [--dry-run] FILE JUNCTOR --source STATEMENT")
-	fmt.Fprintln(w, "  cludia remove-source [--dry-run] [--json] FILE JUNCTOR --source STATEMENT")
-	fmt.Fprintln(w, "  cludia replace-source [--dry-run] [--json] FILE JUNCTOR --from STATEMENT --to STATEMENT")
-	fmt.Fprintln(w, "  cludia remove-junctor [--dry-run] [--json] FILE JUNCTOR")
+	fmt.Fprintln(w, "  cludia ledger [--inference INFERENCE] [--json] FILE STATEMENT")
+	fmt.Fprintln(w, "  cludia add-source [--json] [--dry-run] FILE INFERENCE --source STATEMENT")
+	fmt.Fprintln(w, "  cludia remove-source [--dry-run] [--json] FILE INFERENCE --source STATEMENT")
+	fmt.Fprintln(w, "  cludia replace-source [--dry-run] [--json] FILE INFERENCE --from STATEMENT --to STATEMENT")
+	fmt.Fprintln(w, "  cludia remove-junctor [--dry-run] [--json] FILE INFERENCE")
 	fmt.Fprintln(w, "  cludia undermine [--json] FILE PREMISE --text TEXT")
-	fmt.Fprintln(w, "  cludia undercut [--json] FILE JUNCTOR --text TEXT")
-	fmt.Fprintln(w, "  cludia challenge [--json] FILE ELEMENT --text TEXT [--inference JUNCTOR]")
+	fmt.Fprintln(w, "  cludia undercut [--json] FILE INFERENCE --text TEXT")
+	fmt.Fprintln(w, "  cludia challenge [--json] FILE ELEMENT --text TEXT [--inference INFERENCE]")
 	fmt.Fprintln(w, "  cludia counterpoint [--json] FILE COUNTERPOINT --text TEXT")
 	fmt.Fprintln(w, "  cludia remove-counterpoint [--dry-run] [--json] FILE COUNTERPOINT")
 	fmt.Fprintln(w, "  cludia delete [--dry-run] [--json] FILE STATEMENT")
 	fmt.Fprintln(w, "  cludia replace [--json] FILE OLD --with NEW [choices] (--dry-run | --apply-token TOKEN)")
+	fmt.Fprintln(w, "  cludia convert-ergo [--json] FILE (--dry-run | --apply-token TOKEN)")
 	fmt.Fprintln(w, "  cludia renumber [--json] FILE (--dry-run | --apply-token TOKEN)")
 	fmt.Fprintln(w, "  cludia normalize-truth [--json] FILE (--dry-run | --apply-token TOKEN)")
 	fmt.Fprintln(w, "  cludia move-statement [--json] FILE STATEMENT (--before STATEMENT | --after STATEMENT)")

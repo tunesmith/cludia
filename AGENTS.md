@@ -47,10 +47,15 @@ not silently redefine the format or semantics in implementation.
   allocate the exact next `L` ID, retire the prior `P` ID, rewrite modeled
   references atomically, and report the mapping plus external-reference warning.
 - Focused P/L/C/CP and inference allocation is monotonic. E (Ergo) and J
-  share one next number. Keep the recorded prefix or default to J. Resolve
+  share one next number. Start new workspaces with E. Keep recorded prefixes and
+  metadata-free J behavior until reviewed `convert-ergo` conversion. Resolve
   full labels exactly, including E7 alongside J7. Preserve historical anonymous
   numbering under ADRs 0015 and 0018. Deletion leaves gaps. Only the
   state-bound whole-document `renumber` operation may compact IDs.
+- Keep actual conversion pairs in guarded v2 E counters only while live.
+  Prune deleted identities and warn on renumbered ones. Never infer pairs
+  from suffixes. Use the surviving `inferenceRenames` in a no-change
+  `convert-ergo --dry-run --json` preview and filter by slice and destination.
 - Slugs are optional mutable aliases, not identity. Keep only the current slug
   and warn about external references outside the checked scope.
 - Resolve exact durable IDs before statement slugs. Preserve imported slug/ID

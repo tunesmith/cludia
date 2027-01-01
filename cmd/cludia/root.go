@@ -206,7 +206,7 @@ func documentStats(doc *argument.Document) statsOutput {
 func writeHumanRooted(w io.Writer, output rootedOutput) {
 	fmt.Fprintf(w, "root %s\n", output.Root)
 	fmt.Fprintf(w, "exportable: %t\n", output.Exportable)
-	fmt.Fprintf(w, "statements: %d\njunctors: %d\ndefeats: %d\n",
+	fmt.Fprintf(w, "statements: %d\ninferences: %d\ndefeats: %d\n",
 		output.Stats.Statements, output.Stats.Junctors, output.Stats.Defeats)
 	for _, statement := range output.Document.Statements {
 		formatted := formatTruthStatus(evaluatedStatementFor(statement, output.Evaluation))
@@ -229,7 +229,7 @@ func writeHumanExport(w io.Writer, output exportOutput) {
 	} else {
 		fmt.Fprintf(w, "Did not export root %s to %s\n", output.Root, output.Output)
 	}
-	fmt.Fprintf(w, "statements: %d\njunctors: %d\ndefeats: %d\n",
+	fmt.Fprintf(w, "statements: %d\ninferences: %d\ndefeats: %d\n",
 		output.Stats.Statements, output.Stats.Junctors, output.Stats.Defeats)
 	for _, item := range output.Diagnostics {
 		writeDiagnostic(w, item)

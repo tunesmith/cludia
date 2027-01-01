@@ -4,6 +4,7 @@
 package argfile
 
 import (
+	"bytes"
 	"errors"
 	"os"
 	"path/filepath"
@@ -16,6 +17,14 @@ func Load(path string) ParseResult {
 }
 
 func SaveAtomic(path string, doc *argument.Document) error {
+	return SaveAtomicIfUnchanged(path, doc, nil)
+}
+
+var ErrFileChanged = errors.New("workspace changed since preview")
+
+// SaveAtomicIfUnchanged checks the reviewed snapshot immediately before
+// replacement. A nil snapshot requests an ordinary unconditional save.
+func SaveAtomicIfUnchanged(path string, doc *argument.Document, snapshot []byte) error {
 	serialized, err := Serialize(doc)
 	if err != nil {
 		return err
@@ -50,6 +59,15 @@ func SaveAtomic(path string, doc *argument.Document) error {
 	}
 	if err := temporary.Close(); err != nil {
 		return err
+	}
+	if snapshot != nil {
+		current, err := os.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		if !bytes.Equal(current, snapshot) {
+			return ErrFileChanged
+		}
 	}
 	if err := os.Rename(temporaryName, path); err != nil {
 		return err

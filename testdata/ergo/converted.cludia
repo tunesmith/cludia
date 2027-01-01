@@ -1,0 +1,10 @@
+argument ergo "Ergo identity check"
+meta profile="cludia", cludia-next-ids="v2;P=2;L=1;C=2;CP=2;E=50;renames=J42:E42,J7:E7"
+
+premise[fact] P1:reading ::T "The display says J7."
+
+conclusion[fact] C1:result "The reading is accurate."
+  <- AND#E42(P1)
+  <- AND#E7(P1)
+
+undercut[fact] CP1:objection ::T "The second check reused a stale sample." -> inference E7:target C1

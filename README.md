@@ -47,7 +47,7 @@ disclosure. Graph results from `list`, `component` and `root` use schema 3
 and put every inference in `junctors`. Other CLI responses and batch input
 use schema 2. Evaluation uses schema 2.
 
-Concludia 0.72.0 accepts schema 3 for imports and label comparison.
+Use Concludia 0.76.0 or later for Ergo imports and label comparison.
 Use explicit inference labels for interchange. Earlier Cludia versions
 through 1.3.0 cannot read labeled single-source clauses.
 
@@ -87,7 +87,7 @@ cludia derive case.arg \
   --source footprints-at-wall \
   --source no-returning-prints \
   --target-text "The intruder crossed the garden wall."
-cludia undercut case.arg J1 \
+cludia undercut case.arg E1 \
   --text "The gate log records a vehicle beside the wall during the relevant interval."
 cludia challenge case.arg crossed-wall \
   --text "The stated inference omits the recorded vehicle access."
@@ -149,7 +149,7 @@ cludia version
 Or install the tagged source with Go 1.26.4 or newer:
 
 ```bash
-go install github.com/tunesmith/cludia/cmd/cludia@v1.6.0
+go install github.com/tunesmith/cludia/cmd/cludia@v1.7.0
 cludia version
 ```
 
@@ -162,7 +162,7 @@ bin/cludia version
 ```
 
 `go install` writes to `GOBIN`, or to `$(go env GOPATH)/bin` when `GOBIN` is
-unset. That directory must be on `PATH`. The checked-in candidate reports `cludia v1.6.0`.
+unset. That directory must be on `PATH`. The checked-in candidate reports `cludia v1.7.0`.
 
 ## When a proof returns to an earlier result
 
@@ -218,8 +218,8 @@ bin/cludia guidance --json
 bin/cludia delete inquiry.arg P3 --dry-run
 
 bin/cludia replace inquiry.arg L1 --with L2 \
-  --retarget-source J2 \
-  --remove-justification J1 \
+  --retarget-source E2 \
+  --remove-justification E1 \
   --delete-old --dry-run --json
 
 bin/cludia renumber inquiry.arg --dry-run --json
@@ -233,14 +233,14 @@ bin/cludia derive inquiry.arg \
   --source P2 \
   --target-text "Cludia's first two implementation increments are complete."
 
-bin/cludia add-source inquiry.arg J1 --source P3
-bin/cludia replace-source inquiry.arg J1 --from P2 --to P3 --dry-run
-bin/cludia remove-source inquiry.arg J1 --source P3 --dry-run
-bin/cludia remove-junctor inquiry.arg J1 --dry-run
+bin/cludia add-source inquiry.arg E1 --source P3
+bin/cludia replace-source inquiry.arg E1 --from P2 --to P3 --dry-run
+bin/cludia remove-source inquiry.arg E1 --source P3 --dry-run
+bin/cludia remove-junctor inquiry.arg E1 --dry-run
 
 bin/cludia undermine inquiry.arg P1 --text "The custody log shows the observation was attributed to the wrong item."
-bin/cludia undercut inquiry.arg J1 --text "The documented exception applies here but is absent from the sources."
-bin/cludia challenge inquiry.arg L1 --inference J1 --text "The sources omit the recorded exception required for this target."
+bin/cludia undercut inquiry.arg E1 --text "The documented exception applies here but is absent from the sources."
+bin/cludia challenge inquiry.arg L1 --inference E1 --text "The sources omit the recorded exception required for this target."
 bin/cludia counterpoint inquiry.arg CP1 --text "The challenge is answered by later evidence."
 bin/cludia remove-counterpoint inquiry.arg CP2 --dry-run
 
@@ -251,7 +251,7 @@ bin/cludia export inquiry.arg --root L1 --output conclusion.arg \
 bin/cludia list inquiry.arg --state isolated
 bin/cludia top inquiry.arg --challenged --limit 20 --offset 0 --json
 bin/cludia ledger inquiry.arg L1 --json
-bin/cludia ledger inquiry.arg L1 --inference J1 --json
+bin/cludia ledger inquiry.arg L1 --inference E1 --json
 bin/cludia show inquiry.arg P1 --relations
 bin/cludia components inquiry.arg
 bin/cludia component inquiry.arg P1 --json
@@ -283,7 +283,7 @@ Within a group, rows follow document order with the requested root last.
 Depth counts links between groups. Search can reach a loop with no Top row. Their human output preserves full statement text and their versioned
 JSON is the shared read model for agents and the TUI.
 
-`ledger --inference J1` narrows only the selected root statement to that exact
+`ledger --inference E1` narrows only the selected root statement to that exact
 incoming junctor; each source still brings its complete upstream support. The
 operation is a read-only branch view, not a persisted preferred proof. An
 accepted undercut appears as `[undercut]`. If hidden root-level justifications
@@ -350,16 +350,43 @@ author's reasoning faithfully. Never conceal a missing premise or use a
 temporary link during repair. In a schema 2 batch, set
 `"allow_single_source": true` on each such derivation.
 
-Both `AND(P1)` and `AND#J7(P1)` create identified inferences. The CLI and
+Both `AND(P1)` and `AND#E7(P1)` create identified inferences. The CLI and
 TUI show IDs even when the sources and target match. A successful save
 writes explicit labels. See [ADR 0015](docs/decisions/0015-single-source-inferences.md)
 for how historical undercuts keep their targets.
 
 Inference IDs can start with E (Ergo) or J. Use the exact ID shown by
 Cludia, for example `cludia ledger inquiry.arg L1 --inference E7`.
-E7 and J7 can coexist with different objections. New workspaces still
-use J. Existing workspaces keep their counter prefix and deletion gaps.
-See [the file contract](docs/arg-workspace-profile.md).
+E7 and J7 can coexist with different objections. New workspaces use E.
+Existing files retain their counter prefix and gaps. Files without counters
+keep allocating J until you convert them.
+
+### Convert an existing workspace to Ergo
+
+Use a copy for rehearsal. Keep the original file and review the entire
+mapping, warnings and next counter before applying the token.
+
+```sh
+bin/cludia convert-ergo case.arg --dry-run --json > preview.json
+cat preview.json
+bin/cludia convert-ergo case.arg --apply-token "$(jq -r .plan_token preview.json)" --json
+```
+
+**Upgrade all workspace editors before converting.** Actual conversions
+require Cludia 1.7.0 or later. Cludia 1.6.0 rejects these
+files. New E-native workspaces stay on v1. Keep a backup for rollback.
+
+J42 becomes E42. The operation updates scoped objections, leaves prose
+alone and preserves deletion gaps. It uses the normal canonical save,
+which drops comments and normalizes formatting. Any file edit requires
+a fresh preview. If E42 is already taken, review the two identities
+separately. Never merge them based on matching sources or suffixes.
+Use [Concludia 0.76.0 or later](docs/concludia-interoperability.md)
+for synchronization. Rerun the preview after later edits. Its
+`inferenceRenames` contains every surviving conversion, while
+`proposed_renames` shows only this operation's changes. Deletion prunes
+pairs. Renumbering warns before dropping pairs for moved IDs. See
+[the file contract](docs/arg-workspace-profile.md#conversion-history).
 
 ### Repair and challenges
 

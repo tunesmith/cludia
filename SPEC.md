@@ -1,4 +1,4 @@
-# Cludia 1.6 Specification
+# Cludia 1.7 Specification
 
 > `Cludia` is the project and repository name, `cludia` is the command-line
 > binary, and `profile="cludia"` is the stable permissive inquiry profile.
@@ -126,8 +126,8 @@ Agent-facing CLI guidance and future MCP descriptions MUST expose this contract
 without assuming a particular workspace organization or use case.
 
 The v1 inference counter MUST be spelled exactly once as `J` or `E` (Ergo).
-Focused writes MUST preserve its spelling, defaulting to J for new workspaces
-and missing metadata. The next number MUST be at least the stored value and
+New workspaces MUST use E. Focused writes MUST preserve the recorded spelling
+and use historical J when metadata is absent. The next number MUST be at least the stored value and
 greater than every canonical E or J suffix present across durable IDs.
 This rule applies to new allocation. Historical anonymous labels MUST retain
 their previous numbering under [ADR 0018](docs/decisions/0018-ergo-labels.md).
@@ -169,7 +169,7 @@ ordinary edits and export. Graph schema 3 and batch schema 2 carry the
 same exact IDs as the file. See [CLI JSON](docs/cli-json.md).
 
 Every clause MUST produce one distinct junctor, even with identical sources
-and target. Both `AND(P1)` and `AND#J7(P1)` are complete inferences. A save
+and target. Both `AND(P1)` and `AND#E7(P1)` are complete inferences. A save
 MUST write explicit labels. Reads MUST preserve historical anonymous
 multi-source IDs and undercut targets as specified in
 [ADR 0015](docs/decisions/0015-single-source-inferences.md). An unresolved
@@ -582,6 +582,25 @@ unselected support, defeat, or recognized root reference remains
 incident to the old record. Counterpoint records are excluded from focused
 material replacement and continue to use counterpoint-specific operations.
 
+`convert-ergo` MUST preview every actual canonical J to E inference rename
+and the effective counters. Application MUST require a token bound to the
+unchanged input bytes and proposed serialization. Preserve suffixes, gaps,
+existing E and symbolic labels, authored content, grouping and exact defeat
+targets. Reject occupied destinations before writing. Resolve historical
+clauses before conversion. Validate the entire result as a bijection under
+ADR 0017 and replace atomically. Repeating a completed conversion MUST
+leave the file untouched. See [ADR 0019](docs/decisions/0019-ergo-writer.md).
+
+When actual conversions survive, Cludia MUST store them atomically
+inside the [v2 E counter](docs/arg-workspace-profile.md#conversion-history).
+Require unique explicit equal-suffix pairs with retired J sources and live
+E inference destinations. Ordinary edits MUST preserve correspondence.
+Deletion MUST prune affected pairs. Renumber MUST retain exactly the
+pairs whose inference IDs remain unchanged and disclose every loss in both
+phases. Without pairs, writers MUST use v1. Repeat conversion MUST report
+the full surviving map separately from newly proposed changes. Never
+derive correspondence from a label, position or endpoints.
+
 Whole-document renumbering MUST also be a two-phase operation. A dry run MUST
 report the complete statement and junctor mapping, recognized root-metadata
 effects, before/after next-ID state, external-reference warning, and a token
@@ -661,9 +680,8 @@ Round-tripping it without an explicit transforming operation MUST preserve:
 - defeats and recursive counterpoint chains;
 - metadata not owned by the focused operation.
 
-Cludia's `cludia-next-ids` metadata is allocator state for the workspace layer,
-not part of a published argument, and MUST be omitted from rooted Concludia
-export. Concludia's server-side opaque identities are not represented in the
+Cludia's `cludia-next-ids` metadata holds allocation and local conversion
+history. Rooted Concludia export MUST omit it. Concludia's server-side opaque identities are not represented in the
 portable label-based `.arg` syntax.
 
 A workspace document is not necessarily importable by Concludia. Exporting a

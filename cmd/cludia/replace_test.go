@@ -21,7 +21,7 @@ func TestReplaceDryRunAndStateBoundApply(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	choices := []string{"replace", path, "L1", "--with", "L2", "--retarget-source", "J3", "--remove-justification", "J1", "--delete-old"}
+	choices := []string{"replace", path, "L1", "--with", "L2", "--retarget-source", "E3", "--remove-justification", "E1", "--delete-old"}
 	var stdout, stderr bytes.Buffer
 	dryArgs := append(append([]string(nil), choices...), "--dry-run", "--json")
 	if err := run(dryArgs, &stdout, &stderr); err != nil {
@@ -57,10 +57,10 @@ func TestReplaceDryRunAndStateBoundApply(t *testing.T) {
 	if len(plan.Diagnostics) != 1 || plan.Diagnostics[0].Code != "external_statement_references_unchecked" || !strings.Contains(plan.Diagnostics[0].Message, "L1 or slug \"old-conclusion\"") || !strings.Contains(plan.Diagnostics[0].Message, "other workspaces") || !strings.Contains(plan.Diagnostics[0].Message, "no action is needed") {
 		t.Fatalf("external-reference diagnostic = %#v", plan.Diagnostics)
 	}
-	if got := plan.IncidentsBefore.SourceJunctors; len(got) != 1 || got[0] != "J3" {
+	if got := plan.IncidentsBefore.SourceJunctors; len(got) != 1 || got[0] != "E3" {
 		t.Fatalf("source incidents = %#v", got)
 	}
-	if got := plan.IncidentsBefore.TargetJunctors; len(got) != 1 || got[0] != "J1" {
+	if got := plan.IncidentsBefore.TargetJunctors; len(got) != 1 || got[0] != "E1" {
 		t.Fatalf("target incidents = %#v", got)
 	}
 	afterDryRun, err := os.ReadFile(path)
@@ -85,10 +85,10 @@ func TestReplaceDryRunAndStateBoundApply(t *testing.T) {
 	if _, exists := parsed.Document.Statement("L1"); exists {
 		t.Fatal("old statement L1 remains")
 	}
-	if _, exists := parsed.Document.Junctor("J1"); exists {
-		t.Fatal("old justification J1 remains")
+	if _, exists := parsed.Document.Junctor("E1"); exists {
+		t.Fatal("old justification E1 remains")
 	}
-	junctor, exists := parsed.Document.Junctor("J3")
+	junctor, exists := parsed.Document.Junctor("E3")
 	if !exists || len(junctor.Sources) != 2 || junctor.Sources[0] != "L2" || junctor.Sources[1] != "P5" {
 		t.Fatalf("retargeted junctor = %#v", junctor)
 	}
@@ -102,7 +102,7 @@ func TestReplaceDeleteBlockerReturnsCompletePlanWithoutWriting(t *testing.T) {
 	}
 	var stdout, stderr bytes.Buffer
 	err = run([]string{
-		"replace", path, "L1", "--with", "L2", "--retarget-source", "J3", "--delete-old", "--dry-run", "--json",
+		"replace", path, "L1", "--with", "L2", "--retarget-source", "E3", "--delete-old", "--dry-run", "--json",
 	}, &stdout, &stderr)
 	if !errors.Is(err, errValidationFailed) {
 		t.Fatalf("replace blocker error = %v", err)
@@ -111,7 +111,7 @@ func TestReplaceDeleteBlockerReturnsCompletePlanWithoutWriting(t *testing.T) {
 	if err := json.Unmarshal(stdout.Bytes(), &plan); err != nil {
 		t.Fatal(err)
 	}
-	if plan.Applicable || plan.PlanToken != "" || len(plan.Blockers) != 1 || plan.Blockers[0].Relation != "junctor_target" || plan.Blockers[0].ID != "J1" {
+	if plan.Applicable || plan.PlanToken != "" || len(plan.Blockers) != 1 || plan.Blockers[0].Relation != "junctor_target" || plan.Blockers[0].ID != "E1" {
 		t.Fatalf("blocked plan = %#v", plan)
 	}
 	after, readErr := os.ReadFile(path)
@@ -122,7 +122,7 @@ func TestReplaceDeleteBlockerReturnsCompletePlanWithoutWriting(t *testing.T) {
 
 func TestReplaceStalePlanRefusesAfterWorkspaceChange(t *testing.T) {
 	path := replacementWorkspace(t)
-	choices := []string{"replace", path, "L1", "--with", "L2", "--retarget-source", "J3", "--remove-justification", "J1", "--delete-old"}
+	choices := []string{"replace", path, "L1", "--with", "L2", "--retarget-source", "E3", "--remove-justification", "E1", "--delete-old"}
 	var stdout, stderr bytes.Buffer
 	dryArgs := append(append([]string(nil), choices...), "--dry-run", "--json")
 	if err := run(dryArgs, &stdout, &stderr); err != nil {
@@ -168,7 +168,7 @@ func TestReplaceRootRequiresExplicitRetarget(t *testing.T) {
 	if err := argfile.SaveAtomic(path, parsed.Document); err != nil {
 		t.Fatal(err)
 	}
-	choices := []string{"replace", path, "L1", "--with", "L2", "--retarget-source", "J3", "--remove-justification", "J1", "--delete-old"}
+	choices := []string{"replace", path, "L1", "--with", "L2", "--retarget-source", "E3", "--remove-justification", "E1", "--delete-old"}
 	var stdout, stderr bytes.Buffer
 	dryArgs := append(append([]string(nil), choices...), "--dry-run", "--json")
 	err := run(dryArgs, &stdout, &stderr)
@@ -218,13 +218,13 @@ func TestReplaceRootRequiresExplicitRetarget(t *testing.T) {
 func TestReplaceReportsUndercutOnRetargetedJunctor(t *testing.T) {
 	path := replacementWorkspace(t)
 	var stdout, stderr bytes.Buffer
-	if err := run([]string{"undercut", path, "J3", "--text", "The downstream inference remains questionable"}, &stdout, &stderr); err != nil {
+	if err := run([]string{"undercut", path, "E3", "--text", "The downstream inference remains questionable"}, &stdout, &stderr); err != nil {
 		t.Fatal(err)
 	}
 	stdout.Reset()
 	stderr.Reset()
 	if err := run([]string{
-		"replace", path, "L1", "--with", "L2", "--retarget-source", "J3", "--remove-justification", "J1", "--delete-old", "--dry-run", "--json",
+		"replace", path, "L1", "--with", "L2", "--retarget-source", "E3", "--remove-justification", "E1", "--delete-old", "--dry-run", "--json",
 	}, &stdout, &stderr); err != nil {
 		t.Fatalf("replace plan with undercut: %v", err)
 	}
@@ -232,7 +232,7 @@ func TestReplaceReportsUndercutOnRetargetedJunctor(t *testing.T) {
 	if err := json.Unmarshal(stdout.Bytes(), &plan); err != nil {
 		t.Fatal(err)
 	}
-	if len(plan.AffectedDefeats) != 1 || plan.AffectedDefeats[0].JunctorID != "J3" {
+	if len(plan.AffectedDefeats) != 1 || plan.AffectedDefeats[0].JunctorID != "E3" {
 		t.Fatalf("affected defeats = %#v", plan.AffectedDefeats)
 	}
 }
@@ -240,13 +240,13 @@ func TestReplaceReportsUndercutOnRetargetedJunctor(t *testing.T) {
 func TestReplaceDeleteBlockedByUnselectedSingleSourceInference(t *testing.T) {
 	path := replacementWorkspace(t)
 	parsed := argfile.ParseFile(path)
-	parsed.Document.Junctors = append(parsed.Document.Junctors, argument.Junctor{ID: "J5", Sources: []string{"L1"}, Target: "L3", Connector: argument.ConnectorAND})
+	parsed.Document.Junctors = append(parsed.Document.Junctors, argument.Junctor{ID: "E5", Sources: []string{"L1"}, Target: "L3", Connector: argument.ConnectorAND})
 	if err := argfile.SaveAtomic(path, parsed.Document); err != nil {
 		t.Fatal(err)
 	}
 	var stdout, stderr bytes.Buffer
 	err := run([]string{
-		"replace", path, "L1", "--with", "L2", "--retarget-source", "J3", "--remove-justification", "J1", "--delete-old", "--dry-run", "--json",
+		"replace", path, "L1", "--with", "L2", "--retarget-source", "E3", "--remove-justification", "E1", "--delete-old", "--dry-run", "--json",
 	}, &stdout, &stderr)
 	if !errors.Is(err, errValidationFailed) {
 		t.Fatalf("single-source blocker error = %v", err)
@@ -255,7 +255,7 @@ func TestReplaceDeleteBlockedByUnselectedSingleSourceInference(t *testing.T) {
 	if err := json.Unmarshal(stdout.Bytes(), &plan); err != nil {
 		t.Fatal(err)
 	}
-	if len(plan.Blockers) != 1 || plan.Blockers[0].Relation != "junctor_source" || plan.Blockers[0].ID != "J5" || len(plan.IncidentsRemaining.SourceJunctors) != 1 {
+	if len(plan.Blockers) != 1 || plan.Blockers[0].Relation != "junctor_source" || plan.Blockers[0].ID != "E5" || len(plan.IncidentsRemaining.SourceJunctors) != 1 {
 		t.Fatalf("single-source blockers = %#v", plan)
 	}
 }
@@ -268,7 +268,7 @@ func TestReplaceDeleteBlockedByAttachedCounterpoint(t *testing.T) {
 	}
 	stdout.Reset()
 	stderr.Reset()
-	if err := run([]string{"derive", path, "--source", "P1", "--source", "P2", "--target-text", "Derived", "--target-id", "L1", "--junctor-id", "J1"}, &stdout, &stderr); err != nil {
+	if err := run([]string{"derive", path, "--source", "P1", "--source", "P2", "--target-text", "Derived", "--target-id", "L1", "--junctor-id", "E1"}, &stdout, &stderr); err != nil {
 		t.Fatal(err)
 	}
 	stdout.Reset()
@@ -278,7 +278,7 @@ func TestReplaceDeleteBlockedByAttachedCounterpoint(t *testing.T) {
 	}
 	stdout.Reset()
 	stderr.Reset()
-	err := run([]string{"replace", path, "P1", "--with", "P3", "--retarget-source", "J1", "--delete-old", "--dry-run", "--json"}, &stdout, &stderr)
+	err := run([]string{"replace", path, "P1", "--with", "P3", "--retarget-source", "E1", "--delete-old", "--dry-run", "--json"}, &stdout, &stderr)
 	if !errors.Is(err, errValidationFailed) {
 		t.Fatalf("counterpoint blocker error = %v", err)
 	}
@@ -297,7 +297,7 @@ func replacementWorkspace(t *testing.T) string {
 	var stdout, stderr bytes.Buffer
 	if err := run([]string{
 		"derive", path, "--source", "P1", "--source", "P2", "--target-text", "Old conclusion",
-		"--target-id", "L1", "--target-slug", "old-conclusion", "--junctor-id", "J1",
+		"--target-id", "L1", "--target-slug", "old-conclusion", "--junctor-id", "E1",
 	}, &stdout, &stderr); err != nil {
 		t.Fatal(err)
 	}
@@ -319,7 +319,7 @@ func replacementWorkspace(t *testing.T) string {
 	stderr.Reset()
 	if err := run([]string{
 		"derive", path, "--source", "P3", "--source", "P4", "--target-text", "New conclusion",
-		"--target-id", "L2", "--target-slug", "new-conclusion", "--junctor-id", "J2",
+		"--target-id", "L2", "--target-slug", "new-conclusion", "--junctor-id", "E2",
 	}, &stdout, &stderr); err != nil {
 		t.Fatal(err)
 	}
@@ -327,7 +327,7 @@ func replacementWorkspace(t *testing.T) string {
 	stderr.Reset()
 	if err := run([]string{
 		"derive", path, "--source", "L1", "--source", "P5", "--target-text", "Downstream conclusion",
-		"--target-id", "L3", "--target-slug", "downstream-conclusion", "--junctor-id", "J3",
+		"--target-id", "L3", "--target-slug", "downstream-conclusion", "--junctor-id", "E3",
 	}, &stdout, &stderr); err != nil {
 		t.Fatal(err)
 	}

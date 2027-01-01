@@ -297,7 +297,7 @@ func resolveRecords(doc *argument.Document, records []*rawStatement, result *Par
 				anonymousSingles = append(anonymousSingles, len(doc.Junctors))
 			} else if id == "" {
 				for {
-					id = argument.CanonicalJunctorID(nextJunctor)
+					id = argument.LegacyJunctorID(nextJunctor)
 					nextJunctor++
 					if idLines[id] == 0 && explicitLabels[id] == 0 {
 						break
@@ -337,7 +337,7 @@ func resolveRecords(doc *argument.Document, records []*rawStatement, result *Par
 			refs.hasLabeledSingle = true
 		}
 		refs.local[j.ID] = j
-		refs.positional[argument.CanonicalJunctorID(i+1)] = j
+		refs.positional[argument.LegacyJunctorID(i+1)] = j
 	}
 	for _, record := range records {
 		if record.defeat == "" {
