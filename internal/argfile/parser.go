@@ -311,14 +311,18 @@ func resolveRecords(doc *argument.Document, records []*rawStatement, result *Par
 	}
 	if len(anonymousSingles) > 0 {
 		// Respect both reserved IDs and deletion gaps without writing metadata on read.
-		_, _, next, _, _, err := argument.InspectNextIDs(doc)
+		allocator, err := argument.AnonymousSingleAllocator(doc)
 		if err != nil {
 			result.addError("next_ids_invalid", 0, err.Error(), doc.ID)
 			return
 		}
 		for _, index := range anonymousSingles {
-			doc.Junctors[index].ID = argument.CanonicalJunctorID(next.J)
-			next.J++
+			id, err := allocator.Junctor("")
+			if err != nil {
+				result.addError("next_ids_invalid", 0, err.Error(), doc.ID)
+				return
+			}
+			doc.Junctors[index].ID = id
 		}
 	}
 

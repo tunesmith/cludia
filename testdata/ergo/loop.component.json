@@ -1,0 +1,120 @@
+{
+  "schema_version": 3,
+  "profile": "cludia",
+  "evaluation": {
+    "schema_version": 2,
+    "mode": "grounded"
+  },
+  "anchor": "P1",
+  "isolated": false,
+  "statements": [
+    {
+      "id": "P1",
+      "role": "premise",
+      "kind": "fact",
+      "truth": "T",
+      "text": "The first check passed.",
+      "effective_truth": "T",
+      "truth_source": "asserted"
+    },
+    {
+      "id": "P2",
+      "role": "premise",
+      "kind": "fact",
+      "truth": "T",
+      "text": "The second check passed.",
+      "effective_truth": "T",
+      "truth_source": "asserted"
+    },
+    {
+      "id": "L1",
+      "role": "lemma",
+      "kind": "fact",
+      "truth": "U",
+      "text": "A check passed.",
+      "effective_truth": "T",
+      "truth_source": "derived"
+    },
+    {
+      "id": "C1",
+      "role": "conclusion",
+      "kind": "fact",
+      "truth": "U",
+      "text": "At least one check passed.",
+      "effective_truth": "T",
+      "truth_source": "derived"
+    },
+    {
+      "id": "CP1",
+      "role": "counterpoint",
+      "kind": "fact",
+      "truth": "T",
+      "text": "The first check used stale data.",
+      "effective_truth": "T",
+      "truth_source": "asserted",
+      "acceptance": "in"
+    }
+  ],
+  "junctors": [
+    {
+      "status": "independent",
+      "id": "E42",
+      "connector": "OR",
+      "sources": [
+        "P1",
+        "P2"
+      ],
+      "target": "L1",
+      "effective_truth": "T"
+    },
+    {
+      "status": "independent",
+      "id": "J7",
+      "connector": "AND",
+      "sources": [
+        "C1"
+      ],
+      "target": "L1",
+      "effective_truth": "T"
+    },
+    {
+      "status": "independent",
+      "id": "E7",
+      "connector": "AND",
+      "sources": [
+        "L1"
+      ],
+      "target": "C1",
+      "effective_truth": "T"
+    },
+    {
+      "status": "independent",
+      "id": "backup",
+      "connector": "AND",
+      "sources": [
+        "P2"
+      ],
+      "target": "C1",
+      "effective_truth": "T"
+    },
+    {
+      "status": "defeated",
+      "id": "E07",
+      "connector": "AND",
+      "sources": [
+        "P1"
+      ],
+      "target": "C1",
+      "effective_truth": "T"
+    }
+  ],
+  "defeats": [
+    {
+      "from": "CP1",
+      "scope": "inference",
+      "junctor_id": "E07",
+      "at_target": "C1"
+    }
+  ],
+  "diagnostics": []
+}

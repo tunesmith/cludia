@@ -149,7 +149,7 @@ cludia version
 Or install the tagged source with Go 1.26.4 or newer:
 
 ```bash
-go install github.com/tunesmith/cludia/cmd/cludia@v1.5.0
+go install github.com/tunesmith/cludia/cmd/cludia@v1.6.0
 cludia version
 ```
 
@@ -162,7 +162,7 @@ bin/cludia version
 ```
 
 `go install` writes to `GOBIN`, or to `$(go env GOPATH)/bin` when `GOBIN` is
-unset. That directory must be on `PATH`. The checked-in candidate reports `cludia v1.5.0`.
+unset. That directory must be on `PATH`. The checked-in candidate reports `cludia v1.6.0`.
 
 ## When a proof returns to an earlier result
 
@@ -354,6 +354,12 @@ Both `AND(P1)` and `AND#J7(P1)` create identified inferences. The CLI and
 TUI show IDs even when the sources and target match. A successful save
 writes explicit labels. See [ADR 0015](docs/decisions/0015-single-source-inferences.md)
 for how historical undercuts keep their targets.
+
+Inference IDs can start with E (Ergo) or J. Use the exact ID shown by
+Cludia, for example `cludia ledger inquiry.arg L1 --inference E7`.
+E7 and J7 can coexist with different objections. New workspaces still
+use J. Existing workspaces keep their counter prefix and deletion gaps.
+See [the file contract](docs/arg-workspace-profile.md).
 
 ### Repair and challenges
 

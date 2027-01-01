@@ -874,3 +874,17 @@ lemma L2 "Second"
 		t.Fatal(rows)
 	}
 }
+
+func TestErgoDetailScopesUndercutByFullID(t *testing.T) {
+	for _, name := range []string{"ergo", "distinct"} {
+		doc := argfile.Load(filepath.Join("..", "..", "testdata", "ergo", name+".cludia")).Document
+		m := newModel("", doc, diskVersion{})
+		m.width, m.height = 120, 40
+		m = m.openDetail("C1")
+		view := m.View()
+		first, second, ok := strings.Cut(view, "AND#"+doc.Junctors[1].ID)
+		if !ok || !strings.Contains(first, "AND#"+doc.Junctors[0].ID) || strings.Contains(first, "UNDERCUTS") || !strings.Contains(second, "UNDERCUTS") || !strings.Contains(second, "CP1") {
+			t.Fatal(view)
+		}
+	}
+}

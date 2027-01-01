@@ -55,7 +55,7 @@ func RenumberDocument(doc *Document) (*Document, RenumberResult, error) {
 	junctorMappings := make([]JunctorIDMapping, 0, len(doc.Junctors))
 	junctorMap := make(map[string]string, len(doc.Junctors))
 	for index, junctor := range doc.Junctors {
-		currentID := CanonicalJunctorID(index + 1)
+		currentID := fmt.Sprintf("%s%d", before.inferencePrefix(), index+1)
 		junctorMappings = append(junctorMappings, JunctorIDMapping{PreviousID: junctor.ID, CurrentID: currentID})
 		junctorMap[junctor.ID] = currentID
 	}
@@ -97,7 +97,7 @@ func RenumberDocument(doc *Document) (*Document, RenumberResult, error) {
 	after := NextIDs{
 		P: statementCounters[RolePremise], L: statementCounters[RoleLemma],
 		C: statementCounters[RoleConclusion], CP: statementCounters[RoleCounterpoint],
-		J: len(next.Junctors) + 1,
+		J: len(next.Junctors) + 1, ergo: before.ergo,
 	}
 	SetNextIDs(next, after)
 	token, err := renumberToken(doc, statementMappings, junctorMappings)

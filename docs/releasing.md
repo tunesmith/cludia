@@ -6,15 +6,15 @@ and a source-building formula in
 
 The application repository and Homebrew tap are released separately. Do not
 publish a tag until the application pull request is merged and all checks pass.
-The examples below use `v1.5.0`; substitute the intended version consistently.
+The examples below use `v1.6.0`; substitute the intended version consistently.
 
 ## 1. Prepare the release candidate
 
 Start from an up-to-date `main` and create a focused release branch:
 
 ```sh
-release_version=v1.5.0
-release_branch=codex/release-v1.5.0
+release_version=v1.6.0
+release_branch=codex/release-v1.6.0
 git switch main
 git pull --ff-only origin main
 git switch -c "$release_branch"
@@ -32,7 +32,8 @@ scripts/release-check "$release_version"
 ```
 
 The check verifies the clean tree, changelog date, local and remote tag
-availability, GPL/SPDX declarations, current documentation, tests, race tests,
+availability, GPL/SPDX declarations (KeenWorks with a four-digit year or
+year range and GPL-3.0-or-later), current documentation, tests, race tests,
 vet, builds, version output, `.arg` compatibility fixtures, profile migration,
 truth evaluation, cycles, atomic failures, rooted export, and JSON/process
 contracts. It does not modify Git, GitHub, Homebrew, or the working tree.

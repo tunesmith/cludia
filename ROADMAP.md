@@ -9,6 +9,9 @@ Cludia 1.5 adds grounded support loops and per-inference diagnostics.
 Measure exclusion costs on real inquiries with many independent entry points
 before considering batched proof checks.
 
+Cludia 1.6 reads Ergo and historical inference labels. Switch new workspaces
+to E and offer reviewed migration once Concludia accepts both generations.
+
 ## Explanation through dogfooding
 
 Existing reads provide Statement Detail, complete and selected Ledgers, rooted

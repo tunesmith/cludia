@@ -1,0 +1,10 @@
+argument loop "Independent grounds"
+meta profile="cludia", cludia-next-ids="v1;P=3;L=2;C=2;CP=2;E=90"
+
+premise P1 ::T "The first check passed."
+premise P2 ::T "The second check passed."
+lemma L1 "A check passed."
+  <- OR#E42(P1, P2); AND#J7(C1)
+conclusion C1 "At least one check passed."
+  <- AND#E7(L1); AND#backup(P2); AND#E07(P1)
+undercut CP1 ::T "The first check used stale data." -> inference E07:target C1

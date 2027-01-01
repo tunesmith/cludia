@@ -64,6 +64,22 @@ mapping; it is not equivalent to Concludia changing labels over unchanged
 server identities. Stable cross-system provenance remains future integration
 work if incremental synchronization is later required.
 
+## Ergo compatibility for D88 and D89
+
+Use [the schema 3 fixtures](../testdata/ergo/) for both generations.
+Match a local inference by its source namespace and exact ID. Validate
+the target as well for each undercut. Keep server identities and bindings
+separate from display labels. A J positional reference in portable DSL
+has already been resolved by Cludia before JSON emission.
+
+The legacy and Ergo samples describe a prefix-only change *when the source
+mapping establishes that correspondence*. A matching suffix alone cannot
+establish it. In the distinct sample, E7 and J7 both exist and only J7
+is defeated. A proposed J7 to E7 conversion there must report both IDs
+before writing. Preserve prose, symbolic names and prior receipts. D87
+provides no implicit aliases or conversion. D89 must carry the shared
+counter forward including gaps. See [ADR 0018](decisions/0018-ergo-labels.md).
+
 ## Single-source interchange
 
 Concludia 0.72.0 and Cludia both treat each `AND` clause as a separate

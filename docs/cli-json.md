@@ -50,6 +50,15 @@ requires at least two. Use `junctors` on list and component results and
 `document.junctors` on root results. Match undercuts by `junctor_id` and
 `at_target`. Never collapse records by endpoint equality.
 
+Inference IDs are case-sensitive strings. Keep the full label in every
+request, mapping, evaluation, diagnostic and defeat. E7 and J7 can coexist.
+A batch `id` names an exact pre-existing ID. Positional DSL references and
+prefix substitution are unavailable in JSON. Use caller keys for new records.
+The schema 2 `renumber` receipt retains `J` as the numeric inference slot in
+`next_ids_before` and `next_ids_after` for both counter spellings. Read the
+full IDs from `junctor_ids`. Schema 2 guidance adds
+`scripted_authoring.inference_identity`. See [interchange examples](../testdata/ergo/).
+
 No graph has direct supports, so schema 3 omits the optional `direct_supports`
 array. Summary counts retain integer zero. Schema 2 deletion receipts retain
 `direct_supports_removed: []` and replacement incident objects retain

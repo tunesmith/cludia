@@ -46,7 +46,10 @@ not silently redefine the format or semantics in implementation.
 - Focused premise-to-lemma promotion is the role-consistent identity exception:
   allocate the exact next `L` ID, retire the prior `P` ID, rewrite modeled
   references atomically, and report the mapping plus external-reference warning.
-- Focused P/L/C/CP/J allocation is monotonic and deletion leaves gaps. Only the
+- Focused P/L/C/CP and inference allocation is monotonic. E (Ergo) and J
+  share one next number. Keep the recorded prefix or default to J. Resolve
+  full labels exactly, including E7 alongside J7. Preserve historical anonymous
+  numbering under ADRs 0015 and 0018. Deletion leaves gaps. Only the
   state-bound whole-document `renumber` operation may compact IDs.
 - Slugs are optional mutable aliases, not identity. Keep only the current slug
   and warn about external references outside the checked scope.

@@ -94,7 +94,10 @@ type slugGuidance struct {
 	ExternalScopeWarning bool     `json:"external_scope_warning"`
 }
 
+const inferenceIdentityGuidance = "Use the exact inference ID returned by Cludia. E means Ergo. E7 and J7 are distinct even with identical sources and target. Preserve symbolic labels."
+
 type scriptedAuthoringGuidance struct {
+	InferenceIdentity                     string `json:"inference_identity"`
 	PredictGeneratedIDs                   bool   `json:"predict_generated_ids"`
 	ExplicitIDFlag                        string `json:"explicit_id_flag"`
 	ExplicitIDMustEqualNext               bool   `json:"explicit_id_must_equal_next"`
@@ -191,7 +194,8 @@ func runGuidance(args []string, stdout, stderr io.Writer) error {
 	fmt.Fprintln(stdout, "- Text edits require --same-proposition; Cludia does not verify semantic equivalence.")
 	fmt.Fprintln(stdout, "- Truth- and kind-only edits do not require --same-proposition.")
 	fmt.Fprintln(stdout, "- Slugs are optional mutable aliases with one current value and no retained alias history.")
-	fmt.Fprintln(stdout, "- Focused authoring uses monotonic canonical P/L/C/CP/J IDs; deleted numbers are not reused during ordinary mutation.")
+	fmt.Fprintln(stdout, "- Focused authoring uses monotonic P/L/C/CP and inference IDs. E and J share one counter. New workspaces use J. Ordinary mutations preserve deletion gaps.")
+	fmt.Fprintln(stdout, "- "+inferenceIdentityGuidance)
 	fmt.Fprintln(stdout, "- Promoting an existing premise to a lemma retires its P ID, assigns the next L ID, rewrites modeled references, and reports previous_id/current_id plus an external-reference warning.")
 	fmt.Fprintln(stdout, "- Scripted capture must not predict generated IDs across mutations; omit --id and read statement.id from each successful add --json result.")
 	fmt.Fprintln(stdout, "- An explicit ID is accepted only when it is the role-appropriate exact next ID recorded by cludia-next-ids.")
@@ -263,6 +267,7 @@ func guidance() guidanceOutput {
 			Operations: []string{"--slug", "--from-text", "--clear"}, ExternalScopeWarning: true,
 		},
 		ScriptedAuthoring: scriptedAuthoringGuidance{
+			InferenceIdentity:   inferenceIdentityGuidance,
 			PredictGeneratedIDs: false, ExplicitIDFlag: "--id", ExplicitIDMustEqualNext: true,
 			CustomIDsAuthored: false, NextIDsMetadata: "cludia-next-ids", AddResultIDField: "statement.id",
 			SuccessfulMutationResultAuthoritative: true, AtomicBatchCommand: "add-batch",

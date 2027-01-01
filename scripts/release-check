@@ -53,9 +53,9 @@ grep -Fq "GNU GENERAL PUBLIC LICENSE" LICENSE || fail "LICENSE is not GPLv3 text
 grep -Fq "GPL-3.0-or-later" README.md || fail "README license declaration is missing"
 
 while IFS= read -r source_file; do
-  head -n 3 "$source_file" | grep -Fq "SPDX-FileCopyrightText: 2026 KeenWorks" ||
+  head -n 3 "$source_file" | grep -Eq '^// SPDX-FileCopyrightText: [0-9]{4}(-[0-9]{4})? KeenWorks$' ||
     fail "$source_file is missing the KeenWorks SPDX copyright declaration"
-  head -n 3 "$source_file" | grep -Fq "SPDX-License-Identifier: GPL-3.0-or-later" ||
+  head -n 3 "$source_file" | grep -Fxq "// SPDX-License-Identifier: GPL-3.0-or-later" ||
     fail "$source_file is missing the GPL SPDX identifier"
 done < <(find cmd internal -type f -name '*.go' -print | LC_ALL=C sort)
 
@@ -102,7 +102,7 @@ go test -count=1 ./internal/validation \
   -run 'TestExamplesValidateUnderExpectedProfiles|TestConcludiaProfileAcceptsORSingleSourceAndDefeats|TestRetainedLoopAndFreshAdmission|TestExpandedAndMergedLoops|TestDefeatFeedbackRejected'
 go test -count=1 ./internal/evaluation
 go test -count=1 ./cmd/cludia \
-  -run 'TestGroundedLoopLifecycle|TestLoopInterchange|TestCLIProcessContract|TestBatchSingleSourceOptInAndScopedDefeat|TestLegacyUndercutSurvivesEditAndExport|TestLegacyWorkspaceProfileReadDryRunFailureAndSaveMigration|TestAddBatchV2AuthorsStatementsRelationsAndDefeatsAtomically|TestRootJSONReturnsCompleteExportableClosure|TestSupportedReplySurvivesRootAndExport|TestExportWritesNewStrictArtifactWithoutChangingWorkspace|TestNormalizeTruthPlanApplyAndLeafOnlyEditing'
+  -run 'TestErgo|TestGroundedLoopLifecycle|TestLoopInterchange|TestCLIProcessContract|TestBatchSingleSourceOptInAndScopedDefeat|TestLegacyUndercutSurvivesEditAndExport|TestLegacyWorkspaceProfileReadDryRunFailureAndSaveMigration|TestAddBatchV2AuthorsStatementsRelationsAndDefeatsAtomically|TestRootJSONReturnsCompleteExportableClosure|TestSupportedReplySurvivesRootAndExport|TestExportWritesNewStrictArtifactWithoutChangingWorkspace|TestNormalizeTruthPlanApplyAndLeafOnlyEditing'
 
 echo "==> Validating tracked Cludia workspaces"
 "$release_tmp_dir/cludia-default" validate --profile cludia examples/broken-window-workspace.arg >/dev/null

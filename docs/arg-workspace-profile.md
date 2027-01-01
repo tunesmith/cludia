@@ -57,12 +57,23 @@ Focused Cludia authoring records exact next numeric IDs in one metadata value:
 meta profile="cludia", cludia-next-ids="v1;P=2;L=1;C=1;CP=1;J=1"
 ```
 
+The fifth counter can also be spelled `E`, as in
+`v1;P=2;L=1;C=2;CP=2;E=50`. Both spellings use v1. Supplying both keys,
+even with equal values, is invalid. Preserve the key on save. New files
+and metadata-free imports default to J. Cludia 1.5.0 rejects E metadata.
+
 The five namespaces advance independently. Deletion leaves gaps and does not
 lower these values. Existing files without the field remain compatible and
 bootstrap it from their current canonical IDs when an ID-creating or
 ID-deleting mutation next succeeds. Malformed versions or values are errors;
 values behind IDs already present are diagnosed and safely advanced by the
 next such mutation.
+
+For focused allocation, count canonical E and J suffixes together across
+statement and inference IDs. With `E=50`, E7 and J42, allocate E50. With
+`J=50` and E60, warn and allocate J61. A supplied ID must match the entire
+expected ID. Anonymous clause numbering follows
+[ADR 0018](decisions/0018-ergo-labels.md).
 
 ## Statements
 

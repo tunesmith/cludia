@@ -176,3 +176,31 @@ func TestUniqueSlugAndCollisionDetectionReserveDurableIDs(t *testing.T) {
 		t.Fatalf("collision = %q %q %t", elementType, id, ok)
 	}
 }
+
+func TestErgoCounterCompatibility(t *testing.T) {
+	const base = "v1;P=1;L=1;C=1;CP=1;"
+	for _, suffix := range []string{"E=0", "E=05", "E=50;J=50", "J=50;E=49", "E=1;E=1", "E=bad"} {
+		if _, err := ParseNextIDs(base + suffix); err == nil {
+			t.Fatal(suffix)
+		}
+	}
+	doc := &Document{
+		Statements: []Statement{{ID: "E55"}},
+		Junctors:   []Junctor{{ID: "E7"}, {ID: "J7"}, {ID: "E0540"}, {ID: "E9999999999999999999999"}},
+	}
+	if got := NextJunctorID(doc); got != "J56" {
+		t.Fatal(got)
+	}
+	for _, prefix := range []string{"E", "J"} {
+		doc.Metadata = []Metadata{{Key: NextIDsMetadataKey, Value: base + prefix + "=50"}}
+		_, _, effective, _, stale, err := InspectNextIDs(doc)
+		if err != nil || len(stale) != 1 || stale[0] != prefix || effective.MetadataValue() != base+prefix+"=56" {
+			t.Fatal(effective, stale, err)
+		}
+	}
+	doc.Junctors = append(doc.Junctors, Junctor{ID: "J91"})
+	doc.Metadata[0].Value = base + "E=60"
+	if got := NextJunctorID(doc); got != "E92" {
+		t.Fatal(got)
+	}
+}
