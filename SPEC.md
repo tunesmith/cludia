@@ -1,4 +1,4 @@
-# Cludia 1.5 Specification
+# Cludia 1.6 Specification
 
 > `Cludia` is the project and repository name, `cludia` is the command-line
 > binary, and `profile="cludia"` is the stable permissive inquiry profile.
@@ -114,7 +114,7 @@ Statement identity, wording, and slug semantics follow ADR 0007:
 Identifier allocation and exceptional rewriting follow ADR 0009:
 
 - focused creation MUST author role-appropriate canonical numeric IDs;
-- `P`, `L`, `C`, `CP`, and `J` namespaces MUST advance independently and MUST
+- `P`, `L`, `C`, `CP`, and inference namespaces MUST advance independently and MUST
   NOT reuse deleted numbers during ordinary mutation;
 - a caller-supplied ID MUST equal the exact next canonical ID for the relevant
   namespace;
@@ -124,6 +124,13 @@ Identifier allocation and exceptional rewriting follow ADR 0009:
 
 Agent-facing CLI guidance and future MCP descriptions MUST expose this contract
 without assuming a particular workspace organization or use case.
+
+The v1 inference counter MUST be spelled exactly once as `J` or `E` (Ergo).
+Focused writes MUST preserve its spelling, defaulting to J for new workspaces
+and missing metadata. The next number MUST be at least the stored value and
+greater than every canonical E or J suffix present across durable IDs.
+This rule applies to new allocation. Historical anonymous labels MUST retain
+their previous numbering under [ADR 0018](docs/decisions/0018-ergo-labels.md).
 
 ### 3.3 Junctor
 
@@ -155,6 +162,11 @@ block or roll back an otherwise valid mutation and SHOULD NOT be repeated by
 ordinary workspace reads.
 
 ### 3.4 Clause identity
+
+References MUST preserve the full ID. E7 and J7 can identify different
+inferences. No numeric alias is implied. Symbolic labels MUST survive
+ordinary edits and export. Graph schema 3 and batch schema 2 carry the
+same exact IDs as the file. See [CLI JSON](docs/cli-json.md).
 
 Every clause MUST produce one distinct junctor, even with identical sources
 and target. Both `AND(P1)` and `AND#J7(P1)` are complete inferences. A save

@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.6.0 (2027-01-01)
+
+- Read v1 `E` (Ergo) and historical `J` inference counters. Keep the recorded
+  prefix and allocate above both sets of numbers. New workspaces still use J.
+  Cludia 1.5.0 cannot open workspaces with E counters.
+- Preserve distinct E7 and J7 references through editing, batch operations,
+  TUI inspection and rooted export. Historical anonymous numbering stays
+  unchanged. Graph schema 3 and batch schema 2 remain compatible. Schema 2
+  guidance adds `scripted_authoring.inference_identity`.
+
 ## 1.5.0 (2026-12-30)
 
 - Author mutually supporting reasoning when every inference in the loop

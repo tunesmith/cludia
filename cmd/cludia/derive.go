@@ -66,7 +66,7 @@ func runDerive(args []string, stdout, stderr io.Writer) error {
 	targetSlug := fs.String("target-slug", "", "slug for a new target (generated if omitted)")
 	targetKind := fs.String("target-kind", "fact", "kind for a new target: fact or value")
 	targetRole := fs.String("target-role", "lemma", "role for a new target: lemma or conclusion")
-	junctorID := fs.String("junctor-id", "", "exact next J id (generated if omitted)")
+	junctorID := fs.String("junctor-id", "", "exact next inference ID (generated if omitted)")
 	fs.Usage = func() { writeDeriveUsage(fs.Output()) }
 	valueFlags := map[string]bool{
 		"source": true, "target": true, "target-text": true, "target-id": true,
@@ -250,6 +250,7 @@ func writeHumanDerive(w io.Writer, output deriveOutput) {
 
 func writeDeriveUsage(w io.Writer) {
 	fmt.Fprintln(w, "Usage: cludia derive [--json] FILE --source STATEMENT (--source STATEMENT ... | --allow-single-source) (--target STATEMENT | --target-text TEXT)")
+	fmt.Fprintln(w, "Omit --junctor-id to allocate the next inference ID. An explicit ID must match the workspace counter prefix (J or E) and number.")
 	fmt.Fprintln(w, "Create an AND inference. Use --allow-single-source sparingly when one statement suffices or to represent an author’s inference faithfully. Never omit a bridge or use it as a temporary shortcut.")
 	fmt.Fprintln(w, "An existing premise target is promoted with the next L ID; consume current_id from role_changes.")
 }

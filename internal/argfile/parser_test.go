@@ -220,3 +220,52 @@ undercut CP1 ::T "Objection" -> inference J3:target C1`)
 		t.Fatal(doc)
 	}
 }
+
+func TestErgoLabelsPreserveLegacyAnonymousReferences(t *testing.T) {
+	const header = `argument mixed "Mixed"
+premise P1 ::T "First"
+premise P2 ::T "Second"
+conclusion C1 "Result"
+  <- `
+	const objection = "\nundercut CP1 ::T \"Exception\" -> inference "
+	for _, tc := range []struct{ clauses, ref, want, warning string }{
+		{"AND(P1); AND#E42(P1,P2)", "J1", "J1", ""},
+		{"AND(P1); AND(P1,P2); OR#E7(P1,P2)", "J1", "J1", "inference_reference_ambiguous"},
+		{"AND#E7(P1); AND#J1(P1)", "J1", "J1", ""},
+		{"AND#E7(P1); AND#backup(P1)", "J1", "E7", ""},
+		{"AND#E7(P1); AND#backup(P1)", "backup", "backup", ""},
+	} {
+		parsed := Parse(header + tc.clauses + objection + tc.ref + ":target C1")
+		if diagnostic.HasErrors(parsed.Diagnostics) || parsed.Document.Defeats[0].JunctorID != tc.want {
+			t.Fatal(tc, parsed.Diagnostics, parsed.Document)
+		}
+		if tc.warning != "" {
+			assertDiagnosticCode(t, parsed.Diagnostics, tc.warning)
+		}
+		saved, err := Serialize(parsed.Document)
+		if err != nil || !reflect.DeepEqual(Parse(saved).Document, parsed.Document) {
+			t.Fatal(tc, err, saved)
+		}
+	}
+	for input, code := range map[string]string{
+		"AND#E7(P1); AND#E7(P2)":                  "junctor_id_duplicate",
+		"AND#E7(P1)" + objection + "J7:target C1": "defeat_junctor_unknown",
+		"AND#J7(P1)" + objection + "E7:target C1": "defeat_junctor_unknown",
+	} {
+		assertDiagnosticCode(t, Parse(header+input).Diagnostics, code)
+	}
+}
+
+func TestAnonymousSingleWithSparseErgoCounter(t *testing.T) {
+	parsed := Parse(`argument test "Test"
+meta profile="cludia", cludia-next-ids="v1;P=3;L=1;C=2;CP=2;E=50"
+premise P1 ::T "One"
+premise P2 ::T "Two"
+conclusion C1 "Result"
+  <- AND(P1); OR(P1,P2); AND#E7(P2)
+undercut CP1 ::T "Exception" -> inference E50:target C1`)
+	doc := parsed.Document
+	if diagnostic.HasErrors(parsed.Diagnostics) || doc.Junctors[0].ID != "E50" || doc.Junctors[1].ID != "J1" || doc.Defeats[0].JunctorID != "E50" || argument.NextJunctorID(doc) != "E51" {
+		t.Fatal(parsed.Diagnostics, doc)
+	}
+}

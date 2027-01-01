@@ -1,0 +1,76 @@
+{
+  "schema_version": 3,
+  "profile": "cludia",
+  "evaluation": {
+    "schema_version": 2,
+    "mode": "grounded"
+  },
+  "state": "all",
+  "statements": [
+    {
+      "id": "P1",
+      "slug": "reading",
+      "role": "premise",
+      "kind": "fact",
+      "truth": "T",
+      "text": "The display says J7.",
+      "effective_truth": "T",
+      "truth_source": "asserted",
+      "isolated": false
+    },
+    {
+      "id": "C1",
+      "slug": "result",
+      "role": "conclusion",
+      "kind": "fact",
+      "truth": "U",
+      "text": "The reading is accurate.",
+      "effective_truth": "T",
+      "truth_source": "derived",
+      "isolated": false
+    },
+    {
+      "id": "CP1",
+      "slug": "objection",
+      "role": "counterpoint",
+      "kind": "fact",
+      "truth": "T",
+      "text": "The second check reused a stale sample.",
+      "effective_truth": "T",
+      "truth_source": "asserted",
+      "acceptance": "in",
+      "isolated": false
+    }
+  ],
+  "junctors": [
+    {
+      "status": "independent",
+      "id": "J42",
+      "connector": "AND",
+      "sources": [
+        "P1"
+      ],
+      "target": "C1",
+      "effective_truth": "T"
+    },
+    {
+      "status": "defeated",
+      "id": "J7",
+      "connector": "AND",
+      "sources": [
+        "P1"
+      ],
+      "target": "C1",
+      "effective_truth": "T"
+    }
+  ],
+  "defeats": [
+    {
+      "from": "CP1",
+      "scope": "inference",
+      "junctor_id": "J7",
+      "at_target": "C1"
+    }
+  ],
+  "diagnostics": []
+}

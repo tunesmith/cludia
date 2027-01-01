@@ -1,0 +1,129 @@
+{
+  "schema_version": 3,
+  "profile": "concludia",
+  "root": "C1",
+  "exportable": true,
+  "document": {
+    "id": "ergo",
+    "title": "Ergo identity check",
+    "metadata": [
+      {
+        "key": "root",
+        "value": "result"
+      }
+    ],
+    "statements": [
+      {
+        "id": "P1",
+        "slug": "reading",
+        "role": "premise",
+        "kind": "fact",
+        "truth": "T",
+        "text": "The display says J7."
+      },
+      {
+        "id": "C1",
+        "slug": "result",
+        "role": "conclusion",
+        "kind": "fact",
+        "truth": "U",
+        "text": "The reading is accurate."
+      },
+      {
+        "id": "CP1",
+        "slug": "objection",
+        "role": "counterpoint",
+        "kind": "fact",
+        "truth": "T",
+        "text": "The second check reused a stale sample."
+      }
+    ],
+    "junctors": [
+      {
+        "id": "E7",
+        "connector": "AND",
+        "sources": [
+          "P1"
+        ],
+        "target": "C1"
+      },
+      {
+        "id": "J7",
+        "connector": "AND",
+        "sources": [
+          "P1"
+        ],
+        "target": "C1"
+      }
+    ],
+    "defeats": [
+      {
+        "from": "CP1",
+        "scope": "inference",
+        "junctor_id": "J7",
+        "at_target": "C1"
+      }
+    ]
+  },
+  "stats": {
+    "statements": 3,
+    "junctors": 2,
+    "direct_supports": 0,
+    "defeats": 1
+  },
+  "evaluation": {
+    "schema_version": 2,
+    "mode": "grounded",
+    "statements": [
+      {
+        "id": "P1",
+        "stored_truth": "T",
+        "effective_truth": "T",
+        "truth_source": "asserted"
+      },
+      {
+        "id": "C1",
+        "stored_truth": "U",
+        "effective_truth": "T",
+        "truth_source": "derived"
+      },
+      {
+        "id": "CP1",
+        "stored_truth": "T",
+        "effective_truth": "T",
+        "truth_source": "asserted",
+        "acceptance": "in"
+      }
+    ],
+    "junctors": [
+      {
+        "target": "C1",
+        "status": "independent",
+        "id": "E7",
+        "effective_truth": "T"
+      },
+      {
+        "target": "C1",
+        "status": "defeated",
+        "id": "J7",
+        "effective_truth": "T"
+      }
+    ],
+    "accepted_premise_defeats": [],
+    "accepted_inference_defeats": [
+      {
+        "from": "CP1",
+        "scope": "inference",
+        "junctor_id": "J7",
+        "at_target": "C1"
+      }
+    ],
+    "disabled_inference_edges": [
+      {
+        "junctor_id": "J7",
+        "at_target": "C1"
+      }
+    ]
+  },
+  "diagnostics": []
+}

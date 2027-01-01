@@ -45,6 +45,9 @@ func TestGuidanceJSONContractIsUseCaseNeutral(t *testing.T) {
 	if output.ScriptedAuthoring.PredictGeneratedIDs || output.ScriptedAuthoring.ExplicitIDFlag != "--id" || !output.ScriptedAuthoring.ExplicitIDMustEqualNext || output.ScriptedAuthoring.CustomIDsAuthored || output.ScriptedAuthoring.NextIDsMetadata != "cludia-next-ids" || output.ScriptedAuthoring.AddResultIDField != "statement.id" || !output.ScriptedAuthoring.SuccessfulMutationResultAuthoritative || output.ScriptedAuthoring.AtomicBatchCommand != "add-batch" || output.ScriptedAuthoring.BatchInputSchemaVersion != 2 || output.ScriptedAuthoring.BatchResultMappingField != "statements, derivations, and defeats" || !output.ScriptedAuthoring.BatchDryRunMappingTentative {
 		t.Fatalf("scripted authoring guidance = %#v", output.ScriptedAuthoring)
 	}
+	if !strings.Contains(output.ScriptedAuthoring.InferenceIdentity, "E7 and J7 are distinct") {
+		t.Fatal(output.ScriptedAuthoring.InferenceIdentity)
+	}
 	if !output.Deletion.DryRunAvailable || output.Deletion.DryRunFlag != "--dry-run" || !output.Deletion.RemoveAttachedCounterpointsFirst || output.Deletion.CounterpointRemovalCommand != "remove-counterpoint" {
 		t.Fatalf("deletion guidance = %#v", output.Deletion)
 	}

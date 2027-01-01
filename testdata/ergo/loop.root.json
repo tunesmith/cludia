@@ -1,0 +1,195 @@
+{
+  "schema_version": 3,
+  "profile": "concludia",
+  "root": "C1",
+  "exportable": true,
+  "document": {
+    "id": "loop",
+    "title": "Independent grounds",
+    "metadata": [
+      {
+        "key": "root",
+        "value": "C1"
+      }
+    ],
+    "statements": [
+      {
+        "id": "P1",
+        "role": "premise",
+        "kind": "fact",
+        "truth": "T",
+        "text": "The first check passed."
+      },
+      {
+        "id": "P2",
+        "role": "premise",
+        "kind": "fact",
+        "truth": "T",
+        "text": "The second check passed."
+      },
+      {
+        "id": "L1",
+        "role": "lemma",
+        "kind": "fact",
+        "truth": "U",
+        "text": "A check passed."
+      },
+      {
+        "id": "C1",
+        "role": "conclusion",
+        "kind": "fact",
+        "truth": "U",
+        "text": "At least one check passed."
+      },
+      {
+        "id": "CP1",
+        "role": "counterpoint",
+        "kind": "fact",
+        "truth": "T",
+        "text": "The first check used stale data."
+      }
+    ],
+    "junctors": [
+      {
+        "id": "E42",
+        "connector": "OR",
+        "sources": [
+          "P1",
+          "P2"
+        ],
+        "target": "L1"
+      },
+      {
+        "id": "J7",
+        "connector": "AND",
+        "sources": [
+          "C1"
+        ],
+        "target": "L1"
+      },
+      {
+        "id": "E7",
+        "connector": "AND",
+        "sources": [
+          "L1"
+        ],
+        "target": "C1"
+      },
+      {
+        "id": "backup",
+        "connector": "AND",
+        "sources": [
+          "P2"
+        ],
+        "target": "C1"
+      },
+      {
+        "id": "E07",
+        "connector": "AND",
+        "sources": [
+          "P1"
+        ],
+        "target": "C1"
+      }
+    ],
+    "defeats": [
+      {
+        "from": "CP1",
+        "scope": "inference",
+        "junctor_id": "E07",
+        "at_target": "C1"
+      }
+    ]
+  },
+  "stats": {
+    "statements": 5,
+    "junctors": 5,
+    "direct_supports": 0,
+    "defeats": 1
+  },
+  "evaluation": {
+    "schema_version": 2,
+    "mode": "grounded",
+    "statements": [
+      {
+        "id": "P1",
+        "stored_truth": "T",
+        "effective_truth": "T",
+        "truth_source": "asserted"
+      },
+      {
+        "id": "P2",
+        "stored_truth": "T",
+        "effective_truth": "T",
+        "truth_source": "asserted"
+      },
+      {
+        "id": "L1",
+        "stored_truth": "U",
+        "effective_truth": "T",
+        "truth_source": "derived"
+      },
+      {
+        "id": "C1",
+        "stored_truth": "U",
+        "effective_truth": "T",
+        "truth_source": "derived"
+      },
+      {
+        "id": "CP1",
+        "stored_truth": "T",
+        "effective_truth": "T",
+        "truth_source": "asserted",
+        "acceptance": "in"
+      }
+    ],
+    "junctors": [
+      {
+        "target": "L1",
+        "status": "independent",
+        "id": "E42",
+        "effective_truth": "T"
+      },
+      {
+        "target": "L1",
+        "status": "independent",
+        "id": "J7",
+        "effective_truth": "T"
+      },
+      {
+        "target": "C1",
+        "status": "independent",
+        "id": "E7",
+        "effective_truth": "T"
+      },
+      {
+        "target": "C1",
+        "status": "independent",
+        "id": "backup",
+        "effective_truth": "T"
+      },
+      {
+        "target": "C1",
+        "status": "defeated",
+        "id": "E07",
+        "effective_truth": "T"
+      }
+    ],
+    "accepted_premise_defeats": [],
+    "accepted_inference_defeats": [
+      {
+        "from": "CP1",
+        "scope": "inference",
+        "junctor_id": "E07",
+        "at_target": "C1"
+      }
+    ],
+    "disabled_inference_edges": [
+      {
+        "junctor_id": "E07",
+        "at_target": "C1"
+      }
+    ]
+  },
+  "diagnostics": []
+}
